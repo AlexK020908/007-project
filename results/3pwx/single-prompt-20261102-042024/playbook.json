@@ -1,0 +1,100 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Live tweet coin with real money in, before graduation",
+      "description": "Coin links a specific tweet, is priced in SOL and is not a mayhem launch. The creator bought at least 1.5 SOL in its own launch. At least 25 SOL has come in from 40 or more buyers, and 10 or more wallets still hold it. The bonding curve is 2% to 65% filled and market cap is under 100 SOL, so it is alive but not yet graduated or overheated.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None and v != '' else d\n        except Exception:\n            return d\n    may = str(row.get('coin_mayhem')).lower() in ('true', '1')\n    if may:\n        return False\n    if (row.get('coin_quote') or 'SOL') != 'SOL':\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    curve = f('tape_curve_progress')\n    return (f('tape_sol_in') >= 25 and f('holders') >= 10 and f('tape_buyers') >= 40\n            and 0.02 <= curve <= 0.65 and f('tape_mcap_sol') < 100\n            and f('launch_dev_buy_sol') >= 1.5)"
+    },
+    {
+      "name": "Google-storage launch tool getting early flow",
+      "description": "Coin was launched through the tool whose metadata sits on storage.googleapis.com, and it is not a mayhem launch. It is at most 2 minutes old and at least 8 SOL has already come in. This tool shows up in many of its early buys and almost never among skipped coins.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None and v != '' else d\n        except Exception:\n            return d\n    may = str(row.get('coin_mayhem')).lower() in ('true', '1')\n    if may:\n        return False\n    host = (row.get('coin_launch_host') or '').lower()\n    return 'storage.googleapis.com' in host and f('tape_sol_in') >= 8 and f('coin_age_s', 999) <= 120"
+    },
+    {
+      "name": "Fast early tweet launch",
+      "description": "Tweet-linked coin priced in SOL, not mayhem, and at most 60 seconds old. The creator bought at least 1.5 SOL at launch. In that first minute at least 10 SOL has come in from 18 or more buyers, and the curve is still under 35% filled.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None and v != '' else d\n        except Exception:\n            return d\n    may = str(row.get('coin_mayhem')).lower() in ('true', '1')\n    if may:\n        return False\n    if (row.get('coin_quote') or 'SOL') != 'SOL':\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    return (f('coin_age_s', 999) <= 60 and f('tape_sol_in') >= 10 and f('tape_buyers') >= 18\n            and f('tape_curve_progress') < 0.35 and f('launch_dev_buy_sol') >= 1.5)"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Live tweet coin with real money in, before graduation": {
+          "says_yes": 1410,
+          "of_which_bought": 894,
+          "precision": 0.634,
+          "recall": 0.5171,
+          "lift": 6.951
+        },
+        "Google-storage launch tool getting early flow": {
+          "says_yes": 218,
+          "of_which_bought": 210,
+          "precision": 0.9633,
+          "recall": 0.1215,
+          "lift": 10.5607
+        },
+        "Fast early tweet launch": {
+          "says_yes": 528,
+          "of_which_bought": 225,
+          "precision": 0.4261,
+          "recall": 0.1301,
+          "lift": 4.6717
+        }
+      },
+      "playbook": {
+        "says_yes": 1862,
+        "of_which_bought": 1097,
+        "precision": 0.5892,
+        "recall": 0.6345,
+        "lift": 6.4589,
+        "f1": 0.611,
+        "unexplained_buys": 0.3655
+      },
+      "rows": 18955,
+      "buys": 1729
+    },
+    "holdout": {
+      "rules": {
+        "Live tweet coin with real money in, before graduation": {
+          "says_yes": 400,
+          "of_which_bought": 251,
+          "precision": 0.6275,
+          "recall": 0.3746,
+          "lift": 6.8978
+        },
+        "Google-storage launch tool getting early flow": {
+          "says_yes": 137,
+          "of_which_bought": 133,
+          "precision": 0.9708,
+          "recall": 0.1985,
+          "lift": 10.6716
+        },
+        "Fast early tweet launch": {
+          "says_yes": 218,
+          "of_which_bought": 87,
+          "precision": 0.3991,
+          "recall": 0.1299,
+          "lift": 4.3869
+        }
+      },
+      "playbook": {
+        "says_yes": 626,
+        "of_which_bought": 370,
+        "precision": 0.5911,
+        "recall": 0.5522,
+        "lift": 6.4972,
+        "f1": 0.571,
+        "unexplained_buys": 0.4478
+      },
+      "rows": 7365,
+      "buys": 670
+    },
+    "problems": {}
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "features": [
+    {
+      "name": "host_group",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    if h == 'ipfs.io': return 'pumpfun'\n    if 'j7tracker' in h: return 'j7'\n    if 'uxento' in h: return 'uxento'\n    if h == '': return 'empty'\n    return 'other_tool'",
+      "description": ""
+    },
+    {
+      "name": "same_block_lead",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s == 0: return 'same_block'\n    if s <= 2: return '1-2 blocks'\n    if s <= 10: return '3-10'\n    return '10+'",
+      "description": ""
+    },
+    {
+      "name": "name_theme",
+      "code": "def feature(row):\n    n=((row.get('coin_name') or '')+' '+(row.get('coin_ticker') or '')).lower()\n    themes=[('ai',r'\\b(ai|agi|gpt|grok|claude|bot)\\b'),('politics',r'trump|elon|musk|biden|maga|kanye'),('animal',r'cat|dog|inu|frog|pepe|monkey|ape|bear|bull|wif'),('crypto',r'coin|pump|sol|bonk|token|fun|chain|meme'),('china',r'[\\u4e00-\\u9fff]')]\n    for t,p in themes:\n        if re.search(p,n): return t\n    return 'other'",
+      "description": ""
+    },
+    {
+      "name": "upper_ticker",
+      "code": "def feature(row):\n    t=row.get('coin_ticker') or ''\n    if not t: return 'empty'\n    if t.isupper(): return 'UPPER'\n    if t.islower(): return 'lower'\n    return 'mixed'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "j7_hot",
+      "description": "Launched via J7 Tracker, at most 10s old, 3+ SOL bought in the last 5s",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return 'j7tracker' in h and (row.get('coin_age_s') or 999)<=10 and (row.get('tape_sol_in_5s') or 0)>=3"
+    },
+    {
+      "name": "repeat_creator_hot",
+      "description": "Creator whose coins it already bought 5+ times, 3+ SOL bought in the last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=5 and (row.get('tape_sol_in_5s') or 0)>=3"
+    },
+    {
+      "name": "tool_devbuy_hot",
+      "description": "Any third-party launch tool (not pump.fun site), not mayhem, creator bought 1+ SOL at launch, at most 10s old, 5+ SOL in last 5s",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h!='ipfs.io' and not row.get('coin_mayhem') and (row.get('launch_dev_buy_sol') or 0)>=1 and (row.get('coin_age_s') or 999)<=10 and (row.get('tape_sol_in_5s') or 0)>=5"
+    },
+    {
+      "name": "big_buy_follow",
+      "description": "A 2+ SOL buy landed in the last 2s, not mayhem, at most 30s old",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0)>=2 and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=30"
+    },
+    {
+      "name": "any_very_hot",
+      "description": "Any non-mayhem coin at most 5s old with 15+ SOL in the last 5s",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=5 and (row.get('tape_sol_in_5s') or 0)>=15"
+    },
+    {
+      "name": "tool_warm_fresh",
+      "description": "Third-party tool, at most 15s old, 2+ SOL in 5s, mcap 35+ SOL, 6+ bot wallets with failed txs waiting",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h!='ipfs.io' and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=15 and (row.get('tape_sol_in_5s') or 0)>=2 and (row.get('tape_mcap_sol') or 0)>=35 and (row.get('waiters_failed_wallets') or 0)>=6"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "j7_hot": {
+          "says_yes": 3016,
+          "of_which_bought": 1927,
+          "precision": 0.6389,
+          "recall": 0.3645,
+          "lift": 6.9534
+        },
+        "repeat_creator_hot": {
+          "says_yes": 3494,
+          "of_which_bought": 2141,
+          "precision": 0.6128,
+          "recall": 0.405,
+          "lift": 6.6687
+        },
+        "tool_devbuy_hot": {
+          "says_yes": 4325,
+          "of_which_bought": 2633,
+          "precision": 0.6088,
+          "recall": 0.4981,
+          "lift": 6.6254
+        },
+        "big_buy_follow": {
+          "says_yes": 2090,
+          "of_which_bought": 1207,
+          "precision": 0.5775,
+          "recall": 0.2283,
+          "lift": 6.285
+        },
+        "any_very_hot": {
+          "says_yes": 1651,
+          "of_which_bought": 1067,
+          "precision": 0.6463,
+          "recall": 0.2019,
+          "lift": 7.0333
+        },
+        "tool_warm_fresh": {
+          "says_yes": 2057,
+          "of_which_bought": 1279,
+          "precision": 0.6218,
+          "recall": 0.242,
+          "lift": 6.7668
+        }
+      },
+      "playbook": {
+        "says_yes": 6756,
+        "of_which_bought": 3644,
+        "precision": 0.5394,
+        "recall": 0.6894,
+        "lift": 5.8699,
+        "f1": 0.6052,
+        "unexplained_buys": 0.3106
+      },
+      "rows": 57527,
+      "buys": 5286
+    },
+    "holdout": {
+      "rules": {
+        "j7_hot": {
+          "says_yes": 614,
+          "of_which_bought": 412,
+          "precision": 0.671,
+          "recall": 0.3254,
+          "lift": 7.361
+        },
+        "repeat_creator_hot": {
+          "says_yes": 819,
+          "of_which_bought": 527,
+          "precision": 0.6435,
+          "recall": 0.4163,
+          "lift": 7.0588
+        },
+        "tool_devbuy_hot": {
+          "says_yes": 842,
+          "of_which_bought": 549,
+          "precision": 0.652,
+          "recall": 0.4336,
+          "lift": 7.1526
+        },
+        "big_buy_follow": {
+          "says_yes": 401,
+          "of_which_bought": 246,
+          "precision": 0.6135,
+          "recall": 0.1943,
+          "lift": 6.7297
+        },
+        "any_very_hot": {
+          "says_yes": 373,
+          "of_which_bought": 229,
+          "precision": 0.6139,
+          "recall": 0.1809,
+          "lift": 6.7349
+        },
+        "tool_warm_fresh": {
+          "says_yes": 348,
+          "of_which_bought": 221,
+          "precision": 0.6351,
+          "recall": 0.1746,
+          "lift": 6.9666
+        }
+      },
+      "playbook": {
+        "says_yes": 1431,
+        "of_which_bought": 824,
+        "precision": 0.5758,
+        "recall": 0.6509,
+        "lift": 6.3167,
+        "f1": 0.6111,
+        "unexplained_buys": 0.3491
+      },
+      "rows": 13888,
+      "buys": 1266
+    },
+    "problems": {}
+  }
+}

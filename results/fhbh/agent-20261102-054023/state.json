@@ -1,0 +1,66 @@
+{
+  "wallet": "fhbh",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "nonsol_quote",
+      "code": "def feature(row):\n    q = row.get('coin_quote')\n    return q is not None and q != 'SOL'",
+      "description": ""
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('', 'ipfs.io', 'pump.mypinata.cloud', 'storage.googleapis.com', 'gateway.pinata.cloud')",
+      "description": ""
+    },
+    {
+      "name": "big_buy_last2s",
+      "code": "def feature(row):\n    b = row.get('lead_big_sol')\n    s = row.get('lead_prev_slots_before')\n    return b is not None and b >= 0.5 and s is not None and s <= 2",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "1 token-pair behind a 0.2+ SOL buy",
+      "description": "Coin priced in another token (not SOL, not USDC); the previous buy landed in the same or the previous block, and the biggest buy in the last 2s was 0.2+ SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote') or 'SOL'\n    s=row.get('lead_prev_slots_before')\n    return q not in ('SOL','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v') and s is not None and s<=1 and (row.get('lead_big_sol') or 0)>=0.2"
+    },
+    {
+      "name": "2 token-pair in its launch seconds",
+      "description": "Coin priced in another token (not SOL/USDC), 2s old or less, with a buy in the same or previous block",
+      "code": "def rule(row):\n    q=row.get('coin_quote') or 'SOL'\n    s=row.get('lead_prev_slots_before')\n    return q not in ('SOL','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v') and (row.get('coin_age_s') or 99)<=2 and s is not None and s<=1"
+    },
+    {
+      "name": "3 SOL pair right behind a 1+ SOL buy",
+      "description": "SOL-priced coin; buys in the same block no more than 10 places behind the previous buy, and the biggest buy in the last 2s was 1+ SOL",
+      "code": "def rule(row):\n    p=row.get('lead_prev_places_before')\n    return row.get('coin_quote')=='SOL' and row.get('lead_prev_slots_before')==0 and p is not None and p<=10 and (row.get('lead_big_sol') or 0)>=1"
+    },
+    {
+      "name": "4 SOL pair behind decu/truno/cented",
+      "description": "SOL-priced coin where the biggest buy in the last 2s came from decu, truno or cented",
+      "code": "def rule(row):\n    return row.get('coin_quote')=='SOL' and (row.get('lead_big_known') or '') in ('decu','truno','cented')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "1 token-pair behind a 0.2+ SOL buy",
+      "description": "Coin priced in another token (not SOL, not USDC); the previous buy landed in the same or the previous block, and the biggest buy in the last 2s was 0.2+ SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote') or 'SOL'\n    s=row.get('lead_prev_slots_before')\n    return q not in ('SOL','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v') and s is not None and s<=1 and (row.get('lead_big_sol') or 0)>=0.2"
+    },
+    {
+      "name": "2 token-pair in its launch seconds",
+      "description": "Coin priced in another token (not SOL/USDC), 2s old or less, with a buy in the same or previous block",
+      "code": "def rule(row):\n    q=row.get('coin_quote') or 'SOL'\n    s=row.get('lead_prev_slots_before')\n    return q not in ('SOL','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v') and (row.get('coin_age_s') or 99)<=2 and s is not None and s<=1"
+    },
+    {
+      "name": "3 SOL pair right behind a 1+ SOL buy",
+      "description": "SOL-priced coin; buys in the same block no more than 10 places behind the previous buy, and the biggest buy in the last 2s was 1+ SOL",
+      "code": "def rule(row):\n    p=row.get('lead_prev_places_before')\n    return row.get('coin_quote')=='SOL' and row.get('lead_prev_slots_before')==0 and p is not None and p<=10 and (row.get('lead_big_sol') or 0)>=1"
+    },
+    {
+      "name": "4 SOL pair behind decu/truno/cented",
+      "description": "SOL-priced coin where the biggest buy in the last 2s came from decu, truno or cented",
+      "code": "def rule(row):\n    return row.get('coin_quote')=='SOL' and (row.get('lead_big_known') or '') in ('decu','truno','cented')"
+    }
+  ]
+}

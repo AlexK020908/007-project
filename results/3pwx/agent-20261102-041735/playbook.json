@@ -1,0 +1,140 @@
+{
+  "features": [
+    {
+      "name": "top_leader_recent",
+      "code": "L=(\"ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP\",\"H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM\",\"Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH\",\"DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK\",\"3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX\",\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\")\ndef feature(row):\n    s=(row.get(\"who_buyers_30s\") or \"\")+\" \"+(row.get(\"lead_prev_wallet\") or \"\")+\" \"+(row.get(\"lead_big_wallet\") or \"\")\n    return any(w in s for w in L)",
+      "description": "one of the 6 top followed wallets bought in last 30s"
+    },
+    {
+      "name": "top_leader_prev",
+      "code": "L=(\"ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP\",\"H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM\",\"Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH\",\"DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK\",\"3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX\",\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\")\ndef feature(row):\n    return (row.get(\"lead_prev_wallet\") in L) or (row.get(\"lead_big_wallet\") in L)",
+      "description": "last buy or biggest buy in 2s was by a top-followed wallet"
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h=row.get(\"coin_launch_host\") or \"\"\n    return h not in (\"ipfs.io\",\"\")",
+      "description": ""
+    },
+    {
+      "name": "in_playbook",
+      "code": "def feature(row):\n    if row.get('top_leader_recent'): return True\n    if row.get('coin_mayhem'): return False\n    tw=row.get('info_twitter_kind')=='tweet'\n    h=(row.get('holders') or 0)>=10\n    dd=(row.get('tape_drawdown_from_max') or 0)<=-0.4\n    cp=(row.get('tape_curve_progress') or 0)<0.5\n    w=(row.get('waiters_failed_wallets') or 0)>=8\n    if tw and row.get('third_party_tool') and (row.get('launch_dev_buy_sol') or 0)>=2 and w and h and cp: return True\n    if tw and (row.get('creator_coins_bought_before') or 0)>=1 and h and dd: return True\n    if tw and w and h and dd and cp: return True\n    return False",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "copy_list",
+      "description": "Bot rule: one of the 6 wallets it follows (ArxbN4, H63Db, Bprq81, DbPzF, 3FPjP, 4F6Zb) bought in the last 30s, usually in the same block",
+      "code": "def rule(row): return bool(row.get('top_leader_recent'))"
+    },
+    {
+      "name": "tweet_tool_crowd",
+      "description": "tweet link, third-party tool, dev buy>=2, 8+ waiting bots, 10+ holders, curve<50%",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and row.get('third_party_tool') and (row.get('launch_dev_buy_sol') or 0)>=2 and (row.get('waiters_failed_wallets') or 0)>=8 and (row.get('holders') or 0)>=10 and (row.get('tape_curve_progress') or 0)<0.5 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "repeat_creator_dip",
+      "description": "tweet, creator's coins bought before, 10+ holders, price 40%+ below peak",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('holders') or 0)>=10 and (row.get('tape_drawdown_from_max') or 0)<=-0.4 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "crowded_tweet_dip",
+      "description": "tweet, 8+ waiting bots, 10+ holders, 40%+ below peak, curve<50%",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and (row.get('waiters_failed_wallets') or 0)>=8 and (row.get('holders') or 0)>=10 and (row.get('tape_drawdown_from_max') or 0)<=-0.4 and (row.get('tape_curve_progress') or 0)<0.5 and not row.get('coin_mayhem')"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "copy_list": {
+          "says_yes": 715,
+          "of_which_bought": 715,
+          "precision": 1.0,
+          "recall": 0.4135,
+          "lift": 10.963
+        },
+        "tweet_tool_crowd": {
+          "says_yes": 976,
+          "of_which_bought": 682,
+          "precision": 0.6988,
+          "recall": 0.3944,
+          "lift": 7.6606
+        },
+        "repeat_creator_dip": {
+          "says_yes": 663,
+          "of_which_bought": 492,
+          "precision": 0.7421,
+          "recall": 0.2846,
+          "lift": 8.1354
+        },
+        "crowded_tweet_dip": {
+          "says_yes": 943,
+          "of_which_bought": 682,
+          "precision": 0.7232,
+          "recall": 0.3944,
+          "lift": 7.9287
+        }
+      },
+      "playbook": {
+        "says_yes": 1747,
+        "of_which_bought": 1300,
+        "precision": 0.7441,
+        "recall": 0.7519,
+        "lift": 8.1579,
+        "f1": 0.748,
+        "unexplained_buys": 0.2481
+      },
+      "rows": 18955,
+      "buys": 1729
+    },
+    "holdout": {
+      "rules": {
+        "copy_list": {
+          "says_yes": 245,
+          "of_which_bought": 245,
+          "precision": 1.0,
+          "recall": 0.3657,
+          "lift": 10.9925
+        },
+        "tweet_tool_crowd": {
+          "says_yes": 298,
+          "of_which_bought": 205,
+          "precision": 0.6879,
+          "recall": 0.306,
+          "lift": 7.562
+        },
+        "repeat_creator_dip": {
+          "says_yes": 174,
+          "of_which_bought": 117,
+          "precision": 0.6724,
+          "recall": 0.1746,
+          "lift": 7.3915
+        },
+        "crowded_tweet_dip": {
+          "says_yes": 283,
+          "of_which_bought": 197,
+          "precision": 0.6961,
+          "recall": 0.294,
+          "lift": 7.652
+        }
+      },
+      "playbook": {
+        "says_yes": 583,
+        "of_which_bought": 427,
+        "precision": 0.7324,
+        "recall": 0.6373,
+        "lift": 8.0511,
+        "f1": 0.6815,
+        "unexplained_buys": 0.3627
+      },
+      "rows": 7365,
+      "buys": 670
+    },
+    "problems": {}
+  }
+}

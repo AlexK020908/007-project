@@ -1,0 +1,73 @@
+{
+  "wallet": "pxgq",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "mid_curve",
+      "code": "def feature(row):\n    p = row.get('tape_curve_progress') or 0\n    return (not row.get('tape_on_amm')) and 0.03 <= p < 0.95",
+      "description": ""
+    },
+    {
+      "name": "has_twitter",
+      "code": "def feature(row):\n    return row.get('info_twitter_kind') in ('tweet','profile','community')",
+      "description": ""
+    },
+    {
+      "name": "quote_usdc",
+      "code": "def feature(row):\n    return row.get('coin_quote') == 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'",
+      "description": ""
+    },
+    {
+      "name": "core",
+      "code": "def feature(row):\n    p=row.get('tape_curve_progress') or 0\n    return (not row.get('coin_mayhem')) and (not row.get('tape_on_amm')) and 0.03<=p<0.95 and (row.get('holders') or 0)>=10",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "midcurve_buying_now",
+      "description": "Not mayhem, still on the bonding curve at 3-95% progress, 10+ holders, and 1-10 buys in the last 5 seconds",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    b=row.get('tape_buys_5s') or 0\n    return (not row.get('coin_mayhem')) and (not row.get('tape_on_amm')) and 0.03<=p<0.95 and (row.get('holders') or 0)>=10 and 1<=b<=10"
+    },
+    {
+      "name": "midcurve_rising",
+      "description": "Not mayhem, on curve 3-95%, 10+ holders, price up 10%+ over the last 30 seconds",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return (not row.get('coin_mayhem')) and (not row.get('tape_on_amm')) and 0.03<=p<0.95 and (row.get('holders') or 0)>=10 and (row.get('tape_change_30s') or 0)>=0.1"
+    },
+    {
+      "name": "familiar_creator",
+      "description": "Creator whose coins it already bought 3+ times, not mayhem, not graduated, market cap 29+ SOL",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (not row.get('tape_on_amm')) and (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('tape_mcap_sol') or 0)>=29"
+    },
+    {
+      "name": "hot_launch_early",
+      "description": "Not mayhem, 5+ buyers in the first 5 seconds, curve 3-50%, a buy in the last 5 s, creator launched fewer than 8 coins in the past hour",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return (not row.get('coin_mayhem')) and (row.get('launch_buyers_5s') or 0)>=5 and 0.03<=p<0.5 and (row.get('tape_buys_5s') or 0)>=1 and (row.get('creator_launches_1h') or 0)<8"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "midcurve_buying_now",
+      "description": "Not mayhem, still on the bonding curve at 3-95% progress, 10+ holders, and 1-10 buys in the last 5 seconds",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    b=row.get('tape_buys_5s') or 0\n    return (not row.get('coin_mayhem')) and (not row.get('tape_on_amm')) and 0.03<=p<0.95 and (row.get('holders') or 0)>=10 and 1<=b<=10"
+    },
+    {
+      "name": "midcurve_rising",
+      "description": "Not mayhem, on curve 3-95%, 10+ holders, price up 10%+ over the last 30 seconds",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return (not row.get('coin_mayhem')) and (not row.get('tape_on_amm')) and 0.03<=p<0.95 and (row.get('holders') or 0)>=10 and (row.get('tape_change_30s') or 0)>=0.1"
+    },
+    {
+      "name": "familiar_creator",
+      "description": "Creator whose coins it already bought 3+ times, not mayhem, not graduated, market cap 29+ SOL",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (not row.get('tape_on_amm')) and (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('tape_mcap_sol') or 0)>=29"
+    },
+    {
+      "name": "hot_launch_early",
+      "description": "Not mayhem, 5+ buyers in the first 5 seconds, curve 3-50%, a buy in the last 5 s, creator launched fewer than 8 coins in the past hour",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return (not row.get('coin_mayhem')) and (row.get('launch_buyers_5s') or 0)>=5 and 0.03<=p<0.5 and (row.get('tape_buys_5s') or 0)>=1 and (row.get('creator_launches_1h') or 0)<8"
+    }
+  ]
+}

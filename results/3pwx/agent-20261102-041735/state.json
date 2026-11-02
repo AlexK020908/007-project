@@ -1,0 +1,71 @@
+{
+  "wallet": "3pwx",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "top_leader_recent",
+      "code": "L=(\"ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP\",\"H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM\",\"Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH\",\"DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK\",\"3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX\",\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\")\ndef feature(row):\n    s=(row.get(\"who_buyers_30s\") or \"\")+\" \"+(row.get(\"lead_prev_wallet\") or \"\")+\" \"+(row.get(\"lead_big_wallet\") or \"\")\n    return any(w in s for w in L)",
+      "description": "one of the 6 top followed wallets bought in last 30s"
+    },
+    {
+      "name": "top_leader_prev",
+      "code": "L=(\"ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP\",\"H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM\",\"Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH\",\"DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK\",\"3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX\",\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\")\ndef feature(row):\n    return (row.get(\"lead_prev_wallet\") in L) or (row.get(\"lead_big_wallet\") in L)",
+      "description": "last buy or biggest buy in 2s was by a top-followed wallet"
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h=row.get(\"coin_launch_host\") or \"\"\n    return h not in (\"ipfs.io\",\"\")",
+      "description": ""
+    },
+    {
+      "name": "in_playbook",
+      "code": "def feature(row):\n    if row.get('top_leader_recent'): return True\n    if row.get('coin_mayhem'): return False\n    tw=row.get('info_twitter_kind')=='tweet'\n    h=(row.get('holders') or 0)>=10\n    dd=(row.get('tape_drawdown_from_max') or 0)<=-0.4\n    cp=(row.get('tape_curve_progress') or 0)<0.5\n    w=(row.get('waiters_failed_wallets') or 0)>=8\n    if tw and row.get('third_party_tool') and (row.get('launch_dev_buy_sol') or 0)>=2 and w and h and cp: return True\n    if tw and (row.get('creator_coins_bought_before') or 0)>=1 and h and dd: return True\n    if tw and w and h and dd and cp: return True\n    return False",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "copy_list",
+      "description": "Bot rule: one of the 6 wallets it follows (ArxbN4, H63Db, Bprq81, DbPzF, 3FPjP, 4F6Zb) bought in the last 30s, usually in the same block",
+      "code": "def rule(row): return bool(row.get('top_leader_recent'))"
+    },
+    {
+      "name": "tweet_tool_crowd",
+      "description": "tweet link, third-party tool, dev buy>=2, 8+ waiting bots, 10+ holders, curve<50%",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and row.get('third_party_tool') and (row.get('launch_dev_buy_sol') or 0)>=2 and (row.get('waiters_failed_wallets') or 0)>=8 and (row.get('holders') or 0)>=10 and (row.get('tape_curve_progress') or 0)<0.5 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "repeat_creator_dip",
+      "description": "tweet, creator's coins bought before, 10+ holders, price 40%+ below peak",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('holders') or 0)>=10 and (row.get('tape_drawdown_from_max') or 0)<=-0.4 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "crowded_tweet_dip",
+      "description": "tweet, 8+ waiting bots, 10+ holders, 40%+ below peak, curve<50%",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and (row.get('waiters_failed_wallets') or 0)>=8 and (row.get('holders') or 0)>=10 and (row.get('tape_drawdown_from_max') or 0)<=-0.4 and (row.get('tape_curve_progress') or 0)<0.5 and not row.get('coin_mayhem')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "copy_list",
+      "description": "Bot rule: one of the 6 wallets it follows (ArxbN4, H63Db, Bprq81, DbPzF, 3FPjP, 4F6Zb) bought in the last 30s, usually in the same block",
+      "code": "def rule(row): return bool(row.get('top_leader_recent'))"
+    },
+    {
+      "name": "tweet_tool_crowd",
+      "description": "tweet link, third-party tool, dev buy>=2, 8+ waiting bots, 10+ holders, curve<50%",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and row.get('third_party_tool') and (row.get('launch_dev_buy_sol') or 0)>=2 and (row.get('waiters_failed_wallets') or 0)>=8 and (row.get('holders') or 0)>=10 and (row.get('tape_curve_progress') or 0)<0.5 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "repeat_creator_dip",
+      "description": "tweet, creator's coins bought before, 10+ holders, price 40%+ below peak",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('holders') or 0)>=10 and (row.get('tape_drawdown_from_max') or 0)<=-0.4 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "crowded_tweet_dip",
+      "description": "tweet, 8+ waiting bots, 10+ holders, 40%+ below peak, curve<50%",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and (row.get('waiters_failed_wallets') or 0)>=8 and (row.get('holders') or 0)>=10 and (row.get('tape_drawdown_from_max') or 0)<=-0.4 and (row.get('tape_curve_progress') or 0)<0.5 and not row.get('coin_mayhem')"
+    }
+  ]
+}

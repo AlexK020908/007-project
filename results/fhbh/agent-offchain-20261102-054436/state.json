@@ -1,0 +1,68 @@
+{
+  "wallet": "fhbh",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "non_sol_quote",
+      "code": "def feature(row):\n    q=row.get('coin_quote')\n    return q is not None and q!='SOL'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "R1_same_block_big",
+      "description": "non-SOL non-USDC quote, buys ahead in same block total >=0.5 SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    if q in (None,'SOL') or q.startswith('EPjF'): return False\n    return row.get('lead_prev_slots_before')==0 and (row.get('lead_same_block_sol') or 0)>=0.5"
+    },
+    {
+      "name": "R2_next_block_big",
+      "description": "non-SOL non-USDC quote, last buy within 2 blocks, biggest buy in 2s >=0.5 SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    if q in (None,'SOL') or q.startswith('EPjF'): return False\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=2 and (row.get('lead_big_sol') or 0)>=0.5"
+    },
+    {
+      "name": "R3_launch_block",
+      "description": "non-SOL non-USDC quote, coin <=2 slots old",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    if q in (None,'SOL') or q.startswith('EPjF'): return False\n    a=row.get('coin_age_slots')\n    return a is not None and a<=2"
+    },
+    {
+      "name": "R4_sol_list",
+      "description": "SOL-quoted, biggest buy in 2s >=0.5 SOL within 1 block by a named/frequently-followed wallet",
+      "code": "L={'CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o','ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT','4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9','Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt'}\ndef rule(row):\n    if row.get('coin_quote')!='SOL': return False\n    s=row.get('lead_big_slots_before')\n    if s is None or s>1 or (row.get('lead_big_sol') or 0)<0.5: return False\n    return row.get('lead_big_wallet') in L or (row.get('lead_big_wallet_followed') or 0)>=5"
+    },
+    {
+      "name": "R5_any_fresh_buy",
+      "description": "non-SOL non-USDC quote, last trade 0s ago, last buy within 2 blocks and 0.3+ SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    if q in (None,'SOL') or q.startswith('EPjF'): return False\n    s=row.get('lead_prev_slots_before')\n    return row.get('tape_secs_since_last_trade')==0 and s is not None and s<=2 and (row.get('lead_prev_sol') or 0)>=0.3"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "R1_same_block_big",
+      "description": "non-SOL non-USDC quote, buys ahead in same block total >=0.5 SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    if q in (None,'SOL') or q.startswith('EPjF'): return False\n    return row.get('lead_prev_slots_before')==0 and (row.get('lead_same_block_sol') or 0)>=0.5"
+    },
+    {
+      "name": "R2_next_block_big",
+      "description": "non-SOL non-USDC quote, last buy within 2 blocks, biggest buy in 2s >=0.5 SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    if q in (None,'SOL') or q.startswith('EPjF'): return False\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=2 and (row.get('lead_big_sol') or 0)>=0.5"
+    },
+    {
+      "name": "R3_launch_block",
+      "description": "non-SOL non-USDC quote, coin <=2 slots old",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    if q in (None,'SOL') or q.startswith('EPjF'): return False\n    a=row.get('coin_age_slots')\n    return a is not None and a<=2"
+    },
+    {
+      "name": "R4_sol_list",
+      "description": "SOL-quoted, biggest buy in 2s >=0.5 SOL within 1 block by a named/frequently-followed wallet",
+      "code": "L={'CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o','ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT','4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9','Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt'}\ndef rule(row):\n    if row.get('coin_quote')!='SOL': return False\n    s=row.get('lead_big_slots_before')\n    if s is None or s>1 or (row.get('lead_big_sol') or 0)<0.5: return False\n    return row.get('lead_big_wallet') in L or (row.get('lead_big_wallet_followed') or 0)>=5"
+    },
+    {
+      "name": "R5_any_fresh_buy",
+      "description": "non-SOL non-USDC quote, last trade 0s ago, last buy within 2 blocks and 0.3+ SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    if q in (None,'SOL') or q.startswith('EPjF'): return False\n    s=row.get('lead_prev_slots_before')\n    return row.get('tape_secs_since_last_trade')==0 and s is not None and s<=2 and (row.get('lead_prev_sol') or 0)>=0.3"
+    }
+  ]
+}

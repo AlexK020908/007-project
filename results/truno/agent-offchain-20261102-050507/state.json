@@ -1,0 +1,68 @@
+{
+  "wallet": "truno",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "third_party_host",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', '', 'storage.googleapis.com')",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "tool_hot",
+      "description": "third-party launch tool, curve>=20%, 10+ SOL in last 30s, on curve, not mayhem",
+      "code": "def rule(row):\n    return row.get('third_party_host') and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator whose coins it bought before, curve>=20%, on curve",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1 and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2"
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet already bought, curve>=20%",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1 and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2"
+    },
+    {
+      "name": "crowded",
+      "description": "10+ wallets with failed txs waiting, curve>=20%, 10+ SOL in 30s",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_wallets') or 0)>=10 and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "fast_fill",
+      "description": "under 20s old, curve>=30%, 10+ buys in last 5s",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 999)<=20 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and (row.get('tape_buys_5s') or 0)>=10"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "tool_hot",
+      "description": "third-party launch tool, curve>=20%, 10+ SOL in last 30s, on curve, not mayhem",
+      "code": "def rule(row):\n    return row.get('third_party_host') and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator whose coins it bought before, curve>=20%, on curve",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1 and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2"
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet already bought, curve>=20%",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1 and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2"
+    },
+    {
+      "name": "crowded",
+      "description": "10+ wallets with failed txs waiting, curve>=20%, 10+ SOL in 30s",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_wallets') or 0)>=10 and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "fast_fill",
+      "description": "under 20s old, curve>=30%, 10+ buys in last 5s",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 999)<=20 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and (row.get('tape_buys_5s') or 0)>=10"
+    }
+  ]
+}

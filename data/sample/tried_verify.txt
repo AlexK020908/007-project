@@ -1,0 +1,63 @@
+tried (4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS): its pump.fun and PumpSwap transactions that name its volume accumulators (every buy, some sells)
+day         chain  in_dune  share  dune_only
+2026-08-26     23       20    87%          9
+2026-08-27    152      145    95%         20
+2026-08-28     73       69    95%         20
+2026-08-29     63       61    97%         12
+2026-08-30     30       25    83%          7
+2026-08-31     27       26    96%          7
+2026-09-01     31       29    94%         19
+2026-09-02     29       26    90%         19
+2026-09-03     11       10    91%          3
+2026-09-04     26       21    81%          1
+2026-09-05     10        9    90%          2
+2026-09-06     61       57    93%         21
+2026-09-07     71       69    97%         41
+2026-09-08     14       13    93%         11
+2026-09-09     17       11    65%          7
+2026-09-10     23       20    87%          9
+2026-09-11     16       15    94%         11
+2026-09-12     74       56    76%         32
+2026-09-13     42       40    95%         18
+2026-09-14      6        4    67%          2
+2026-09-15      0        0      -          0
+2026-09-16      0        0      -          1
+2026-09-17      0        0      -          0
+2026-09-18      0        0      -          0
+2026-09-19      0        0      -          0
+2026-09-20      0        0      -          0
+2026-09-21      0        0      -          0
+2026-09-22      0        0      -          1
+2026-09-23      0        0      -          0
+2026-09-24      0        0      -          0
+2026-09-25      0        0      -          0
+2026-09-26      0        0      -          0
+2026-09-27      0        0      -          0
+2026-09-28      0        0      -          0
+2026-09-29      1        1   100%          0
+2026-09-30      1        0     0%          0
+2026-10-01      1        1   100%          0
+2026-10-02      0        0      -          1
+2026-10-03      0        0      -          0
+2026-10-04      0        0      -          0
+2026-10-05      0        0      -          0
+2026-10-06      0        0      -          0
+2026-10-07      0        0      -          0
+2026-10-08      0        0      -          0
+2026-10-09      0        0      -          0
+2026-10-10      0        0      -          0
+2026-10-11      0        0      -          0
+2026-10-12      0        0      -          0
+2026-10-13      0        0      -          0
+2026-10-14      0        0      -          0
+2026-10-15      4        3    75%          0
+2026-10-16      1        1   100%          0
+2026-10-17      0        0      -          0
+2026-10-18      0        0      -          0
+2026-10-19      0        0      -          0
+2026-10-20     24        6    25%          0
+2026-10-21     16       15    94%          0
+total         847      753  88.9%
+days under 95% (of days with 20+ on the chain): 10: 2026-08-26, 2026-08-28, 2026-08-30, 2026-09-01, 2026-09-02, 2026-09-04, 2026-09-06, 2026-09-10, 2026-09-12, 2026-10-20
+share: of the transactions the chain shows, the ones Dune has. Below ~95% means Dune is missing trades that day.
+missing, a few per day: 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

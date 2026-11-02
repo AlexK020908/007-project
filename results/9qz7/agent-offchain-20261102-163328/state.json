@@ -1,0 +1,58 @@
+{
+  "wallet": "9qz7",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "lead_is_creator",
+      "code": "def feature(row):\n    c=row.get('coin_creator'); w=row.get('lead_big_wallet') or row.get('lead_prev_wallet')\n    return bool(c and w and c==w)",
+      "description": ""
+    },
+    {
+      "name": "age_slots_bin",
+      "code": "def feature(row):\n    a=row.get('coin_age_slots')\n    if a is None: return None\n    if a<=0: return 's0'\n    if a<=2: return 's1-2'\n    if a<=10: return 's3-10'\n    if a<=50: return 's11-50'\n    return 's50+'",
+      "description": ""
+    },
+    {
+      "name": "pb_hit",
+      "code": "def feature(row):\n    a=row.get('coin_age_slots'); s=row.get('lead_big_slots_before'); h=row.get('coin_launch_host') or ''\n    sol=row.get('lead_big_sol') or 0\n    if a is not None and a<=2 and not row.get('coin_mayhem'): return True\n    if s is not None and s<=1 and sol>=1 and (row.get('lead_big_wallet_followed') or 0)>=3: return True\n    if h in ('metadata.j7tracker.io','meta.uxento.io') and s is not None and s<=1 and sol>=1 and (row.get('tape_mcap_sol') or 0)>=37: return True\n    if (row.get('who_known_buyers_30s') or 0)>=1 and s is not None and s<=1 and sol>=0.5: return True\n    return False",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "launch_snipe",
+      "description": "coin in its launch block or next (age<=2 slots), not mayhem",
+      "code": "def rule(row):\n    a=row.get('coin_age_slots')\n    return a is not None and a<=2 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "follow_repeat_leader",
+      "description": "buy >=0.5 SOL in same/prev block by a wallet it already followed before",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return s is not None and s<=1 and (row.get('lead_big_sol') or 0)>=0.5 and (row.get('lead_big_wallet_followed') or 0)>=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "same_block_big_buy",
+      "description": "1+ SOL bought in the same block just ahead, mcap>=35, not mayhem",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=1 and (row.get('tape_mcap_sol') or 0)>=35 and not row.get('coin_mayhem')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "launch_snipe",
+      "description": "coin in its launch block or next (age<=2 slots), not mayhem",
+      "code": "def rule(row):\n    a=row.get('coin_age_slots')\n    return a is not None and a<=2 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "follow_repeat_leader",
+      "description": "buy >=0.5 SOL in same/prev block by a wallet it already followed before",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return s is not None and s<=1 and (row.get('lead_big_sol') or 0)>=0.5 and (row.get('lead_big_wallet_followed') or 0)>=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "same_block_big_buy",
+      "description": "1+ SOL bought in the same block just ahead, mcap>=35, not mayhem",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=1 and (row.get('tape_mcap_sol') or 0)>=35 and not row.get('coin_mayhem')"
+    }
+  ]
+}

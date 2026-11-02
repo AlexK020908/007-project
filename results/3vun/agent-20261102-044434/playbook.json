@@ -1,0 +1,154 @@
+{
+  "features": [
+    {
+      "name": "name_theme",
+      "code": "def feature(row):\n    n=((row.get('coin_name') or '')+' '+(row.get('coin_ticker') or '')).lower()\n    themes={'ai':['ai','gpt','grok','claude','agent','bot'],'animal':['cat','dog','frog','pepe','penguin','monkey','ape','inu','doge'],'pump':['pump','sol','solana','bonk'],'trump':['trump','elon','musk','maga'],'meme':['meme','coin','moon','chad','based']}\n    for k,ws in themes.items():\n        for w in ws:\n            if re.search(r'\\b'+w, n): return k\n    return 'other'",
+      "description": ""
+    },
+    {
+      "name": "core_zone",
+      "code": "def feature(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return 0.25<=cp<0.95 and (row.get('tape_buyers_30s') or 0)>=3",
+      "description": ""
+    },
+    {
+      "name": "lead_gap",
+      "code": "def feature(row):\n    s=row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s==0: return 'same block'\n    if s<=1: return 'next block'\n    if s<=5: return '2-5'\n    return '6+'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "R1 mid-curve runner, price rising",
+      "description": "Not mayhem; bonding curve 30-95% full; 3+ distinct buyers in last 30s; price higher than 30s ago",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    c=row.get('tape_change_30s')\n    return 0.3<=cp<0.95 and (row.get('tape_buyers_30s') or 0)>=3 and c is not None and c>0"
+    },
+    {
+      "name": "R2 creator it already bought",
+      "description": "Not mayhem; wallet bought 1+ earlier coin from this creator; curve 6%+; at least one buyer in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    return (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('tape_curve_progress') or 0)>=0.06 and (row.get('tape_buyers_30s') or 0)>=1"
+    },
+    {
+      "name": "R3 proven creator",
+      "description": "Not mayhem; creator had 3-10 earlier coins fill their curve; curve 15%+; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return 3<=(row.get('creator_prior_completed') or 0)<=10 and cp>=0.15 and (row.get('tape_buyers_30s') or 0)>=2"
+    },
+    {
+      "name": "R4 tweet author it trades",
+      "description": "Not mayhem; coin links a tweet by an author whose coins the wallet bought 2+ times; curve 10%+; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return (row.get('info_tweet_author_bought_before') or 0)>=2 and cp>=0.1 and (row.get('tape_buyers_30s') or 0)>=2"
+    },
+    {
+      "name": "R5 active pre-graduation coin with socials",
+      "description": "Not mayhem; Twitter link (tweet/profile/community); curve 10-95%; 10+ holders; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return 0.1<=cp<0.95 and (row.get('holders') or 0)>=10 and (row.get('tape_buyers_30s') or 0)>=2 and row.get('info_twitter_kind') in ('tweet','profile','community')"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "R1 mid-curve runner, price rising": {
+          "says_yes": 1459,
+          "of_which_bought": 799,
+          "precision": 0.5476,
+          "recall": 0.4535,
+          "lift": 6.0237
+        },
+        "R2 creator it already bought": {
+          "says_yes": 1634,
+          "of_which_bought": 714,
+          "precision": 0.437,
+          "recall": 0.4052,
+          "lift": 4.8064
+        },
+        "R3 proven creator": {
+          "says_yes": 732,
+          "of_which_bought": 392,
+          "precision": 0.5355,
+          "recall": 0.2225,
+          "lift": 5.8904
+        },
+        "R4 tweet author it trades": {
+          "says_yes": 762,
+          "of_which_bought": 398,
+          "precision": 0.5223,
+          "recall": 0.2259,
+          "lift": 5.7451
+        },
+        "R5 active pre-graduation coin with socials": {
+          "says_yes": 2795,
+          "of_which_bought": 1228,
+          "precision": 0.4394,
+          "recall": 0.6969,
+          "lift": 4.8327
+        }
+      },
+      "playbook": {
+        "says_yes": 3656,
+        "of_which_bought": 1459,
+        "precision": 0.3991,
+        "recall": 0.828,
+        "lift": 4.3895,
+        "f1": 0.5386,
+        "unexplained_buys": 0.172
+      },
+      "rows": 19381,
+      "buys": 1762
+    },
+    "holdout": {
+      "rules": {
+        "R1 mid-curve runner, price rising": {
+          "says_yes": 1133,
+          "of_which_bought": 619,
+          "precision": 0.5463,
+          "recall": 0.4502,
+          "lift": 6.0097
+        },
+        "R2 creator it already bought": {
+          "says_yes": 1171,
+          "of_which_bought": 451,
+          "precision": 0.3851,
+          "recall": 0.328,
+          "lift": 4.2365
+        },
+        "R3 proven creator": {
+          "says_yes": 378,
+          "of_which_bought": 202,
+          "precision": 0.5344,
+          "recall": 0.1469,
+          "lift": 5.8783
+        },
+        "R4 tweet author it trades": {
+          "says_yes": 552,
+          "of_which_bought": 247,
+          "precision": 0.4475,
+          "recall": 0.1796,
+          "lift": 4.9221
+        },
+        "R5 active pre-graduation coin with socials": {
+          "says_yes": 2262,
+          "of_which_bought": 995,
+          "precision": 0.4399,
+          "recall": 0.7236,
+          "lift": 4.8386
+        }
+      },
+      "playbook": {
+        "says_yes": 2874,
+        "of_which_bought": 1122,
+        "precision": 0.3904,
+        "recall": 0.816,
+        "lift": 4.2944,
+        "f1": 0.5281,
+        "unexplained_buys": 0.184
+      },
+      "rows": 15125,
+      "buys": 1375
+    },
+    "problems": {}
+  }
+}

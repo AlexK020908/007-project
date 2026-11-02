@@ -1,0 +1,93 @@
+{
+  "wallet": "cented",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "host_group",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    if h == 'ipfs.io': return 'pumpfun'\n    if 'j7tracker' in h: return 'j7'\n    if 'uxento' in h: return 'uxento'\n    if h == '': return 'empty'\n    return 'other_tool'",
+      "description": ""
+    },
+    {
+      "name": "same_block_lead",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s == 0: return 'same_block'\n    if s <= 2: return '1-2 blocks'\n    if s <= 10: return '3-10'\n    return '10+'",
+      "description": ""
+    },
+    {
+      "name": "name_theme",
+      "code": "def feature(row):\n    n=((row.get('coin_name') or '')+' '+(row.get('coin_ticker') or '')).lower()\n    themes=[('ai',r'\\b(ai|agi|gpt|grok|claude|bot)\\b'),('politics',r'trump|elon|musk|biden|maga|kanye'),('animal',r'cat|dog|inu|frog|pepe|monkey|ape|bear|bull|wif'),('crypto',r'coin|pump|sol|bonk|token|fun|chain|meme'),('china',r'[\\u4e00-\\u9fff]')]\n    for t,p in themes:\n        if re.search(p,n): return t\n    return 'other'",
+      "description": ""
+    },
+    {
+      "name": "upper_ticker",
+      "code": "def feature(row):\n    t=row.get('coin_ticker') or ''\n    if not t: return 'empty'\n    if t.isupper(): return 'UPPER'\n    if t.islower(): return 'lower'\n    return 'mixed'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "j7_hot",
+      "description": "Launched via J7 Tracker, at most 10s old, 3+ SOL bought in the last 5s",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return 'j7tracker' in h and (row.get('coin_age_s') or 999)<=10 and (row.get('tape_sol_in_5s') or 0)>=3"
+    },
+    {
+      "name": "repeat_creator_hot",
+      "description": "Creator whose coins it already bought 5+ times, 3+ SOL bought in the last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=5 and (row.get('tape_sol_in_5s') or 0)>=3"
+    },
+    {
+      "name": "tool_devbuy_hot",
+      "description": "Any third-party launch tool (not pump.fun site), not mayhem, creator bought 1+ SOL at launch, at most 10s old, 5+ SOL in last 5s",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h!='ipfs.io' and not row.get('coin_mayhem') and (row.get('launch_dev_buy_sol') or 0)>=1 and (row.get('coin_age_s') or 999)<=10 and (row.get('tape_sol_in_5s') or 0)>=5"
+    },
+    {
+      "name": "big_buy_follow",
+      "description": "A 2+ SOL buy landed in the last 2s, not mayhem, at most 30s old",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0)>=2 and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=30"
+    },
+    {
+      "name": "any_very_hot",
+      "description": "Any non-mayhem coin at most 5s old with 15+ SOL in the last 5s",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=5 and (row.get('tape_sol_in_5s') or 0)>=15"
+    },
+    {
+      "name": "tool_warm_fresh",
+      "description": "Third-party tool, at most 15s old, 2+ SOL in 5s, mcap 35+ SOL, 6+ bot wallets with failed txs waiting",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h!='ipfs.io' and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=15 and (row.get('tape_sol_in_5s') or 0)>=2 and (row.get('tape_mcap_sol') or 0)>=35 and (row.get('waiters_failed_wallets') or 0)>=6"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "j7_hot",
+      "description": "Launched via J7 Tracker, at most 10s old, 3+ SOL bought in the last 5s",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return 'j7tracker' in h and (row.get('coin_age_s') or 999)<=10 and (row.get('tape_sol_in_5s') or 0)>=3"
+    },
+    {
+      "name": "repeat_creator_hot",
+      "description": "Creator whose coins it already bought 5+ times, 3+ SOL bought in the last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=5 and (row.get('tape_sol_in_5s') or 0)>=3"
+    },
+    {
+      "name": "tool_devbuy_hot",
+      "description": "Any third-party launch tool (not pump.fun site), not mayhem, creator bought 1+ SOL at launch, at most 10s old, 5+ SOL in last 5s",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h!='ipfs.io' and not row.get('coin_mayhem') and (row.get('launch_dev_buy_sol') or 0)>=1 and (row.get('coin_age_s') or 999)<=10 and (row.get('tape_sol_in_5s') or 0)>=5"
+    },
+    {
+      "name": "big_buy_follow",
+      "description": "A 2+ SOL buy landed in the last 2s, not mayhem, at most 30s old",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0)>=2 and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=30"
+    },
+    {
+      "name": "any_very_hot",
+      "description": "Any non-mayhem coin at most 5s old with 15+ SOL in the last 5s",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=5 and (row.get('tape_sol_in_5s') or 0)>=15"
+    },
+    {
+      "name": "tool_warm_fresh",
+      "description": "Third-party tool, at most 15s old, 2+ SOL in 5s, mcap 35+ SOL, 6+ bot wallets with failed txs waiting",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h!='ipfs.io' and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=15 and (row.get('tape_sol_in_5s') or 0)>=2 and (row.get('tape_mcap_sol') or 0)>=35 and (row.get('waiters_failed_wallets') or 0)>=6"
+    }
+  ]
+}

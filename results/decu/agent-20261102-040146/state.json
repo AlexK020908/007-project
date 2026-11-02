@@ -1,0 +1,71 @@
+{
+  "wallet": "decu",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "third_party_host",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', '', 'pump.mypinata.cloud', 'storage.googleapis.com')",
+      "description": ""
+    },
+    {
+      "name": "hot_now",
+      "code": "def feature(row):\n    return (row.get('tape_curve_progress') or 0) >= 0.15 and (row.get('tape_sol_in_30s') or 0) >= 5 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99) <= 2",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "repeat_creator_hot",
+      "description": "creator whose coins it bought before, hot",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('creator_coins_bought_before') or 0)>=1 and row.get('hot_now')"
+    },
+    {
+      "name": "fresh_tweet_hot",
+      "description": "tweet posted <=15s before launch, hot",
+      "code": "def rule(row):\n    a = row.get('info_tweet_age_s')\n    return (not row.get('coin_mayhem')) and a is not None and a <= 15 and row.get('hot_now')"
+    },
+    {
+      "name": "tweet_frenzy",
+      "description": "tweet link, hot, 15+ buys in 5s or 8+ failed waiters",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and row.get('info_twitter_kind') in ('tweet','community') and row.get('hot_now') and ((row.get('tape_buys_5s') or 0)>=15 or (row.get('waiters_failed_wallets') or 0)>=8)"
+    },
+    {
+      "name": "followed_leader",
+      "description": "biggest buy in last 2s by wallet it followed before",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('lead_big_wallet_followed') or 0)>=1 and (row.get('tape_curve_progress') or 0)>=0.1"
+    },
+    {
+      "name": "known_buyer_hot",
+      "description": "known wallet in, hot",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('who_known_buyers') or 0)>=1 and row.get('hot_now')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "repeat_creator_hot",
+      "description": "creator whose coins it bought before, hot",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('creator_coins_bought_before') or 0)>=1 and row.get('hot_now')"
+    },
+    {
+      "name": "fresh_tweet_hot",
+      "description": "tweet posted <=15s before launch, hot",
+      "code": "def rule(row):\n    a = row.get('info_tweet_age_s')\n    return (not row.get('coin_mayhem')) and a is not None and a <= 15 and row.get('hot_now')"
+    },
+    {
+      "name": "tweet_frenzy",
+      "description": "tweet link, hot, 15+ buys in 5s or 8+ failed waiters",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and row.get('info_twitter_kind') in ('tweet','community') and row.get('hot_now') and ((row.get('tape_buys_5s') or 0)>=15 or (row.get('waiters_failed_wallets') or 0)>=8)"
+    },
+    {
+      "name": "followed_leader",
+      "description": "biggest buy in last 2s by wallet it followed before",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('lead_big_wallet_followed') or 0)>=1 and (row.get('tape_curve_progress') or 0)>=0.1"
+    },
+    {
+      "name": "known_buyer_hot",
+      "description": "known wallet in, hot",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('who_known_buyers') or 0)>=1 and row.get('hot_now')"
+    }
+  ]
+}

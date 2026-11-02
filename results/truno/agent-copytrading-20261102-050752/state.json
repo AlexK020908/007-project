@@ -1,0 +1,42 @@
+{
+  "wallet": "truno",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "A_tweet_hot_curve30",
+      "description": "Tweet-linked coin, not mayhem, bonding curve at least 30% filled, last trade 2s ago or less",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and s is not None and s<=2"
+    },
+    {
+      "name": "B_tweet_early_rush",
+      "description": "Tweet-linked coin, not mayhem, 20s old or less, curve at least 5%, 5+ buys in the last 5s",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=20 and (row.get('tape_curve_progress') or 0)>=0.05 and (row.get('tape_buys_5s') or 0)>=5"
+    },
+    {
+      "name": "C_known_creator_hot",
+      "description": "Creator whose coins it already bought 5+ times, not mayhem, curve at least 30%, 5+ buys in last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=5 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and (row.get('tape_buys_5s') or 0)>=5"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "A_tweet_hot_curve30",
+      "description": "Tweet-linked coin, not mayhem, bonding curve at least 30% filled, last trade 2s ago or less",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and s is not None and s<=2"
+    },
+    {
+      "name": "B_tweet_early_rush",
+      "description": "Tweet-linked coin, not mayhem, 20s old or less, curve at least 5%, 5+ buys in the last 5s",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=20 and (row.get('tape_curve_progress') or 0)>=0.05 and (row.get('tape_buys_5s') or 0)>=5"
+    },
+    {
+      "name": "C_known_creator_hot",
+      "description": "Creator whose coins it already bought 5+ times, not mayhem, curve at least 30%, 5+ buys in last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=5 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and (row.get('tape_buys_5s') or 0)>=5"
+    }
+  ]
+}

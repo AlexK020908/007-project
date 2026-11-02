@@ -1,0 +1,52 @@
+{
+  "wallet": "3vun",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "R1_midcurve_live",
+      "description": "Not mayhem, still on the bonding curve with 25-95% progress, 60s+ old, 30+ holders, and 1+ SOL bought in the last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.25<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('tape_sol_in_30s') or 0)>=1 and (row.get('coin_age_s') or 0)>=60 and (row.get('holders') or 0)>=30"
+    },
+    {
+      "name": "R2_repeat_creator",
+      "description": "Creator whose coins it bought 2+ times before; curve 6-95%, not graduated, not mayhem, 0.5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.06<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('creator_coins_bought_before') or 0)>=2 and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    },
+    {
+      "name": "R3_repeat_tweeter",
+      "description": "Launched off a tweet from an author it bought 2+ coins from before; curve 6-95%, not graduated, not mayhem, 0.5+ SOL in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.06<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('info_tweet_author_bought_before') or 0)>=2 and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    },
+    {
+      "name": "R4_tool",
+      "description": "Launched with Uxento or UsePaid; curve 10-95%, not graduated, not mayhem, 0.5+ SOL in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.1<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and row.get('coin_launch_host') in ('meta.uxento.io','usepaid.app') and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "R1_midcurve_live",
+      "description": "Not mayhem, still on the bonding curve with 25-95% progress, 60s+ old, 30+ holders, and 1+ SOL bought in the last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.25<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('tape_sol_in_30s') or 0)>=1 and (row.get('coin_age_s') or 0)>=60 and (row.get('holders') or 0)>=30"
+    },
+    {
+      "name": "R2_repeat_creator",
+      "description": "Creator whose coins it bought 2+ times before; curve 6-95%, not graduated, not mayhem, 0.5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.06<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('creator_coins_bought_before') or 0)>=2 and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    },
+    {
+      "name": "R3_repeat_tweeter",
+      "description": "Launched off a tweet from an author it bought 2+ coins from before; curve 6-95%, not graduated, not mayhem, 0.5+ SOL in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.06<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('info_tweet_author_bought_before') or 0)>=2 and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    },
+    {
+      "name": "R4_tool",
+      "description": "Launched with Uxento or UsePaid; curve 10-95%, not graduated, not mayhem, 0.5+ SOL in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.1<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and row.get('coin_launch_host') in ('meta.uxento.io','usepaid.app') and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    }
+  ]
+}

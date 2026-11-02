@@ -1,0 +1,188 @@
+{
+  "features": [
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', 'storage.googleapis.com', '')",
+      "description": ""
+    },
+    {
+      "name": "hot_now",
+      "code": "def feature(row):\n    return (row.get('tape_curve_progress') or 0) >= 0.15 and (row.get('tape_sol_in_30s') or 0) >= 5 and (row.get('tape_secs_since_last_trade') or 99) <= 2",
+      "description": ""
+    },
+    {
+      "name": "pb_hit",
+      "code": "def feature(row):\n    tw = row.get('info_twitter_kind') in ('tweet','community')\n    cp = row.get('tape_curve_progress') or 0\n    s5 = row.get('tape_sol_in_5s') or 0\n    a = row.get('coin_age_s') or 999\n    if tw and row.get('third_party_tool') and a <= 30 and cp >= 0.25 and s5 >= 3: return True\n    if (row.get('creator_coins_bought_before') or 0) >= 3 and cp >= 0.2 and s5 >= 1: return True\n    if (row.get('lead_big_sol') or 0) >= 1 and cp >= 0.3 and tw and not row.get('coin_mayhem'): return True\n    if (row.get('who_known_buyers') or 0) >= 1 and cp >= 0.3 and s5 >= 0.5: return True\n    if (row.get('coin_age_s') or 0) > 60 and cp >= 0.4 and tw and s5 >= 1: return True\n    return False",
+      "description": ""
+    },
+    {
+      "name": "has_website",
+      "code": "def feature(row):\n    return bool(row.get('info_website'))",
+      "description": ""
+    },
+    {
+      "name": "website_is_twitter",
+      "code": "def feature(row):\n    w = (row.get('info_website') or '').lower()\n    if not w: return 'none'\n    if 'x.com' in w or 'twitter.com' in w: return 'x'\n    if 'axiom' in w or 'padre' in w or 'gmgn' in w: return 'terminal'\n    return 'other'",
+      "description": ""
+    },
+    {
+      "name": "prev_gap",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s == 0: return '0 same block'\n    if s == 1: return '1 next'\n    if s <= 3: return '2-3'\n    if s <= 10: return '4-10'\n    return '>10'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "tweet_tool_early_rush",
+      "description": "third-party launch tool + tweet/community link, <=30s old, curve>=25%, >=3 SOL bought in last 5s",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') in ('tweet','community') and row.get('third_party_tool') and (row.get('coin_age_s') or 999) <= 30 and (row.get('tape_curve_progress') or 0) >= 0.25 and (row.get('tape_sol_in_5s') or 0) >= 3"
+    },
+    {
+      "name": "repeat_creator_active",
+      "description": "creator whose coins it bought 3+ times, curve>=20%, >=1 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0) >= 3 and (row.get('tape_curve_progress') or 0) >= 0.2 and (row.get('tape_sol_in_5s') or 0) >= 1"
+    },
+    {
+      "name": "big_buy_follow",
+      "description": "1+ SOL buy in last 2s, curve>=30%, tweet/community link, not mayhem",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0) >= 1 and (row.get('tape_curve_progress') or 0) >= 0.3 and row.get('info_twitter_kind') in ('tweet','community') and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "bots_waiting_rush",
+      "description": "500+ failed bot txs on the coin, curve>=30%, >=2 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_txs') or 0) >= 500 and (row.get('tape_curve_progress') or 0) >= 0.3 and (row.get('tape_sol_in_5s') or 0) >= 2"
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "a known wallet already bought, curve>=30%, >=0.5 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0) >= 1 and (row.get('tape_curve_progress') or 0) >= 0.3 and (row.get('tape_sol_in_5s') or 0) >= 0.5"
+    },
+    {
+      "name": "older_runner_tweet",
+      "description": ">60s old, curve>=40%, tweet/community link, >=1 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0) > 60 and (row.get('tape_curve_progress') or 0) >= 0.4 and row.get('info_twitter_kind') in ('tweet','community') and (row.get('tape_sol_in_5s') or 0) >= 1"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "tweet_tool_early_rush": {
+          "says_yes": 2514,
+          "of_which_bought": 1594,
+          "precision": 0.634,
+          "recall": 0.3654,
+          "lift": 6.9389
+        },
+        "repeat_creator_active": {
+          "says_yes": 2720,
+          "of_which_bought": 1938,
+          "precision": 0.7125,
+          "recall": 0.4443,
+          "lift": 7.7975
+        },
+        "big_buy_follow": {
+          "says_yes": 2069,
+          "of_which_bought": 1449,
+          "precision": 0.7003,
+          "recall": 0.3322,
+          "lift": 7.6644
+        },
+        "bots_waiting_rush": {
+          "says_yes": 2301,
+          "of_which_bought": 1609,
+          "precision": 0.6993,
+          "recall": 0.3689,
+          "lift": 7.6526
+        },
+        "known_wallet_in": {
+          "says_yes": 866,
+          "of_which_bought": 621,
+          "precision": 0.7171,
+          "recall": 0.1424,
+          "lift": 7.8477
+        },
+        "older_runner_tweet": {
+          "says_yes": 744,
+          "of_which_bought": 551,
+          "precision": 0.7406,
+          "recall": 0.1263,
+          "lift": 8.1049
+        }
+      },
+      "playbook": {
+        "says_yes": 5070,
+        "of_which_bought": 3181,
+        "precision": 0.6274,
+        "recall": 0.7293,
+        "lift": 6.8663,
+        "f1": 0.6745,
+        "unexplained_buys": 0.2707
+      },
+      "rows": 47737,
+      "buys": 4362
+    },
+    "holdout": {
+      "rules": {
+        "tweet_tool_early_rush": {
+          "says_yes": 690,
+          "of_which_bought": 472,
+          "precision": 0.6841,
+          "recall": 0.3425,
+          "lift": 7.5157
+        },
+        "repeat_creator_active": {
+          "says_yes": 897,
+          "of_which_bought": 655,
+          "precision": 0.7302,
+          "recall": 0.4753,
+          "lift": 8.0228
+        },
+        "big_buy_follow": {
+          "says_yes": 594,
+          "of_which_bought": 451,
+          "precision": 0.7593,
+          "recall": 0.3273,
+          "lift": 8.3419
+        },
+        "bots_waiting_rush": {
+          "says_yes": 419,
+          "of_which_bought": 283,
+          "precision": 0.6754,
+          "recall": 0.2054,
+          "lift": 7.4208
+        },
+        "known_wallet_in": {
+          "says_yes": 337,
+          "of_which_bought": 248,
+          "precision": 0.7359,
+          "recall": 0.18,
+          "lift": 8.0853
+        },
+        "older_runner_tweet": {
+          "says_yes": 243,
+          "of_which_bought": 178,
+          "precision": 0.7325,
+          "recall": 0.1292,
+          "lift": 8.048
+        }
+      },
+      "playbook": {
+        "says_yes": 1475,
+        "of_which_bought": 979,
+        "precision": 0.6637,
+        "recall": 0.7104,
+        "lift": 7.2923,
+        "f1": 0.6863,
+        "unexplained_buys": 0.2896
+      },
+      "rows": 15140,
+      "buys": 1378
+    },
+    "problems": {}
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "wallet": "5yrg",
+  "single_columns": [
+    {
+      "column": "holders",
+      "auc": 0.842,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_buyers",
+      "auc": 0.8236,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_traders",
+      "auc": 0.8229,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sellers",
+      "auc": 0.8183,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_out",
+      "auc": 0.8154,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "holders_60s_ago",
+      "auc": 0.8101,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_change_since_first",
+      "auc": 0.8072,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_price_sol",
+      "auc": 0.802,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_mcap_sol",
+      "auc": 0.802,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "waiters_failed_wallets",
+      "auc": 0.7982,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_curve_progress",
+      "auc": 0.7967,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_in",
+      "auc": 0.7954,
+      "bought_coins_are": "higher"
+    }
+  ],
+  "hidden_groups": [
+    "offchain"
+  ],
+  "rows": {
+    "train": 6083,
+    "holdout": 3872
+  },
+  "buys": {
+    "train": 553,
+    "holdout": 352
+  },
+  "holdout_unit": "week",
+  "holdout_groups": [
+    "2026-09-28/2026-10-04",
+    "2026-10-05/2026-10-11"
+  ],
+  "columns_used": 96,
+  "holdout_scores": {
+    "auc": 0.9102,
+    "average_precision": 0.58,
+    "picks_bought_coin": 0.6335,
+    "moments": 352
+  },
+  "shuffled_label_test": {
+    "auc": 0.4553,
+    "average_precision": 0.0868,
+    "picks_bought_coin": 0.0994,
+    "moments": 352
+  },
+  "top_columns": [
+    {
+      "column": "holders",
+      "share_of_gain": 0.1454
+    },
+    {
+      "column": "tape_change_since_first",
+      "share_of_gain": 0.0582
+    },
+    {
+      "column": "launch_sol_in_1s",
+      "share_of_gain": 0.0297
+    },
+    {
+      "column": "tape_sellers",
+      "share_of_gain": 0.0279
+    },
+    {
+      "column": "holders_top10_share",
+      "share_of_gain": 0.0259
+    },
+    {
+      "column": "tape_price_30s_ago_sol",
+      "share_of_gain": 0.0258
+    },
+    {
+      "column": "tape_curve_tokens_out",
+      "share_of_gain": 0.0238
+    },
+    {
+      "column": "coin_mayhem",
+      "share_of_gain": 0.018
+    },
+    {
+      "column": "tape_price_sol",
+      "share_of_gain": 0.0176
+    },
+    {
+      "column": "tape_buys_30s",
+      "share_of_gain": 0.0151
+    },
+    {
+      "column": "coin_quote_to_sol",
+      "share_of_gain": 0.0149
+    },
+    {
+      "column": "tape_sol_in_30s",
+      "share_of_gain": 0.0145
+    },
+    {
+      "column": "launch_sol_in_5s",
+      "share_of_gain": 0.0141
+    },
+    {
+      "column": "creator_prior_coins",
+      "share_of_gain": 0.0137
+    },
+    {
+      "column": "habit_new_coins_1h",
+      "share_of_gain": 0.0136
+    },
+    {
+      "column": "tape_sol_out_30s",
+      "share_of_gain": 0.0134
+    },
+    {
+      "column": "lead_same_block_buys",
+      "share_of_gain": 0.0128
+    },
+    {
+      "column": "coin_age_slots",
+      "share_of_gain": 0.0124
+    },
+    {
+      "column": "tape_secs_since_first_trade",
+      "share_of_gain": 0.0121
+    },
+    {
+      "column": "tape_buyers_30s",
+      "share_of_gain": 0.0118
+    },
+    {
+      "column": "tape_buyers",
+      "share_of_gain": 0.0118
+    },
+    {
+      "column": "launch_sniper_share",
+      "share_of_gain": 0.0114
+    },
+    {
+      "column": "holders_top1_share",
+      "share_of_gain": 0.0109
+    },
+    {
+      "column": "tape_traders",
+      "share_of_gain": 0.0108
+    },
+    {
+      "column": "tape_sol_in_5s",
+      "share_of_gain": 0.0108
+    }
+  ],
+  "moments_set_aside": 516,
+  "moments_in_file": 1421,
+  "oldest_skipped_s": 86357.0
+}

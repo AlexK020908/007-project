@@ -1,0 +1,19 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.part
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Collected data is several GB and rebuilt by collect/ (see data/README.md); only the sample is kept.
+data/*
+!data/README.md
+!data/sample/
+
+# Development runs superseded by later fixes (kept locally, described in docs/study_design.md)
+results/*/archive-*/
+results/*.out
+results/uncertainty_run.log
+results/evaluate_run.log

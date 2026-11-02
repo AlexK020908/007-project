@@ -1,0 +1,184 @@
+# What to collect. Change this file, not the code.
+
+[window]
+# UTC days. The end day is not included. Files are split by calendar week (Monday to Monday),
+# so starting and ending on a Monday lets later runs reuse earlier downloads.
+start = "2026-08-24"
+end = "2026-10-21"
+
+[sampling]
+# For every coin a wallet bought: how many coins it could have bought at that moment but didn't.
+skipped_per_buy = 10
+# A skipped coin must have traded within this many seconds before that moment, so it was alive.
+alive_seconds = 60
+# Draw skipped coins from coins about as young as the one bought: launched within twice its age plus
+# 30 s (at most the wallet's skip window). Without it, a sniper's brand-new buys are compared with older
+# coins and coin age alone gives the answer away.
+match_age = true
+# The same seed picks the same skipped coins on every run.
+seed = "e6998"
+
+[history]
+# How far back a coin's own trades are read to describe it at the moment.
+coin_hours = 24
+# How far back launches are read. Creator history needs 7 days of it.
+launches_days = 30
+# How long after a buy the wallet's own sells are followed.
+exit_hours = 24
+
+[dune]
+performance = "medium"
+# Caps on spending: no query starts once this run, or a wallet over all runs, has spent this many credits
+# (what Dune charged for running each query, plus 2 per MB downloaded). Downloads are kept; raise a cap to go on.
+max_credits_per_run = 13000
+max_credits_per_wallet = 2500
+# Dune's names for pump.fun's bonding curves and for PumpSwap, where coins trade after graduating.
+curve_projects = ["pumpdotfun"]
+amm_projects = ["pumpswap"]
+# Count bots' failed buys waiting on each coin (waiters_ columns). Turn off if it costs too much.
+waiters = true
+
+[copytrading]
+# Who each wallet copies: buys by other wallets of at least this much SOL, and whether the wallet
+# bought the same coin within this many slots after (0 = same block only; a slot is 0.4 s).
+min_leader_sol = 0.5
+follow_slots = 1
+
+[similarity]
+# Name embeddings for metas and vamps: OpenAI's text-embedding-3-small, through OpenRouter.
+# To call OpenAI directly instead: url = "https://api.openai.com/v1/embeddings",
+# model = "text-embedding-3-small", and OPENAI_API_KEY in .env.
+url = "https://openrouter.ai/api/v1/embeddings"
+model = "openai/text-embedding-3-small"
+dims = 256
+# How alike two names must be (0 to 1) to count as the same meta, or as a copy of a rising coin.
+# First guesses: the meta_best_similarity_6h and vamp_best_similarity columns help tune them.
+meta_threshold = 0.75
+vamp_threshold = 0.85
+# The launch index in Qdrant (collect/qdrant_index.py), self-hosted in Docker on this machine.
+qdrant_url = "http://127.0.0.1:6333"
+qdrant_collection = "launches"
+
+[verify]
+# The last N days of the window that are checked against the blockchain: every day of it, since
+# Dune's gaps are not only at the end (decu's early-October transactions were missing).
+sample_days = 90
+
+# The wallets we study. Chosen on Dune (queries 9049481 and 9049482, 2026-10-31): 100+ new coins in
+# two weeks, active in every week of the window, a usual first buy of 0.3 SOL or more.
+# kind: how the wallet trades, for the report. "human" buys seconds to minutes after launch at a
+# person's pace; "bot" buys in the launch block or thousands of coins a day; "copytrader" buys right
+# behind a list of wallets.
+# start, end: a window of the wallet's own inside [window], for bots: days of a bot are weeks of a
+# person, and Dune charges by the row.
+# skip_window_seconds: the longest a skipped coin may have been launched before the buy (each buy's
+# own window is matched to the bought coin's age, up to this). Leave it out and it is set from the
+# wallet's own trades: 95% of its buys are on coins younger than that.
+[[wallets]]
+name = "decu"
+kind = "human"
+address = "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9"
+
+[[wallets]]
+name = "5yrg"          # 11 coins a day, 10 SOL clips, about 8 minutes after launch
+kind = "human"
+address = "5YRgrP3mjGzrzirYYN5HAQH19cTYREYwGxW6XRJQUzij"
+
+[[wallets]]
+name = "3pwx"          # 32 a day, 3 SOL, about a minute in
+kind = "human"
+address = "3PwXa9BRA2sUdjtcGxs4bVLBau2dHTuZwtb6CbpTpdvA"
+
+[[wallets]]
+name = "3vun"          # 60 a day, 3 SOL, about 3 minutes in
+kind = "human"
+address = "3VUNtVtjjx5ckUojT7UocJ5fbuAJRsNUXNfTBnPte9vC"
+
+[[wallets]]
+name = "pxgq"          # 61 a day, 1.6 SOL, about 1.5 minutes in
+kind = "human"
+address = "pXGQ6J2ziRCvmYSLTT55FASf2jSHeCD6gju5xka31yV"
+
+[[wallets]]
+name = "truno"         # 90 a day, 22 s in
+kind = "human"
+address = "ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT"
+
+[[wallets]]
+name = "buek"          # 86 a day, 4 SOL, 27 s in. A copy bot, found by its audit (2026-11-01): every buy lands
+kind = "copytrader"    # within 2 s of a big buy (73% in the same block), mostly cented's and truno's, and ~40M
+                       # failed pre-sent buys name its account since Aug 23
+address = "BuekUk3YMmm7Agnb4ni1qMCmShVpeBTdQZYNyihyzr7u"
+
+[[wallets]]
+name = "cented"        # 118 a day, 4 s in: the fastest person
+kind = "human"
+address = "CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o"
+
+[[wallets]]
+name = "fhbh"          # copies a list of hundreds of wallets, landing right behind them
+kind = "copytrader"
+address = "Fhbh1DTUDKt6qu9zVg8Q5VgnZa1WWWbxBxG6pCoJoggA"
+start = "2026-10-05"
+end = "2026-10-19"
+
+[[wallets]]
+name = "bwam"          # buys in the launch block itself, 240 coins a day, 6 SOL each
+kind = "creator"
+# Left out of the study (2026-11-01): 99.7% of the coins it "buys" it created itself; the buy is the
+# creator's own opening buy (~6 SOL, sold after a median 3 s). It does not choose among coins, so
+# "which coins does it buy" has no answer, and no skipped coin can be like its untraded new coins.
+exclude = "creates the coins it buys: a launch-and-dump bot, not a buyer choosing coins"
+address = "bwamJzztZsepfkteWRChggmXuiiCQvpLqPietdNfSXa"
+start = "2026-10-12"
+end = "2026-10-19"
+
+[[wallets]]
+name = "9qz7"          # a sniper: 900 coins a day, in the first second
+kind = "bot"
+address = "9qz7cWBqYBP2TnGfzMmxX64G4PQip7HtogjPBBnMhWpw"
+start = "2026-10-15"
+end = "2026-10-19"
+
+# Wallets whose buys on a coin are a feature ("who's already in").
+[[known]]
+name = "decu"
+address = "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9"
+
+[[known]]
+name = "truno"
+address = "ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT"
+
+[[known]]
+name = "cented"
+address = "CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o"
+
+[[known]]
+name = "fhbh_copybot"
+address = "Fhbh1DTUDKt6qu9zVg8Q5VgnZa1WWWbxBxG6pCoJoggA"
+
+[[known]]
+name = "9qz7"
+address = "9qz7cWBqYBP2TnGfzMmxX64G4PQip7HtogjPBBnMhWpw"
+
+# From the FOMO roster the user brought on 2026-10-31 (study/fomo_rank.py over Aug 24 - Oct 21, every
+# exchange): the only ones both active and not losing. The rest of the 151 that traded were net
+# negative in SOL over the window; frankdegods the most, -12,600 SOL.
+[[wallets]]
+name = "tried"         # roster handle tried: 218 coins over 6 weeks, 4.9 SOL, about 6 minutes in, +3%
+kind = "human"
+address = "4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS"
+
+[[wallets]]
+name = "sneakky"       # 0xsneakky: 354 coins over 9 weeks, 13.6 SOL clips, about 40 minutes in, break-even
+kind = "human"
+address = "FfztZq1outrYfyYbKw5P4LGo4xUc4XYEdf7o91UdS7qu"
+
+[[wallets]]
+name = "bezel"         # BtheBezel: 66 coins over 9 weeks, 4.3 SOL, about 18 minutes in, +6%; thin
+kind = "human"
+address = "HWYpE693cw8AWxHSynrHhUsKDbfzubAFYWpTcMZdNWKR"
+# Left out of the study (2026-11-02): 63 buys, 47 after the set-aside rule and 17 held out, so one buy
+# moves a score by 6 points; and Dune lacks 11 of the ~76 coins it bought (17%, nearly all in the newer
+# transaction format), concentrated in October. Its data stays in data/final for reference.
+exclude = "too thin to score (17 held-out buys), and Dune lacks 17% of its buys"

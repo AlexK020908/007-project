@@ -1,0 +1,135 @@
+{
+  "features": [
+    {
+      "name": "third_party_host",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', '', 'storage.googleapis.com')",
+      "description": ""
+    },
+    {
+      "name": "prev_gap",
+      "code": "def feature(row):\n    s=row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s==0: return 'same block'\n    if s<=1: return 'next block'\n    if s<=5: return '2-5 blocks'\n    return '6+ blocks'",
+      "description": ""
+    },
+    {
+      "name": "big_lead_size",
+      "code": "def feature(row):\n    b=row.get('lead_big_sol')\n    if b is None: return 'none in 2s'\n    if b<0.5: return '<0.5'\n    if b<2: return '0.5-2'\n    if b<5: return '2-5'\n    return '5+'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "1_tool_momentum",
+      "description": "third-party launch tool, mcap>=50 SOL, 2+ SOL bought in last 5s",
+      "code": "def rule(row):\n    return row.get('third_party_host') and (row.get('tape_mcap_sol') or 0)>=50 and (row.get('tape_sol_in_5s') or 0)>=2"
+    },
+    {
+      "name": "2_proven_creator_hot",
+      "description": "creator filled 1+ curve before, mcap>=50, 5+ SOL in 30s, trade within last 1s",
+      "code": "def rule(row):\n    return (row.get('creator_prior_completed') or 0)>=1 and (row.get('tape_mcap_sol') or 0)>=50 and (row.get('tape_sol_in_30s') or 0)>=5 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99)<=1"
+    },
+    {
+      "name": "3_big_buy_trigger",
+      "description": "mcap>=50, a 1+ SOL buy in last 2s, creator filled 1+ curve",
+      "code": "def rule(row):\n    return (row.get('tape_mcap_sol') or 0)>=50 and (row.get('lead_big_sol') or 0)>=1 and (row.get('creator_prior_completed') or 0)>=1"
+    },
+    {
+      "name": "4_known_wallet_in",
+      "description": "a known wallet (cented/decu/truno/...) already bought, mcap>=50",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1 and (row.get('tape_mcap_sol') or 0)>=50"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-07/2026-09-13",
+      "2026-10-19/2026-10-25"
+    ],
+    "train": {
+      "rules": {
+        "1_tool_momentum": {
+          "says_yes": 88,
+          "of_which_bought": 68,
+          "precision": 0.7727,
+          "recall": 0.6733,
+          "lift": 8.4923
+        },
+        "2_proven_creator_hot": {
+          "says_yes": 98,
+          "of_which_bought": 76,
+          "precision": 0.7755,
+          "recall": 0.7525,
+          "lift": 8.5229
+        },
+        "3_big_buy_trigger": {
+          "says_yes": 60,
+          "of_which_bought": 52,
+          "precision": 0.8667,
+          "recall": 0.5149,
+          "lift": 9.5248
+        },
+        "4_known_wallet_in": {
+          "says_yes": 50,
+          "of_which_bought": 38,
+          "precision": 0.76,
+          "recall": 0.3762,
+          "lift": 8.3525
+        }
+      },
+      "playbook": {
+        "says_yes": 119,
+        "of_which_bought": 83,
+        "precision": 0.6975,
+        "recall": 0.8218,
+        "lift": 7.6654,
+        "f1": 0.7546,
+        "unexplained_buys": 0.1782
+      },
+      "rows": 1110,
+      "buys": 101
+    },
+    "holdout": {
+      "rules": {
+        "1_tool_momentum": {
+          "says_yes": 25,
+          "of_which_bought": 17,
+          "precision": 0.68,
+          "recall": 0.4146,
+          "lift": 7.48
+        },
+        "2_proven_creator_hot": {
+          "says_yes": 33,
+          "of_which_bought": 22,
+          "precision": 0.6667,
+          "recall": 0.5366,
+          "lift": 7.3333
+        },
+        "3_big_buy_trigger": {
+          "says_yes": 13,
+          "of_which_bought": 9,
+          "precision": 0.6923,
+          "recall": 0.2195,
+          "lift": 7.6154
+        },
+        "4_known_wallet_in": {
+          "says_yes": 18,
+          "of_which_bought": 9,
+          "precision": 0.5,
+          "recall": 0.2195,
+          "lift": 5.5
+        }
+      },
+      "playbook": {
+        "says_yes": 48,
+        "of_which_bought": 28,
+        "precision": 0.5833,
+        "recall": 0.6829,
+        "lift": 6.4167,
+        "f1": 0.6292,
+        "unexplained_buys": 0.3171
+      },
+      "rows": 451,
+      "buys": 41
+    },
+    "problems": {}
+  }
+}

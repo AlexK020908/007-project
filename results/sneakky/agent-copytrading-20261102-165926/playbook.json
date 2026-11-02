@@ -1,0 +1,111 @@
+{
+  "features": [
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host')\n    return bool(h) and h != 'ipfs.io'",
+      "description": ""
+    },
+    {
+      "name": "hot_runner",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol') or 0\n    s = row.get('tape_sol_in_30s') or 0\n    return 150 <= m <= 10000 and s >= 10",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "hot_runner",
+      "description": "mcap 150-10000 SOL, 10+ SOL bought in last 30s",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 150<=m<=10000 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "pumping_now",
+      "description": "mcap 100+, 2+ SOL in last 5s, price up over 30s",
+      "code": "def rule(row):\n    return (row.get('tape_mcap_sol') or 0)>=100 and (row.get('tape_sol_in_5s') or 0)>=2 and (row.get('tape_change_30s') or 0)>0"
+    },
+    {
+      "name": "tool_or_tweet_graduate",
+      "description": "third-party tool or tweet link, mcap 150-10000, 100+ holders",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host')\n    p = (bool(h) and h!='ipfs.io') or row.get('info_twitter_kind')=='tweet'\n    m=row.get('tape_mcap_sol') or 0\n    return p and 150<=m<=10000 and (row.get('holders') or 0)>=100"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "hot_runner": {
+          "says_yes": 176,
+          "of_which_bought": 113,
+          "precision": 0.642,
+          "recall": 0.5765,
+          "lift": 7.0625
+        },
+        "pumping_now": {
+          "says_yes": 126,
+          "of_which_bought": 86,
+          "precision": 0.6825,
+          "recall": 0.4388,
+          "lift": 7.5079
+        },
+        "tool_or_tweet_graduate": {
+          "says_yes": 172,
+          "of_which_bought": 104,
+          "precision": 0.6047,
+          "recall": 0.5306,
+          "lift": 6.6512
+        }
+      },
+      "playbook": {
+        "says_yes": 262,
+        "of_which_bought": 150,
+        "precision": 0.5725,
+        "recall": 0.7653,
+        "lift": 6.2977,
+        "f1": 0.655,
+        "unexplained_buys": 0.2347
+      },
+      "rows": 2156,
+      "buys": 196
+    },
+    "holdout": {
+      "rules": {
+        "hot_runner": {
+          "says_yes": 60,
+          "of_which_bought": 40,
+          "precision": 0.6667,
+          "recall": 0.6897,
+          "lift": 7.3333
+        },
+        "pumping_now": {
+          "says_yes": 39,
+          "of_which_bought": 26,
+          "precision": 0.6667,
+          "recall": 0.4483,
+          "lift": 7.3333
+        },
+        "tool_or_tweet_graduate": {
+          "says_yes": 50,
+          "of_which_bought": 32,
+          "precision": 0.64,
+          "recall": 0.5517,
+          "lift": 7.04
+        }
+      },
+      "playbook": {
+        "says_yes": 80,
+        "of_which_bought": 47,
+        "precision": 0.5875,
+        "recall": 0.8103,
+        "lift": 6.4625,
+        "f1": 0.6811,
+        "unexplained_buys": 0.1897
+      },
+      "rows": 638,
+      "buys": 58
+    },
+    "problems": {}
+  }
+}

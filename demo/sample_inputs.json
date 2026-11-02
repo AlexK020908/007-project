@@ -1,0 +1,33 @@
+{
+  "about": "Wallets for the demo. 'tried' ships with its data in data/sample, so it runs with only an Anthropic key (or none, with --fake). The others are study wallets whose data has to be collected first (Dune and Codex keys; see data/README.md) or copied from a collected data folder.",
+  "wallets": [
+    {
+      "name": "tried",
+      "address": "4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS",
+      "kind": "human",
+      "data_included": true,
+      "note": "a momentum buyer of tweet-linked coins; 199 buys over 8 weeks"
+    },
+    {
+      "name": "9qz7",
+      "address": "9qz7cWBqYBP2TnGfzMmxX64G4PQip7HtogjPBBnMhWpw",
+      "kind": "bot",
+      "data_included": false,
+      "note": "a sniper and copy bot (4 days of data in the study)"
+    },
+    {
+      "name": "buek",
+      "address": "BuekUk3YMmm7Agnb4ni1qMCmShVpeBTdQZYNyihyzr7u",
+      "kind": "copytrader",
+      "data_included": false,
+      "note": "a copy bot that follows cented and truno"
+    },
+    {
+      "name": "decu",
+      "address": "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9",
+      "kind": "human",
+      "data_included": false,
+      "note": "a momentum trader of tweet-linked coins from third-party launch tools"
+    }
+  ]
+}

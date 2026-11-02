@@ -1,0 +1,66 @@
+{
+  "wallet": "9qz7",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "lead_is_creator",
+      "code": "def feature(row):\n    w=row.get('lead_big_wallet')\n    if not w: return None\n    return w==row.get('coin_creator')",
+      "description": "biggest buy in 2s before was by the coin's creator"
+    },
+    {
+      "name": "prev_is_creator",
+      "code": "def feature(row):\n    w=row.get('lead_prev_wallet')\n    if not w: return None\n    return w==row.get('coin_creator')",
+      "description": "last buy before the moment was by the creator"
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io','','pump.mypinata.cloud')",
+      "description": "launched via a third-party launch tool"
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "dev_snipe",
+      "description": "Launch-second snipe: coin <=2s old, the biggest buy in the last 2s is the creator's own launch buy of 1+ SOL, landed same/next block; not a mayhem coin",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return row.get('lead_is_creator') is True and (row.get('lead_big_sol') or 0)>=1 and s is not None and s<=1 and (row.get('coin_age_s') or 0)<=2 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "copy_list",
+      "description": "The biggest buy in the last 2s came from a wallet it has already followed 2+ times, landed same/next block",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return (row.get('lead_big_wallet_followed') or 0)>=2 and s is not None and s<=1"
+    },
+    {
+      "name": "big_buy_social",
+      "description": "A 2+ SOL buy in the same/next block on a non-mayhem coin launched with a third-party tool or a tweet link",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return (row.get('lead_big_sol') or 0)>=2 and s is not None and s<=1 and not row.get('coin_mayhem') and (row.get('third_party_tool') or row.get('info_twitter_kind')=='tweet')"
+    },
+    {
+      "name": "same_block_half_sol",
+      "description": "The buy right ahead of it in the same block is 0.5+ SOL, on a non-mayhem coin with a tweet link or a third-party launch tool",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_buys') or 0)>=1 and (row.get('lead_prev_sol') or 0)>=0.5 and not row.get('coin_mayhem') and (row.get('third_party_tool') or row.get('info_twitter_kind')=='tweet')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "dev_snipe",
+      "description": "Launch-second snipe: coin <=2s old, the biggest buy in the last 2s is the creator's own launch buy of 1+ SOL, landed same/next block; not a mayhem coin",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return row.get('lead_is_creator') is True and (row.get('lead_big_sol') or 0)>=1 and s is not None and s<=1 and (row.get('coin_age_s') or 0)<=2 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "copy_list",
+      "description": "The biggest buy in the last 2s came from a wallet it has already followed 2+ times, landed same/next block",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return (row.get('lead_big_wallet_followed') or 0)>=2 and s is not None and s<=1"
+    },
+    {
+      "name": "big_buy_social",
+      "description": "A 2+ SOL buy in the same/next block on a non-mayhem coin launched with a third-party tool or a tweet link",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return (row.get('lead_big_sol') or 0)>=2 and s is not None and s<=1 and not row.get('coin_mayhem') and (row.get('third_party_tool') or row.get('info_twitter_kind')=='tweet')"
+    },
+    {
+      "name": "same_block_half_sol",
+      "description": "The buy right ahead of it in the same block is 0.5+ SOL, on a non-mayhem coin with a tweet link or a third-party launch tool",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_buys') or 0)>=1 and (row.get('lead_prev_sol') or 0)>=0.5 and not row.get('coin_mayhem') and (row.get('third_party_tool') or row.get('info_twitter_kind')=='tweet')"
+    }
+  ]
+}

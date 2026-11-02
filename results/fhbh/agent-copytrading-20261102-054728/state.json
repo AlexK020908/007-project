@@ -1,0 +1,53 @@
+{
+  "wallet": "fhbh",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "non_sol",
+      "code": "def feature(row):\n    q=row.get('coin_quote')\n    return q is not None and q!='SOL'",
+      "description": ""
+    },
+    {
+      "name": "alt_quote",
+      "code": "def feature(row):\n    q=row.get('coin_quote')\n    return q is not None and q not in ('SOL','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "alt_launch_snipe",
+      "description": "Priced in a non-SOL, non-USDC token, not mayhem, at most 3 s old, a trade in the same second (the dev/launch buys)",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    a=row.get('coin_age_s')\n    return row.get('alt_quote') and not row.get('coin_mayhem') and a is not None and a<=3 and s is not None and s<1"
+    },
+    {
+      "name": "alt_live_momentum",
+      "description": "Priced in a non-SOL, non-USDC token, not mayhem, older than 3 s, a trade in the same second and 1+ SOL bought in the last 5 s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    a=row.get('coin_age_s')\n    return row.get('alt_quote') and not row.get('coin_mayhem') and a is not None and a>3 and s is not None and s<1 and (row.get('tape_sol_in_5s') or 0)>=1"
+    },
+    {
+      "name": "alt_live_any",
+      "description": "Catch-all: priced in a non-SOL, non-USDC token, not mayhem, a trade in the same second",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return row.get('alt_quote') and not row.get('coin_mayhem') and s is not None and s<1"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "alt_launch_snipe",
+      "description": "Priced in a non-SOL, non-USDC token, not mayhem, at most 3 s old, a trade in the same second (the dev/launch buys)",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    a=row.get('coin_age_s')\n    return row.get('alt_quote') and not row.get('coin_mayhem') and a is not None and a<=3 and s is not None and s<1"
+    },
+    {
+      "name": "alt_live_momentum",
+      "description": "Priced in a non-SOL, non-USDC token, not mayhem, older than 3 s, a trade in the same second and 1+ SOL bought in the last 5 s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    a=row.get('coin_age_s')\n    return row.get('alt_quote') and not row.get('coin_mayhem') and a is not None and a>3 and s is not None and s<1 and (row.get('tape_sol_in_5s') or 0)>=1"
+    },
+    {
+      "name": "alt_live_any",
+      "description": "Catch-all: priced in a non-SOL, non-USDC token, not mayhem, a trade in the same second",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return row.get('alt_quote') and not row.get('coin_mayhem') and s is not None and s<1"
+    }
+  ]
+}

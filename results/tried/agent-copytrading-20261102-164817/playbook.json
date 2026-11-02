@@ -1,0 +1,116 @@
+{
+  "features": [
+    {
+      "name": "hot",
+      "code": "def feature(row):\n    s30 = row.get('tape_sol_in_30s') or 0\n    cp = row.get('tape_curve_progress') or 0\n    amm = row.get('tape_on_amm')\n    return s30 >= 5 and (cp >= 0.4 or amm in (True, 'True'))",
+      "description": "5+ SOL bought in last 30s and curve 40%+ or graduated"
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', '', 'storage.googleapis.com')",
+      "description": ""
+    },
+    {
+      "name": "name_style",
+      "code": "def feature(row):\n    n = row.get('coin_name') or ''\n    if not n: return 'none'\n    if n.isupper(): return 'upper'\n    if n.islower(): return 'lower'\n    if ' ' in n.strip(): return 'multiword'\n    return 'mixed'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "pro_deployer_3p_hot",
+      "description": "Launched with a third-party tool (not ipfs.io / pump.fun site), by a creator with 1+ earlier coin that filled its curve, with 5+ SOL bought in the last 30s and curve 40%+ or already graduated",
+      "code": "def rule(row):\n    return bool(row.get('hot')) and bool(row.get('third_party_tool')) and (row.get('creator_prior_completed') or 0)>=1"
+    },
+    {
+      "name": "veteran_creator_hot",
+      "description": "Creator with 10+ earlier coins that filled their curve, 5+ SOL bought in last 30s, curve 40%+ or graduated",
+      "code": "def rule(row):\n    return bool(row.get('hot')) and (row.get('creator_prior_completed') or 0)>=10"
+    },
+    {
+      "name": "tweet_surge",
+      "description": "Twitter link to a specific tweet, 10+ SOL bought in last 5s, curve 40%+",
+      "code": "def rule(row):\n    cp=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in_5s') or 0)>=10 and cp>=0.4"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-07/2026-09-13",
+      "2026-10-19/2026-10-25"
+    ],
+    "train": {
+      "rules": {
+        "pro_deployer_3p_hot": {
+          "says_yes": 90,
+          "of_which_bought": 73,
+          "precision": 0.8111,
+          "recall": 0.7228,
+          "lift": 8.9142
+        },
+        "veteran_creator_hot": {
+          "says_yes": 55,
+          "of_which_bought": 48,
+          "precision": 0.8727,
+          "recall": 0.4752,
+          "lift": 9.5914
+        },
+        "tweet_surge": {
+          "says_yes": 64,
+          "of_which_bought": 52,
+          "precision": 0.8125,
+          "recall": 0.5149,
+          "lift": 8.9295
+        }
+      },
+      "playbook": {
+        "says_yes": 104,
+        "of_which_bought": 82,
+        "precision": 0.7885,
+        "recall": 0.8119,
+        "lift": 8.6653,
+        "f1": 0.8,
+        "unexplained_buys": 0.1881
+      },
+      "rows": 1110,
+      "buys": 101
+    },
+    "holdout": {
+      "rules": {
+        "pro_deployer_3p_hot": {
+          "says_yes": 23,
+          "of_which_bought": 18,
+          "precision": 0.7826,
+          "recall": 0.439,
+          "lift": 8.6087
+        },
+        "veteran_creator_hot": {
+          "says_yes": 11,
+          "of_which_bought": 9,
+          "precision": 0.8182,
+          "recall": 0.2195,
+          "lift": 9.0
+        },
+        "tweet_surge": {
+          "says_yes": 8,
+          "of_which_bought": 7,
+          "precision": 0.875,
+          "recall": 0.1707,
+          "lift": 9.625
+        }
+      },
+      "playbook": {
+        "says_yes": 28,
+        "of_which_bought": 23,
+        "precision": 0.8214,
+        "recall": 0.561,
+        "lift": 9.0357,
+        "f1": 0.6667,
+        "unexplained_buys": 0.439
+      },
+      "rows": 451,
+      "buys": 41
+    },
+    "problems": {}
+  }
+}

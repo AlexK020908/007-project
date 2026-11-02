@@ -1,0 +1,100 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Fresh tweet coin with a hot start",
+      "description": "Coin links to a specific tweet, is priced in SOL, is not in mayhem mode, and is at most 90 seconds old. At least 12 SOL has come in over the last 30 seconds, the curve is 20-70% filled, and it has 7 or more holders.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    q = row.get('coin_quote')\n    if q not in (None, 'SOL'):\n        return False\n    age = f('coin_age_s', 9999)\n    cp = f('tape_curve_progress')\n    return age <= 90 and f('tape_sol_in_30s') >= 12 and 0.2 <= cp <= 0.7 and f('holders') >= 7\n"
+    },
+    {
+      "name": "Third-party launch tool, very early momentum",
+      "description": "Coin was made with a launch tool other than pump.fun's own site (j7tracker, uxento, rapidlaunch and others), or has no launch link, and links to a tweet. It is priced in SOL, is at most 30 seconds old, has taken 10 or more SOL in the last 30 seconds, and its curve is 15-70% filled.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    host = row.get('coin_launch_host')\n    if host == 'ipfs.io':\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if row.get('coin_quote') not in (None, 'SOL'):\n        return False\n    cp = f('tape_curve_progress')\n    return f('coin_age_s', 9999) <= 30 and f('tape_sol_in_30s') >= 10 and 0.15 <= cp <= 0.7\n"
+    },
+    {
+      "name": "Established runner approaching graduation",
+      "description": "Tweet-linked SOL coin, not in mayhem mode, between 100 and 600 seconds old, that has not graduated. Its curve is 45-92% filled, it has taken in 150 SOL or more in total, and it has 100 or more holders.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if row.get('coin_quote') not in (None, 'SOL'):\n        return False\n    age = f('coin_age_s', 0)\n    cp = f('tape_curve_progress')\n    return 100 <= age <= 600 and 0.45 <= cp <= 0.92 and f('tape_sol_in') >= 150 and f('holders') >= 100\n"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Fresh tweet coin with a hot start": {
+          "says_yes": 3931,
+          "of_which_bought": 2494,
+          "precision": 0.6344,
+          "recall": 0.548,
+          "lift": 6.8846
+        },
+        "Third-party launch tool, very early momentum": {
+          "says_yes": 2985,
+          "of_which_bought": 1873,
+          "precision": 0.6275,
+          "recall": 0.4116,
+          "lift": 6.809
+        },
+        "Established runner approaching graduation": {
+          "says_yes": 321,
+          "of_which_bought": 298,
+          "precision": 0.9283,
+          "recall": 0.0655,
+          "lift": 10.0739
+        }
+      },
+      "playbook": {
+        "says_yes": 4633,
+        "of_which_bought": 2884,
+        "precision": 0.6225,
+        "recall": 0.6337,
+        "lift": 6.7549,
+        "f1": 0.6281,
+        "unexplained_buys": 0.3663
+      },
+      "rows": 49385,
+      "buys": 4551
+    },
+    "holdout": {
+      "rules": {
+        "Fresh tweet coin with a hot start": {
+          "says_yes": 905,
+          "of_which_bought": 553,
+          "precision": 0.611,
+          "recall": 0.4428,
+          "lift": 6.7127
+        },
+        "Third-party launch tool, very early momentum": {
+          "says_yes": 728,
+          "of_which_bought": 458,
+          "precision": 0.6291,
+          "recall": 0.3667,
+          "lift": 6.9113
+        },
+        "Established runner approaching graduation": {
+          "says_yes": 88,
+          "of_which_bought": 80,
+          "precision": 0.9091,
+          "recall": 0.0641,
+          "lift": 9.9869
+        }
+      },
+      "playbook": {
+        "says_yes": 1098,
+        "of_which_bought": 672,
+        "precision": 0.612,
+        "recall": 0.538,
+        "lift": 6.7234,
+        "f1": 0.5726,
+        "unexplained_buys": 0.462
+      },
+      "rows": 13721,
+      "buys": 1249
+    },
+    "problems": {}
+  }
+}

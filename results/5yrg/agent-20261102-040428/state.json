@@ -1,0 +1,61 @@
+{
+  "wallet": "5yrg",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "prev_within_1slot",
+      "code": "def feature(row):\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=1",
+      "description": ""
+    },
+    {
+      "name": "big_prev_05",
+      "code": "def feature(row):\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=1 and (row.get('lead_prev_sol') or 0)>=0.5",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "hot_runner",
+      "description": "holders>=50, mcap 70-2500, top10<70%, 3+ failed txs, traded within 2s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('holders') or 0)>=50 and 70<=(row.get('tape_mcap_sol') or 0)<=2500 and (row.get('holders_top10_share') or 1)<0.7 and (row.get('waiters_failed_txs') or 0)>=3 and s is not None and s<=2 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "proven_creator",
+      "description": "holders>=40, creator earlier coin 5x, buys last 5s, mcap<2500",
+      "code": "def rule(row):\n    return (row.get('holders') or 0)>=40 and (row.get('creator_prior_hit_5x') or 0)>=1 and (row.get('tape_buys_5s') or 0)>=1 and (row.get('tape_mcap_sol') or 0)<=2500 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "tweet_runner",
+      "description": "tweet/community link, holders>=40, 5+ SOL in last 30s, top10<70%",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') in ('tweet','community') and (row.get('holders') or 0)>=40 and (row.get('tape_sol_in_30s') or 0)>=5 and (row.get('holders_top10_share') or 1)<0.7"
+    },
+    {
+      "name": "big_buy_behind",
+      "description": "0.5+ SOL buy in last 2s, holders>=40",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0)>=0.5 and (row.get('holders') or 0)>=40 and not row.get('coin_mayhem')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "hot_runner",
+      "description": "holders>=50, mcap 70-2500, top10<70%, 3+ failed txs, traded within 2s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('holders') or 0)>=50 and 70<=(row.get('tape_mcap_sol') or 0)<=2500 and (row.get('holders_top10_share') or 1)<0.7 and (row.get('waiters_failed_txs') or 0)>=3 and s is not None and s<=2 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "proven_creator",
+      "description": "holders>=40, creator earlier coin 5x, buys last 5s, mcap<2500",
+      "code": "def rule(row):\n    return (row.get('holders') or 0)>=40 and (row.get('creator_prior_hit_5x') or 0)>=1 and (row.get('tape_buys_5s') or 0)>=1 and (row.get('tape_mcap_sol') or 0)<=2500 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "tweet_runner",
+      "description": "tweet/community link, holders>=40, 5+ SOL in last 30s, top10<70%",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') in ('tweet','community') and (row.get('holders') or 0)>=40 and (row.get('tape_sol_in_30s') or 0)>=5 and (row.get('holders_top10_share') or 1)<0.7"
+    },
+    {
+      "name": "big_buy_behind",
+      "description": "0.5+ SOL buy in last 2s, holders>=40",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0)>=0.5 and (row.get('holders') or 0)>=40 and not row.get('coin_mayhem')"
+    }
+  ]
+}

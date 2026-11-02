@@ -1,0 +1,136 @@
+{
+  "features": [
+    {
+      "name": "non_sol",
+      "code": "def feature(row): return row.get('coin_quote') not in ('SOL', None, 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')",
+      "description": "priced in a non-SOL, non-USDC token"
+    },
+    {
+      "name": "tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    if h == 'ipfs.io': return 'pump'\n    if h in ('', 'pump.mypinata.cloud', 'storage.googleapis.com'): return 'other_pumpish'\n    return 'thirdparty'",
+      "description": ""
+    },
+    {
+      "name": "big_buy_2s",
+      "code": "def feature(row):\n    v = row.get('lead_big_sol')\n    return v if v is not None else 0",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "1_copy_same_block",
+      "description": "non-SOL quote, not mayhem, at least one buy in the same block just ahead (bot signal)",
+      "code": "def rule(row):\n    return row.get('non_sol') and not row.get('coin_mayhem') and (row.get('lead_same_block_buys') or 0) >= 1"
+    },
+    {
+      "name": "2_next_blocks_follow",
+      "description": "non-SOL quote, last buy 1-5 blocks earlier and 0.5+ SOL, 3+ buys in last 5 s",
+      "code": "def rule(row):\n    s = row.get('lead_prev_slots_before')\n    return row.get('non_sol') and s is not None and 1 <= s <= 5 and (row.get('lead_prev_sol') or 0) >= 0.5 and (row.get('tape_buys_5s') or 0) >= 3"
+    },
+    {
+      "name": "3_human_hot",
+      "description": "non-SOL, 3+ buys in last 5 s, mcap 35+ SOL, a trade within the last second",
+      "code": "def rule(row):\n    return row.get('non_sol') and (row.get('tape_buys_5s') or 0) >= 3 and (row.get('tape_mcap_sol') or 0) >= 35 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99) <= 1"
+    },
+    {
+      "name": "4_sol_quoted_tweet_copy",
+      "description": "SOL-priced, third-party tool, tweet link, 1+ SOL bought in same block ahead",
+      "code": "def rule(row):\n    return (not row.get('non_sol')) and row.get('tool')=='thirdparty' and row.get('info_twitter_kind')=='tweet' and (row.get('lead_same_block_sol') or 0) >= 1 and not row.get('coin_mayhem')"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "day",
+    "holdout_groups": [
+      "2026-10-12",
+      "2026-10-13",
+      "2026-10-15"
+    ],
+    "train": {
+      "rules": {
+        "1_copy_same_block": {
+          "says_yes": 3766,
+          "of_which_bought": 3655,
+          "precision": 0.9705,
+          "recall": 0.7185,
+          "lift": 10.5254
+        },
+        "2_next_blocks_follow": {
+          "says_yes": 740,
+          "of_which_bought": 546,
+          "precision": 0.7378,
+          "recall": 0.1073,
+          "lift": 8.0019
+        },
+        "3_human_hot": {
+          "says_yes": 4072,
+          "of_which_bought": 3357,
+          "precision": 0.8244,
+          "recall": 0.6599,
+          "lift": 8.9408
+        },
+        "4_sol_quoted_tweet_copy": {
+          "says_yes": 201,
+          "of_which_bought": 132,
+          "precision": 0.6567,
+          "recall": 0.0259,
+          "lift": 7.1222
+        }
+      },
+      "playbook": {
+        "says_yes": 5461,
+        "of_which_bought": 4624,
+        "precision": 0.8467,
+        "recall": 0.909,
+        "lift": 9.1829,
+        "f1": 0.8767,
+        "unexplained_buys": 0.091
+      },
+      "rows": 55169,
+      "buys": 5087
+    },
+    "holdout": {
+      "rules": {
+        "1_copy_same_block": {
+          "says_yes": 1367,
+          "of_which_bought": 1327,
+          "precision": 0.9707,
+          "recall": 0.7251,
+          "lift": 10.4951
+        },
+        "2_next_blocks_follow": {
+          "says_yes": 291,
+          "of_which_bought": 223,
+          "precision": 0.7663,
+          "recall": 0.1219,
+          "lift": 8.2851
+        },
+        "3_human_hot": {
+          "says_yes": 1586,
+          "of_which_bought": 1288,
+          "precision": 0.8121,
+          "recall": 0.7038,
+          "lift": 8.7801
+        },
+        "4_sol_quoted_tweet_copy": {
+          "says_yes": 74,
+          "of_which_bought": 44,
+          "precision": 0.5946,
+          "recall": 0.024,
+          "lift": 6.4284
+        }
+      },
+      "playbook": {
+        "says_yes": 2038,
+        "of_which_bought": 1690,
+        "precision": 0.8292,
+        "recall": 0.9235,
+        "lift": 8.9654,
+        "f1": 0.8738,
+        "unexplained_buys": 0.0765
+      },
+      "rows": 19785,
+      "buys": 1830
+    },
+    "problems": {}
+  }
+}

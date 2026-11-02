@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\caption{Held-out results. \emph{XGBoost picks}: how often the model ranks the bought coin first among the coins of its moment (chance is about 9\%; the same model on shuffled labels in parentheses). Agent: mean of two runs, with the 95\% range over held-out days in brackets. Precision (P) and recall (R) are of the playbook as a whole (a coin is a predicted buy if any rule says yes); unexplained = 1 $-$ R.}
+\label{tab:main}
+\small
+\begin{tabular}{llrrllrrrr}
+\toprule
+ & & \multicolumn{2}{c}{XGBoost} & \multicolumn{3}{c}{Agent (Claude Opus 5.5, 7 tools)} & \multicolumn{2}{c}{Single prompt} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Wallet & Kind & picks & (shuf.) & P & R & unexpl. & P & R & Rules \\
+\midrule
+9qz7 & bot & 99 & (6) & 93 \scriptsize[91,96] & 90 \scriptsize[88,91] & 10 & 70 & 72 & 4.0 \\
+buek & copytrader & 100 & (9) & 92 \scriptsize[91,93] & 95 \scriptsize[94,95] & 5 & 88 & 81 & 4.0 \\
+fhbh & copytrader & 99 & (8) & 89 \scriptsize[89,91] & 92 \scriptsize[90,94] & 8 & 67 & 91 & 4.0 \\
+decu & human & 88 & (9) & 64 \scriptsize[62,65] & 77 \scriptsize[74,79] & 23 & 56 & 68 & 5.5 \\
+3pwx & human & 83 & (7) & 66 \scriptsize[63,69] & 68 \scriptsize[63,72] & 32 & 59 & 55 & 4.5 \\
+3vun & human & 72 & (10) & 44 \scriptsize[42,45] & 74 \scriptsize[71,78] & 26 & 57 & 33 & 4.5 \\
+5yrg & human & 63 & (9) & 47 \scriptsize[42,50] & 52 \scriptsize[44,59] & 48 & 44 & 40 & 4.5 \\
+cented & human & 81 & (6) & 53 \scriptsize[52,55] & 69 \scriptsize[66,72] & 31 & 42 & 63 & 5.5 \\
+pxgq & human & 54 & (7) & 30 \scriptsize[27,33] & 36 \scriptsize[32,42] & 64 & 41 & 18 & 4.0 \\
+sneakky & human & 84 & (3) & 60 \scriptsize[49,74] & 81 \scriptsize[67,91] & 19 & 73 & 62 & 5.0 \\
+tried & human & 93 & (5) & 69 \scriptsize[64,73] & 65 \scriptsize[47,87] & 35 & 69 & 54 & 3.5 \\
+truno & human & 87 & (13) & 59 \scriptsize[57,62] & 87 \scriptsize[84,90] & 13 & 61 & 54 & 4.0 \\
+\midrule
+\emph{bot} & (1) & 99 &  & 93 & 90 & 10 & 70 & 72 &  \\
+\emph{mean, copytraders} & (2) & 100 &  & 91 & 94 & 6 & 77 & 86 &  \\
+\emph{mean, humans} & (9) & 78 &  & 55 & 68 & 32 & 56 & 50 &  \\
+\bottomrule
+\end{tabular}
+\end{table*}

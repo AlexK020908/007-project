@@ -1,0 +1,61 @@
+{
+  "wallet": "tried",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', '')",
+      "description": ""
+    },
+    {
+      "name": "pro_creator",
+      "code": "def feature(row):\n    return (row.get('creator_prior_completed') or 0) >= 1 and (row.get('launch_dev_buy_sol') or 0) >= 1",
+      "description": ""
+    },
+    {
+      "name": "hot_now",
+      "code": "def feature(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 1 and (row.get('tape_mcap_sol') or 0) >= 50",
+      "description": ""
+    },
+    {
+      "name": "prev_within_1slot",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s == 0: return 'same_block'\n    if s <= 2: return '1-2 slots'\n    if s <= 10: return '3-10'\n    return '>10'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "pro_creator_hot",
+      "description": "creator had a coin fill its curve, dev buy>=1 SOL; 1+ SOL bought in last 5s; mcap>=50",
+      "code": "def rule(row):\n    return (row.get('creator_prior_completed') or 0)>=1 and (row.get('launch_dev_buy_sol') or 0)>=1 and (row.get('tape_sol_in_5s') or 0)>=1 and (row.get('tape_mcap_sol') or 0)>=50"
+    },
+    {
+      "name": "known_in_active",
+      "description": "known wallet already bought, mcap>=50, traded in last second",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('who_known_buyers') or 0)>=1 and (row.get('tape_mcap_sol') or 0)>=50 and s is not None and s<=1"
+    },
+    {
+      "name": "tweet_tool_hot",
+      "description": "third-party tool + tweet; 5+ SOL in last 5s; mcap>=50",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io','') and row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in_5s') or 0)>=5 and (row.get('tape_mcap_sol') or 0)>=50"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "pro_creator_hot",
+      "description": "creator had a coin fill its curve, dev buy>=1 SOL; 1+ SOL bought in last 5s; mcap>=50",
+      "code": "def rule(row):\n    return (row.get('creator_prior_completed') or 0)>=1 and (row.get('launch_dev_buy_sol') or 0)>=1 and (row.get('tape_sol_in_5s') or 0)>=1 and (row.get('tape_mcap_sol') or 0)>=50"
+    },
+    {
+      "name": "known_in_active",
+      "description": "known wallet already bought, mcap>=50, traded in last second",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('who_known_buyers') or 0)>=1 and (row.get('tape_mcap_sol') or 0)>=50 and s is not None and s<=1"
+    },
+    {
+      "name": "tweet_tool_hot",
+      "description": "third-party tool + tweet; 5+ SOL in last 5s; mcap>=50",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io','') and row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in_5s') or 0)>=5 and (row.get('tape_mcap_sol') or 0)>=50"
+    }
+  ]
+}

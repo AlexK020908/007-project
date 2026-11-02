@@ -1,0 +1,101 @@
+{
+  "wallet": "decu",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', 'storage.googleapis.com', '')",
+      "description": ""
+    },
+    {
+      "name": "hot_now",
+      "code": "def feature(row):\n    return (row.get('tape_curve_progress') or 0) >= 0.15 and (row.get('tape_sol_in_30s') or 0) >= 5 and (row.get('tape_secs_since_last_trade') or 99) <= 2",
+      "description": ""
+    },
+    {
+      "name": "pb_hit",
+      "code": "def feature(row):\n    tw = row.get('info_twitter_kind') in ('tweet','community')\n    cp = row.get('tape_curve_progress') or 0\n    s5 = row.get('tape_sol_in_5s') or 0\n    a = row.get('coin_age_s') or 999\n    if tw and row.get('third_party_tool') and a <= 30 and cp >= 0.25 and s5 >= 3: return True\n    if (row.get('creator_coins_bought_before') or 0) >= 3 and cp >= 0.2 and s5 >= 1: return True\n    if (row.get('lead_big_sol') or 0) >= 1 and cp >= 0.3 and tw and not row.get('coin_mayhem'): return True\n    if (row.get('who_known_buyers') or 0) >= 1 and cp >= 0.3 and s5 >= 0.5: return True\n    if (row.get('coin_age_s') or 0) > 60 and cp >= 0.4 and tw and s5 >= 1: return True\n    return False",
+      "description": ""
+    },
+    {
+      "name": "has_website",
+      "code": "def feature(row):\n    return bool(row.get('info_website'))",
+      "description": ""
+    },
+    {
+      "name": "website_is_twitter",
+      "code": "def feature(row):\n    w = (row.get('info_website') or '').lower()\n    if not w: return 'none'\n    if 'x.com' in w or 'twitter.com' in w: return 'x'\n    if 'axiom' in w or 'padre' in w or 'gmgn' in w: return 'terminal'\n    return 'other'",
+      "description": ""
+    },
+    {
+      "name": "prev_gap",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s == 0: return '0 same block'\n    if s == 1: return '1 next'\n    if s <= 3: return '2-3'\n    if s <= 10: return '4-10'\n    return '>10'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "tweet_tool_early_rush",
+      "description": "third-party launch tool + tweet/community link, <=30s old, curve>=25%, >=3 SOL bought in last 5s",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') in ('tweet','community') and row.get('third_party_tool') and (row.get('coin_age_s') or 999) <= 30 and (row.get('tape_curve_progress') or 0) >= 0.25 and (row.get('tape_sol_in_5s') or 0) >= 3"
+    },
+    {
+      "name": "repeat_creator_active",
+      "description": "creator whose coins it bought 3+ times, curve>=20%, >=1 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0) >= 3 and (row.get('tape_curve_progress') or 0) >= 0.2 and (row.get('tape_sol_in_5s') or 0) >= 1"
+    },
+    {
+      "name": "big_buy_follow",
+      "description": "1+ SOL buy in last 2s, curve>=30%, tweet/community link, not mayhem",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0) >= 1 and (row.get('tape_curve_progress') or 0) >= 0.3 and row.get('info_twitter_kind') in ('tweet','community') and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "bots_waiting_rush",
+      "description": "500+ failed bot txs on the coin, curve>=30%, >=2 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_txs') or 0) >= 500 and (row.get('tape_curve_progress') or 0) >= 0.3 and (row.get('tape_sol_in_5s') or 0) >= 2"
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "a known wallet already bought, curve>=30%, >=0.5 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0) >= 1 and (row.get('tape_curve_progress') or 0) >= 0.3 and (row.get('tape_sol_in_5s') or 0) >= 0.5"
+    },
+    {
+      "name": "older_runner_tweet",
+      "description": ">60s old, curve>=40%, tweet/community link, >=1 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0) > 60 and (row.get('tape_curve_progress') or 0) >= 0.4 and row.get('info_twitter_kind') in ('tweet','community') and (row.get('tape_sol_in_5s') or 0) >= 1"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "tweet_tool_early_rush",
+      "description": "third-party launch tool + tweet/community link, <=30s old, curve>=25%, >=3 SOL bought in last 5s",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') in ('tweet','community') and row.get('third_party_tool') and (row.get('coin_age_s') or 999) <= 30 and (row.get('tape_curve_progress') or 0) >= 0.25 and (row.get('tape_sol_in_5s') or 0) >= 3"
+    },
+    {
+      "name": "repeat_creator_active",
+      "description": "creator whose coins it bought 3+ times, curve>=20%, >=1 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0) >= 3 and (row.get('tape_curve_progress') or 0) >= 0.2 and (row.get('tape_sol_in_5s') or 0) >= 1"
+    },
+    {
+      "name": "big_buy_follow",
+      "description": "1+ SOL buy in last 2s, curve>=30%, tweet/community link, not mayhem",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0) >= 1 and (row.get('tape_curve_progress') or 0) >= 0.3 and row.get('info_twitter_kind') in ('tweet','community') and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "bots_waiting_rush",
+      "description": "500+ failed bot txs on the coin, curve>=30%, >=2 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_txs') or 0) >= 500 and (row.get('tape_curve_progress') or 0) >= 0.3 and (row.get('tape_sol_in_5s') or 0) >= 2"
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "a known wallet already bought, curve>=30%, >=0.5 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0) >= 1 and (row.get('tape_curve_progress') or 0) >= 0.3 and (row.get('tape_sol_in_5s') or 0) >= 0.5"
+    },
+    {
+      "name": "older_runner_tweet",
+      "description": ">60s old, curve>=40%, tweet/community link, >=1 SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0) > 60 and (row.get('tape_curve_progress') or 0) >= 0.4 and row.get('info_twitter_kind') in ('tweet','community') and (row.get('tape_sol_in_5s') or 0) >= 1"
+    }
+  ]
+}

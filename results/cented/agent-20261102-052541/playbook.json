@@ -1,0 +1,178 @@
+{
+  "features": [
+    {
+      "name": "third_party_host",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', '', 'storage.googleapis.com')",
+      "description": ""
+    },
+    {
+      "name": "age_bucket",
+      "code": "def feature(row):\n    a = row.get('coin_age_s')\n    if a is None: return None\n    for t in (2,4,6,9,15,30,60,300):\n        if a < t: return '<%d' % t\n    return '300+'",
+      "description": ""
+    },
+    {
+      "name": "pb_v1",
+      "code": "def feature(row):\n    t = row.get('info_twitter_kind')=='tweet'\n    age = row.get('coin_age_s') or 999\n    s5 = row.get('tape_sol_in_5s') or 0\n    if t and row.get('third_party_host') and age<10 and s5>=3: return True\n    if (row.get('creator_coins_bought_before') or 0)>=1 and age<30 and s5>=3 and not row.get('coin_mayhem'): return True\n    if t and (row.get('lead_big_sol') or 0)>=1 and not row.get('coin_mayhem'): return True\n    if (row.get('who_known_buyers') or 0)>=1 and s5>=1: return True\n    if row.get('tape_on_amm') and s5>=1: return True\n    return False",
+      "description": ""
+    },
+    {
+      "name": "prev_slots_cat",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return None\n    if s <= 0: return '0'\n    if s <= 1: return '1'\n    if s <= 2: return '2'\n    if s <= 5: return '3-5'\n    if s <= 20: return '6-20'\n    return '21+'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "tweet_tool_snipe",
+      "description": "tweet link, third-party launch tool, under 10s old, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and row.get('third_party_host') and (row.get('coin_age_s') or 999)<10 and (row.get('tape_sol_in_5s') or 0)>=3"
+    },
+    {
+      "name": "proven_launcher",
+      "description": "creator with 5+ earlier coins that filled their curve, under 10s old, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_prior_completed') or 0)>=5 and (row.get('coin_age_s') or 999)<10 and (row.get('tape_sol_in_5s') or 0)>=3 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator it already bought from, under 30s old, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('coin_age_s') or 999)<30 and (row.get('tape_sol_in_5s') or 0)>=3 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "tweet_whale_entry",
+      "description": "tweet link and a 1+ SOL buy in the last 2s",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and (row.get('lead_big_sol') or 0)>=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "known wallet bought and 1+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1 and (row.get('tape_sol_in_5s') or 0)>=1"
+    },
+    {
+      "name": "graduated_active",
+      "description": "on PumpSwap with 1+ SOL in last 5s",
+      "code": "def rule(row):\n    return row.get('tape_on_amm') and (row.get('tape_sol_in_5s') or 0)>=1"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "tweet_tool_snipe": {
+          "says_yes": 4185,
+          "of_which_bought": 2458,
+          "precision": 0.5873,
+          "recall": 0.465,
+          "lift": 6.3919
+        },
+        "proven_launcher": {
+          "says_yes": 3109,
+          "of_which_bought": 2011,
+          "precision": 0.6468,
+          "recall": 0.3804,
+          "lift": 7.0394
+        },
+        "repeat_creator": {
+          "says_yes": 4869,
+          "of_which_bought": 2698,
+          "precision": 0.5541,
+          "recall": 0.5104,
+          "lift": 6.0304
+        },
+        "tweet_whale_entry": {
+          "says_yes": 3493,
+          "of_which_bought": 1964,
+          "precision": 0.5623,
+          "recall": 0.3715,
+          "lift": 6.1191
+        },
+        "known_wallet_in": {
+          "says_yes": 813,
+          "of_which_bought": 411,
+          "precision": 0.5055,
+          "recall": 0.0778,
+          "lift": 5.5017
+        },
+        "graduated_active": {
+          "says_yes": 586,
+          "of_which_bought": 247,
+          "precision": 0.4215,
+          "recall": 0.0467,
+          "lift": 4.5872
+        }
+      },
+      "playbook": {
+        "says_yes": 7601,
+        "of_which_bought": 3861,
+        "precision": 0.508,
+        "recall": 0.7304,
+        "lift": 5.5281,
+        "f1": 0.5992,
+        "unexplained_buys": 0.2696
+      },
+      "rows": 57527,
+      "buys": 5286
+    },
+    "holdout": {
+      "rules": {
+        "tweet_tool_snipe": {
+          "says_yes": 791,
+          "of_which_bought": 496,
+          "precision": 0.6271,
+          "recall": 0.3918,
+          "lift": 6.8788
+        },
+        "proven_launcher": {
+          "says_yes": 627,
+          "of_which_bought": 430,
+          "precision": 0.6858,
+          "recall": 0.3397,
+          "lift": 7.5233
+        },
+        "repeat_creator": {
+          "says_yes": 942,
+          "of_which_bought": 557,
+          "precision": 0.5913,
+          "recall": 0.44,
+          "lift": 6.4865
+        },
+        "tweet_whale_entry": {
+          "says_yes": 629,
+          "of_which_bought": 366,
+          "precision": 0.5819,
+          "recall": 0.2891,
+          "lift": 6.3832
+        },
+        "known_wallet_in": {
+          "says_yes": 216,
+          "of_which_bought": 115,
+          "precision": 0.5324,
+          "recall": 0.0908,
+          "lift": 5.8405
+        },
+        "graduated_active": {
+          "says_yes": 132,
+          "of_which_bought": 63,
+          "precision": 0.4773,
+          "recall": 0.0498,
+          "lift": 5.2357
+        }
+      },
+      "playbook": {
+        "says_yes": 1522,
+        "of_which_bought": 818,
+        "precision": 0.5375,
+        "recall": 0.6461,
+        "lift": 5.8958,
+        "f1": 0.5868,
+        "unexplained_buys": 0.3539
+      },
+      "rows": 13888,
+      "buys": 1266
+    },
+    "problems": {}
+  }
+}

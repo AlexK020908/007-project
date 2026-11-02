@@ -1,0 +1,76 @@
+{
+  "wallet": "3pwx",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "leader_ahead",
+      "code": "L={'ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP','H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM','Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH','DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK','3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX','4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa'}\ndef feature(row):\n    a = row.get('lead_prev_wallet') in L and (row.get('lead_prev_slots_before') if row.get('lead_prev_slots_before') is not None else 99)<=1\n    b = row.get('lead_big_wallet') in L and (row.get('lead_big_slots_before') if row.get('lead_big_slots_before') is not None else 99)<=1\n    return bool(a or b)",
+      "description": "one of the 6 top followed wallets bought within 1 block before"
+    },
+    {
+      "name": "prev_same_block",
+      "code": "def feature(row):\n    s=row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s==0: return 'same block'\n    if s<=2: return '1-2 blocks'\n    return '3+ blocks'",
+      "description": ""
+    },
+    {
+      "name": "leader_id",
+      "code": "L={'ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP':'ArxbN','H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM':'H63Db','Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH':'Bprq8','DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK':'DbPzF','3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX':'3FPjP','4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa':'4F6Zb'}\ndef feature(row):\n    if not row.get('leader_ahead'): return 'none'\n    w=row.get('lead_prev_wallet')\n    if w in L: return L[w]\n    return L.get(row.get('lead_big_wallet'),'other')",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "copy_leaders",
+      "description": "one of 6 followed wallets (ArxbN, H63Db, Bprq8, DbPzF, 3FPjP, 4F6Zb) bought within 1 block before (same-block, bot signal)",
+      "code": "def rule(row):\n    return bool(row.get('leader_ahead'))"
+    },
+    {
+      "name": "same_block_big",
+      "description": "0.5+ SOL bought in same block just ahead on a tweet coin (same-block, bot signal)",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=0.5 and row.get('info_twitter_kind')=='tweet'"
+    },
+    {
+      "name": "google_host_tweet",
+      "description": "storage.googleapis.com launch + tweet link + 5 SOL in",
+      "code": "def rule(row):\n    return row.get('coin_launch_host')=='storage.googleapis.com' and row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in') or 0)>=5"
+    },
+    {
+      "name": "tweet_hot_launch",
+      "description": "tweet, not mayhem, dev buy>=1 SOL, 20+ SOL in, 8+ holders, mcap<65 SOL",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('launch_dev_buy_sol') or 0)>=1 and (row.get('tape_sol_in') or 0)>=20 and (row.get('holders') or 0)>=8 and (row.get('tape_mcap_sol') or 0)<65"
+    },
+    {
+      "name": "tweet_tool_waiters",
+      "description": "tweet, third-party tool, 10+ SOL in, 5+ holders, mcap<65, 6+ failed-tx wallets",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host')\n    return row.get('info_twitter_kind')=='tweet' and h not in (None,'ipfs.io') and (row.get('tape_sol_in') or 0)>=10 and (row.get('holders') or 0)>=5 and (row.get('tape_mcap_sol') or 0)<65 and (row.get('waiters_failed_wallets') or 0)>=6"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "copy_leaders",
+      "description": "one of 6 followed wallets (ArxbN, H63Db, Bprq8, DbPzF, 3FPjP, 4F6Zb) bought within 1 block before (same-block, bot signal)",
+      "code": "def rule(row):\n    return bool(row.get('leader_ahead'))"
+    },
+    {
+      "name": "same_block_big",
+      "description": "0.5+ SOL bought in same block just ahead on a tweet coin (same-block, bot signal)",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=0.5 and row.get('info_twitter_kind')=='tweet'"
+    },
+    {
+      "name": "google_host_tweet",
+      "description": "storage.googleapis.com launch + tweet link + 5 SOL in",
+      "code": "def rule(row):\n    return row.get('coin_launch_host')=='storage.googleapis.com' and row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in') or 0)>=5"
+    },
+    {
+      "name": "tweet_hot_launch",
+      "description": "tweet, not mayhem, dev buy>=1 SOL, 20+ SOL in, 8+ holders, mcap<65 SOL",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('launch_dev_buy_sol') or 0)>=1 and (row.get('tape_sol_in') or 0)>=20 and (row.get('holders') or 0)>=8 and (row.get('tape_mcap_sol') or 0)<65"
+    },
+    {
+      "name": "tweet_tool_waiters",
+      "description": "tweet, third-party tool, 10+ SOL in, 5+ holders, mcap<65, 6+ failed-tx wallets",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host')\n    return row.get('info_twitter_kind')=='tweet' and h not in (None,'ipfs.io') and (row.get('tape_sol_in') or 0)>=10 and (row.get('holders') or 0)>=5 and (row.get('tape_mcap_sol') or 0)<65 and (row.get('waiters_failed_wallets') or 0)>=6"
+    }
+  ]
+}

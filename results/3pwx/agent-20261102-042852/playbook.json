@@ -1,0 +1,154 @@
+{
+  "features": [
+    {
+      "name": "leader_ahead",
+      "code": "L={'ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP','H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM','Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH','DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK','3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX','4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa'}\ndef feature(row):\n    a = row.get('lead_prev_wallet') in L and (row.get('lead_prev_slots_before') if row.get('lead_prev_slots_before') is not None else 99)<=1\n    b = row.get('lead_big_wallet') in L and (row.get('lead_big_slots_before') if row.get('lead_big_slots_before') is not None else 99)<=1\n    return bool(a or b)",
+      "description": "one of the 6 top followed wallets bought within 1 block before"
+    },
+    {
+      "name": "prev_same_block",
+      "code": "def feature(row):\n    s=row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s==0: return 'same block'\n    if s<=2: return '1-2 blocks'\n    return '3+ blocks'",
+      "description": ""
+    },
+    {
+      "name": "leader_id",
+      "code": "L={'ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP':'ArxbN','H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM':'H63Db','Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH':'Bprq8','DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK':'DbPzF','3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX':'3FPjP','4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa':'4F6Zb'}\ndef feature(row):\n    if not row.get('leader_ahead'): return 'none'\n    w=row.get('lead_prev_wallet')\n    if w in L: return L[w]\n    return L.get(row.get('lead_big_wallet'),'other')",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "copy_leaders",
+      "description": "one of 6 followed wallets (ArxbN, H63Db, Bprq8, DbPzF, 3FPjP, 4F6Zb) bought within 1 block before (same-block, bot signal)",
+      "code": "def rule(row):\n    return bool(row.get('leader_ahead'))"
+    },
+    {
+      "name": "same_block_big",
+      "description": "0.5+ SOL bought in same block just ahead on a tweet coin (same-block, bot signal)",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=0.5 and row.get('info_twitter_kind')=='tweet'"
+    },
+    {
+      "name": "google_host_tweet",
+      "description": "storage.googleapis.com launch + tweet link + 5 SOL in",
+      "code": "def rule(row):\n    return row.get('coin_launch_host')=='storage.googleapis.com' and row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in') or 0)>=5"
+    },
+    {
+      "name": "tweet_hot_launch",
+      "description": "tweet, not mayhem, dev buy>=1 SOL, 20+ SOL in, 8+ holders, mcap<65 SOL",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('launch_dev_buy_sol') or 0)>=1 and (row.get('tape_sol_in') or 0)>=20 and (row.get('holders') or 0)>=8 and (row.get('tape_mcap_sol') or 0)<65"
+    },
+    {
+      "name": "tweet_tool_waiters",
+      "description": "tweet, third-party tool, 10+ SOL in, 5+ holders, mcap<65, 6+ failed-tx wallets",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host')\n    return row.get('info_twitter_kind')=='tweet' and h not in (None,'ipfs.io') and (row.get('tape_sol_in') or 0)>=10 and (row.get('holders') or 0)>=5 and (row.get('tape_mcap_sol') or 0)<65 and (row.get('waiters_failed_wallets') or 0)>=6"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "copy_leaders": {
+          "says_yes": 529,
+          "of_which_bought": 529,
+          "precision": 1.0,
+          "recall": 0.306,
+          "lift": 10.963
+        },
+        "same_block_big": {
+          "says_yes": 594,
+          "of_which_bought": 530,
+          "precision": 0.8923,
+          "recall": 0.3065,
+          "lift": 9.7818
+        },
+        "google_host_tweet": {
+          "says_yes": 225,
+          "of_which_bought": 208,
+          "precision": 0.9244,
+          "recall": 0.1203,
+          "lift": 10.1347
+        },
+        "tweet_hot_launch": {
+          "says_yes": 1683,
+          "of_which_bought": 1062,
+          "precision": 0.631,
+          "recall": 0.6142,
+          "lift": 6.9178
+        },
+        "tweet_tool_waiters": {
+          "says_yes": 1390,
+          "of_which_bought": 856,
+          "precision": 0.6158,
+          "recall": 0.4951,
+          "lift": 6.7513
+        }
+      },
+      "playbook": {
+        "says_yes": 2263,
+        "of_which_bought": 1385,
+        "precision": 0.612,
+        "recall": 0.801,
+        "lift": 6.7096,
+        "f1": 0.6939,
+        "unexplained_buys": 0.199
+      },
+      "rows": 18955,
+      "buys": 1729
+    },
+    "holdout": {
+      "rules": {
+        "copy_leaders": {
+          "says_yes": 174,
+          "of_which_bought": 174,
+          "precision": 1.0,
+          "recall": 0.2597,
+          "lift": 10.9925
+        },
+        "same_block_big": {
+          "says_yes": 178,
+          "of_which_bought": 152,
+          "precision": 0.8539,
+          "recall": 0.2269,
+          "lift": 9.3869
+        },
+        "google_host_tweet": {
+          "says_yes": 131,
+          "of_which_bought": 122,
+          "precision": 0.9313,
+          "recall": 0.1821,
+          "lift": 10.2373
+        },
+        "tweet_hot_launch": {
+          "says_yes": 523,
+          "of_which_bought": 296,
+          "precision": 0.566,
+          "recall": 0.4418,
+          "lift": 6.2214
+        },
+        "tweet_tool_waiters": {
+          "says_yes": 501,
+          "of_which_bought": 284,
+          "precision": 0.5669,
+          "recall": 0.4239,
+          "lift": 6.2313
+        }
+      },
+      "playbook": {
+        "says_yes": 819,
+        "of_which_bought": 482,
+        "precision": 0.5885,
+        "recall": 0.7194,
+        "lift": 6.4694,
+        "f1": 0.6474,
+        "unexplained_buys": 0.2806
+      },
+      "rows": 7365,
+      "buys": 670
+    },
+    "problems": {}
+  }
+}

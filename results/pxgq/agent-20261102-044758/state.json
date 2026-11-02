@@ -1,0 +1,56 @@
+{
+  "wallet": "pxgq",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "has_twitter",
+      "code": "def feature(row):\n    return row.get('info_twitter_kind') in ('tweet','profile','community')",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "core_momentum",
+      "description": "13+ holders, curve 10-70%, age 60s+, trade within 5s",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    s=row.get('tape_secs_since_last_trade')\n    return (not row.get('coin_mayhem')) and (row.get('holders') or 0)>=13 and 0.1<=p<=0.7 and s is not None and s<=5 and (row.get('coin_age_s') or 0)>=60"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator whose coins it bought 5+ times, curve>3%, traded within 10s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (not row.get('coin_mayhem')) and (row.get('creator_coins_bought_before') or 0)>=5 and (row.get('tape_curve_progress') or 0)>0.03 and s is not None and s<=10"
+    },
+    {
+      "name": "repeat_tweeter",
+      "description": "tweet author it bought 3+ times, curve>3%, traded within 10s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (not row.get('coin_mayhem')) and (row.get('info_tweet_author_bought_before') or 0)>=3 and (row.get('tape_curve_progress') or 0)>0.03 and s is not None and s<=10"
+    },
+    {
+      "name": "big_buy_reaction",
+      "description": "0.5+ SOL buy in last 2s, curve 5-70%, non-mayhem",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return (not row.get('coin_mayhem')) and (row.get('lead_big_sol') or 0)>=0.5 and 0.05<=p<=0.7"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "core_momentum",
+      "description": "13+ holders, curve 10-70%, age 60s+, trade within 5s",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    s=row.get('tape_secs_since_last_trade')\n    return (not row.get('coin_mayhem')) and (row.get('holders') or 0)>=13 and 0.1<=p<=0.7 and s is not None and s<=5 and (row.get('coin_age_s') or 0)>=60"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator whose coins it bought 5+ times, curve>3%, traded within 10s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (not row.get('coin_mayhem')) and (row.get('creator_coins_bought_before') or 0)>=5 and (row.get('tape_curve_progress') or 0)>0.03 and s is not None and s<=10"
+    },
+    {
+      "name": "repeat_tweeter",
+      "description": "tweet author it bought 3+ times, curve>3%, traded within 10s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (not row.get('coin_mayhem')) and (row.get('info_tweet_author_bought_before') or 0)>=3 and (row.get('tape_curve_progress') or 0)>0.03 and s is not None and s<=10"
+    },
+    {
+      "name": "big_buy_reaction",
+      "description": "0.5+ SOL buy in last 2s, curve 5-70%, non-mayhem",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return (not row.get('coin_mayhem')) and (row.get('lead_big_sol') or 0)>=0.5 and 0.05<=p<=0.7"
+    }
+  ]
+}

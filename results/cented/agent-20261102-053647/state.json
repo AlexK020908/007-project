@@ -1,0 +1,96 @@
+{
+  "wallet": "cented",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "age_bucket",
+      "code": "def feature(row):\n    a=row.get('coin_age_s')\n    if a is None: return None\n    for t in [2,4,6,10,20,60,300]:\n        if a<=t: return t\n    return 999",
+      "description": ""
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io','storage.googleapis.com')",
+      "description": ""
+    },
+    {
+      "name": "base_profile",
+      "code": "def feature(row):\n    return (not row.get('coin_mayhem')) and (row.get('launch_sol_in_5s') or 0)>=3 and (row.get('launch_dev_buy_sol') or 0)>=0.7",
+      "description": ""
+    },
+    {
+      "name": "covered_v1",
+      "code": "def feature(row):\n    a=row.get('coin_age_s') or 999\n    s5=row.get('tape_sol_in_5s') or 0\n    m=not row.get('coin_mayhem')\n    r1= m and row.get('third_party_tool') and row.get('info_twitter_kind')=='tweet' and (row.get('launch_dev_buy_sol') or 0)>=1 and a<=10 and s5>=3\n    r2= m and a<=10 and s5>=5 and (row.get('launch_dev_buy_sol') or 0)>=1\n    r3= (row.get('creator_coins_bought_before') or 0)>=3 and a<=20 and s5>=1\n    return bool(r1 or r2 or r3)",
+      "description": ""
+    },
+    {
+      "name": "behind_within_1slot",
+      "code": "def feature(row):\n    s=row.get('lead_prev_slots_before')\n    if s is None: return None\n    return s<=1",
+      "description": ""
+    },
+    {
+      "name": "big_lead_1sol_2s",
+      "code": "def feature(row):\n    return (row.get('lead_big_sol') or 0)>=1",
+      "description": ""
+    },
+    {
+      "name": "top_leader",
+      "code": "L={'8cmGffUSgwt4k7hNbBBAaY7tXW1M8AHPB2YHUYdZE1aU','4cTuSjRoxbqdiN1UcfnMtVUQtB6DSRDVtcCZUXLEhZbr','GpWzQoGQRY5Lcb4NTeZvb2HjCcG5y8Wy46TBejzZu18g','niggerd597QYedtvjQDVHZTCCGyJrwHNm2i49dkm5zS','8VY2NwpCAgeeZNpPxzyhJ64QA7py81v7qi6Y2pd8oDrK'}\ndef feature(row):\n    return row.get('lead_prev_wallet') in L or row.get('lead_big_wallet') in L",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "A_fresh_heavy",
+      "description": "age<=10s, dev buy>=1, 5+ SOL in last 5s",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('coin_age_s') or 999)<=10 and (row.get('tape_sol_in_5s') or 0)>=5 and (row.get('launch_dev_buy_sol') or 0)>=1"
+    },
+    {
+      "name": "B_fresh_tool_tweet",
+      "description": "third-party tool + tweet, age<=15, 2+ SOL last 5s",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and row.get('third_party_tool') and row.get('info_twitter_kind')=='tweet' and (row.get('coin_age_s') or 999)<=15 and (row.get('tape_sol_in_5s') or 0)>=2"
+    },
+    {
+      "name": "C_repeat_creator",
+      "description": "creator it bought 3+ before, age<=20, 1+ SOL last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('coin_age_s') or 999)<=20 and (row.get('tape_sol_in_5s') or 0)>=1"
+    },
+    {
+      "name": "D_runner",
+      "description": "older than 20s, mcap>=100, 3+ SOL last 5s, tweet link or graduated",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0)>20 and (row.get('tape_sol_in_5s') or 0)>=3 and (row.get('tape_mcap_sol') or 0)>=100 and (row.get('info_twitter_kind')=='tweet' or row.get('tape_on_amm'))"
+    },
+    {
+      "name": "F_big_buy_behind",
+      "description": "1+ SOL buy in the last 2s, age<=20, twitter link present",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('lead_big_sol') or 0)>=1 and (row.get('coin_age_s') or 999)<=20 and row.get('info_twitter_kind') in ('tweet','profile')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "A_fresh_heavy",
+      "description": "age<=10s, dev buy>=1, 5+ SOL in last 5s",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('coin_age_s') or 999)<=10 and (row.get('tape_sol_in_5s') or 0)>=5 and (row.get('launch_dev_buy_sol') or 0)>=1"
+    },
+    {
+      "name": "B_fresh_tool_tweet",
+      "description": "third-party tool + tweet, age<=15, 2+ SOL last 5s",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and row.get('third_party_tool') and row.get('info_twitter_kind')=='tweet' and (row.get('coin_age_s') or 999)<=15 and (row.get('tape_sol_in_5s') or 0)>=2"
+    },
+    {
+      "name": "C_repeat_creator",
+      "description": "creator it bought 3+ before, age<=20, 1+ SOL last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('coin_age_s') or 999)<=20 and (row.get('tape_sol_in_5s') or 0)>=1"
+    },
+    {
+      "name": "D_runner",
+      "description": "older than 20s, mcap>=100, 3+ SOL last 5s, tweet link or graduated",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0)>20 and (row.get('tape_sol_in_5s') or 0)>=3 and (row.get('tape_mcap_sol') or 0)>=100 and (row.get('info_twitter_kind')=='tweet' or row.get('tape_on_amm'))"
+    },
+    {
+      "name": "F_big_buy_behind",
+      "description": "1+ SOL buy in the last 2s, age<=20, twitter link present",
+      "code": "def rule(row):\n    return (not row.get('coin_mayhem')) and (row.get('lead_big_sol') or 0)>=1 and (row.get('coin_age_s') or 999)<=20 and row.get('info_twitter_kind') in ('tweet','profile')"
+    }
+  ]
+}

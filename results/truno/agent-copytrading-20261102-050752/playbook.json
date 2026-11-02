@@ -1,0 +1,100 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "A_tweet_hot_curve30",
+      "description": "Tweet-linked coin, not mayhem, bonding curve at least 30% filled, last trade 2s ago or less",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and s is not None and s<=2"
+    },
+    {
+      "name": "B_tweet_early_rush",
+      "description": "Tweet-linked coin, not mayhem, 20s old or less, curve at least 5%, 5+ buys in the last 5s",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('coin_age_s') or 999)<=20 and (row.get('tape_curve_progress') or 0)>=0.05 and (row.get('tape_buys_5s') or 0)>=5"
+    },
+    {
+      "name": "C_known_creator_hot",
+      "description": "Creator whose coins it already bought 5+ times, not mayhem, curve at least 30%, 5+ buys in last 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=5 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and (row.get('tape_buys_5s') or 0)>=5"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "A_tweet_hot_curve30": {
+          "says_yes": 5475,
+          "of_which_bought": 3508,
+          "precision": 0.6407,
+          "recall": 0.7708,
+          "lift": 6.9529
+        },
+        "B_tweet_early_rush": {
+          "says_yes": 3461,
+          "of_which_bought": 2197,
+          "precision": 0.6348,
+          "recall": 0.4828,
+          "lift": 6.8884
+        },
+        "C_known_creator_hot": {
+          "says_yes": 2074,
+          "of_which_bought": 1693,
+          "precision": 0.8163,
+          "recall": 0.372,
+          "lift": 8.858
+        }
+      },
+      "playbook": {
+        "says_yes": 6506,
+        "of_which_bought": 3954,
+        "precision": 0.6077,
+        "recall": 0.8688,
+        "lift": 6.5949,
+        "f1": 0.7152,
+        "unexplained_buys": 0.1312
+      },
+      "rows": 49385,
+      "buys": 4551
+    },
+    "holdout": {
+      "rules": {
+        "A_tweet_hot_curve30": {
+          "says_yes": 1452,
+          "of_which_bought": 925,
+          "precision": 0.6371,
+          "recall": 0.7406,
+          "lift": 6.9984
+        },
+        "B_tweet_early_rush": {
+          "says_yes": 905,
+          "of_which_bought": 577,
+          "precision": 0.6376,
+          "recall": 0.462,
+          "lift": 7.0041
+        },
+        "C_known_creator_hot": {
+          "says_yes": 699,
+          "of_which_bought": 569,
+          "precision": 0.814,
+          "recall": 0.4556,
+          "lift": 8.9425
+        }
+      },
+      "playbook": {
+        "says_yes": 1708,
+        "of_which_bought": 1044,
+        "precision": 0.6112,
+        "recall": 0.8359,
+        "lift": 6.7148,
+        "f1": 0.7061,
+        "unexplained_buys": 0.1641
+      },
+      "rows": 13721,
+      "buys": 1249
+    },
+    "problems": {}
+  }
+}

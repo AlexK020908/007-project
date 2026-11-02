@@ -1,0 +1,119 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "R1_sameblock_core",
+      "description": "Bot trigger: non-mayhem coin, curve >=15%, 3+ SOL bought in the last 5s and a trade in this same second (same-block signal)",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and row.get('tape_secs_since_last_trade') == 0 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15"
+    },
+    {
+      "name": "R2_tool_tweet",
+      "description": "Third-party launch tool + tweet link, non-mayhem, curve >=15%, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    h = row.get('coin_launch_host') or ''\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and row.get('info_twitter_kind') == 'tweet' and h not in ('ipfs.io', 'pump.mypinata.cloud', '')"
+    },
+    {
+      "name": "R3_known_creator",
+      "description": "Creator whose coins it bought before, non-mayhem, curve >=15%, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and (row.get('creator_coins_bought_before') or 0) >= 1"
+    },
+    {
+      "name": "R4_nonsol",
+      "description": "Priced in a token other than SOL/USDC, non-mayhem, curve >=15%, 2+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 2 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and row.get('coin_quote') not in (None, 'SOL', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "R1_sameblock_core": {
+          "says_yes": 5136,
+          "of_which_bought": 3609,
+          "precision": 0.7027,
+          "recall": 0.8659,
+          "lift": 7.6159
+        },
+        "R2_tool_tweet": {
+          "says_yes": 3945,
+          "of_which_bought": 2516,
+          "precision": 0.6378,
+          "recall": 0.6036,
+          "lift": 6.9123
+        },
+        "R3_known_creator": {
+          "says_yes": 3562,
+          "of_which_bought": 2394,
+          "precision": 0.6721,
+          "recall": 0.5744,
+          "lift": 7.2844
+        },
+        "R4_nonsol": {
+          "says_yes": 2331,
+          "of_which_bought": 1703,
+          "precision": 0.7306,
+          "recall": 0.4086,
+          "lift": 7.9183
+        }
+      },
+      "playbook": {
+        "says_yes": 6127,
+        "of_which_bought": 3767,
+        "precision": 0.6148,
+        "recall": 0.9038,
+        "lift": 6.6636,
+        "f1": 0.7318,
+        "unexplained_buys": 0.0962
+      },
+      "rows": 45174,
+      "buys": 4168
+    },
+    "holdout": {
+      "rules": {
+        "R1_sameblock_core": {
+          "says_yes": 3465,
+          "of_which_bought": 2558,
+          "precision": 0.7382,
+          "recall": 0.8616,
+          "lift": 8.096
+        },
+        "R2_tool_tweet": {
+          "says_yes": 2473,
+          "of_which_bought": 1759,
+          "precision": 0.7113,
+          "recall": 0.5925,
+          "lift": 7.8004
+        },
+        "R3_known_creator": {
+          "says_yes": 2349,
+          "of_which_bought": 1716,
+          "precision": 0.7305,
+          "recall": 0.578,
+          "lift": 8.0114
+        },
+        "R4_nonsol": {
+          "says_yes": 1162,
+          "of_which_bought": 881,
+          "precision": 0.7582,
+          "recall": 0.2967,
+          "lift": 8.3147
+        }
+      },
+      "playbook": {
+        "says_yes": 3989,
+        "of_which_bought": 2661,
+        "precision": 0.6671,
+        "recall": 0.8963,
+        "lift": 7.3157,
+        "f1": 0.7649,
+        "unexplained_buys": 0.1037
+      },
+      "rows": 32560,
+      "buys": 2969
+    },
+    "problems": {}
+  }
+}

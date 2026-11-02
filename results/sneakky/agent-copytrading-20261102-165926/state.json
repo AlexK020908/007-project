@@ -1,0 +1,53 @@
+{
+  "wallet": "sneakky",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host')\n    return bool(h) and h != 'ipfs.io'",
+      "description": ""
+    },
+    {
+      "name": "hot_runner",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol') or 0\n    s = row.get('tape_sol_in_30s') or 0\n    return 150 <= m <= 10000 and s >= 10",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "hot_runner",
+      "description": "mcap 150-10000 SOL, 10+ SOL bought in last 30s",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 150<=m<=10000 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "pumping_now",
+      "description": "mcap 100+, 2+ SOL in last 5s, price up over 30s",
+      "code": "def rule(row):\n    return (row.get('tape_mcap_sol') or 0)>=100 and (row.get('tape_sol_in_5s') or 0)>=2 and (row.get('tape_change_30s') or 0)>0"
+    },
+    {
+      "name": "tool_or_tweet_graduate",
+      "description": "third-party tool or tweet link, mcap 150-10000, 100+ holders",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host')\n    p = (bool(h) and h!='ipfs.io') or row.get('info_twitter_kind')=='tweet'\n    m=row.get('tape_mcap_sol') or 0\n    return p and 150<=m<=10000 and (row.get('holders') or 0)>=100"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "hot_runner",
+      "description": "mcap 150-10000 SOL, 10+ SOL bought in last 30s",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 150<=m<=10000 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "pumping_now",
+      "description": "mcap 100+, 2+ SOL in last 5s, price up over 30s",
+      "code": "def rule(row):\n    return (row.get('tape_mcap_sol') or 0)>=100 and (row.get('tape_sol_in_5s') or 0)>=2 and (row.get('tape_change_30s') or 0)>0"
+    },
+    {
+      "name": "tool_or_tweet_graduate",
+      "description": "third-party tool or tweet link, mcap 150-10000, 100+ holders",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host')\n    p = (bool(h) and h!='ipfs.io') or row.get('info_twitter_kind')=='tweet'\n    m=row.get('tape_mcap_sol') or 0\n    return p and 150<=m<=10000 and (row.get('holders') or 0)>=100"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "wallet": "sneakky",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "mcap_band",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol')\n    if m is None: return None\n    for t in [30,60,100,200,300,500,1000,3000,10000]:\n        if m < t: return '<'+str(t)\n    return '>=10000'",
+      "description": ""
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io','')",
+      "description": ""
+    },
+    {
+      "name": "prev_same_block",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s == 0: return '0 same'\n    if s <= 2: return '1-2'\n    if s <= 10: return '3-10'\n    return '>10'",
+      "description": ""
+    },
+    {
+      "name": "age_band",
+      "code": "def feature(row):\n    a = row.get('coin_age_s') or 0\n    for t in [60,300,900,1800,3600,7200,21600]:\n        if a < t: return '<'+str(t)\n    return '>=21600'",
+      "description": ""
+    },
+    {
+      "name": "known_name_first",
+      "code": "def feature(row):\n    n = row.get('who_known_names')\n    if not n: return 'none'\n    return str(n)[:40]",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "R1_tool_runner",
+      "description": "mcap 150-10000 SOL, third-party launch tool, 5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    h=row.get('coin_launch_host') or ''\n    return 150<=m<10000 and h not in ('ipfs.io','') and (row.get('tape_sol_in_30s') or 0)>=5"
+    },
+    {
+      "name": "R2_known_in",
+      "description": "mcap 150-10000 SOL with a known wallet already in",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 150<=m<10000 and (row.get('who_known_buyers') or 0)>=1"
+    },
+    {
+      "name": "R3_pumping",
+      "description": "mcap 100-10000 SOL, price up 15%+ in 30s, 5+ SOL in 30s",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 100<=m<10000 and (row.get('tape_change_30s') or 0)>=0.15 and (row.get('tape_sol_in_30s') or 0)>=5"
+    },
+    {
+      "name": "R4_bot_crowd",
+      "description": "mcap 100-10000, 20+ SOL in 30s, 300+ failed txs",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 100<=m<10000 and (row.get('tape_sol_in_30s') or 0)>=20 and (row.get('waiters_failed_txs') or 0)>=300"
+    },
+    {
+      "name": "R5_launch_rush",
+      "description": "under 2 min old, 40+ SOL in last 30s, 500+ failed txs",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 1e9)<120 and (row.get('tape_sol_in_30s') or 0)>=40 and (row.get('waiters_failed_txs') or 0)>=500"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "R1_tool_runner",
+      "description": "mcap 150-10000 SOL, third-party launch tool, 5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    h=row.get('coin_launch_host') or ''\n    return 150<=m<10000 and h not in ('ipfs.io','') and (row.get('tape_sol_in_30s') or 0)>=5"
+    },
+    {
+      "name": "R2_known_in",
+      "description": "mcap 150-10000 SOL with a known wallet already in",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 150<=m<10000 and (row.get('who_known_buyers') or 0)>=1"
+    },
+    {
+      "name": "R3_pumping",
+      "description": "mcap 100-10000 SOL, price up 15%+ in 30s, 5+ SOL in 30s",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 100<=m<10000 and (row.get('tape_change_30s') or 0)>=0.15 and (row.get('tape_sol_in_30s') or 0)>=5"
+    },
+    {
+      "name": "R4_bot_crowd",
+      "description": "mcap 100-10000, 20+ SOL in 30s, 300+ failed txs",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 100<=m<10000 and (row.get('tape_sol_in_30s') or 0)>=20 and (row.get('waiters_failed_txs') or 0)>=300"
+    },
+    {
+      "name": "R5_launch_rush",
+      "description": "under 2 min old, 40+ SOL in last 30s, 500+ failed txs",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 1e9)<120 and (row.get('tape_sol_in_30s') or 0)>=40 and (row.get('waiters_failed_txs') or 0)>=500"
+    }
+  ]
+}

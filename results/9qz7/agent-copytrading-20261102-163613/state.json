@@ -1,0 +1,58 @@
+{
+  "wallet": "9qz7",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "creator_is_top_leader",
+      "code": "L = set([\"VJSDW6S74YXR4rRR9P4xwhMvLZJQMhrUb8XMFirUsy1\",\"3h65MmPZksoKKyEpEjnWU2Yk2iYT5oZDNitGy5cTaxoE\",\"2MJQCrvZjdRD1n6tym2Wf6zPPynyyGq4RCdfJc6M4nsb\",\"4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9\",\"HrDLkiLCoh8ZX845cYmNPH577Ds8wkLzzwTWJYFjYUTo\",\"6ejT3iUNdR6aCyAKS76Y6NKHaupLZNeYtae9XeQaJNm8\",\"4yFAz7dp5WwuZs3vbWKedbRiUmSFxTVGCdsLAxfEQrG3\",\"CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o\",\"62qEWURTpb8RNqoPCrjaoRcfU4PneigVKbiuGtin2Wb4\",\"CgaA9a1JwAXJyfHuvZ7VW8YfTVRkdiT5mjBBSKcg7Rz5\",\"7NAd2EpYGGeFofpyvgehSXhH5vg6Ry6VRMW2Y6jiqCu1\",\"VTd8fTsCkWTdtxtJvURJemNDuq9RCDh5uBhggUrBU15\",\"2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f\",\"4X4udwekEWrw65ZtdkLyejthe4YSU28crfyFudSfZoCx\",\"97K6nsFhBWDKwQf6heDDhDtsCRC4779LPHSFZkc2zqK4\",\"9gnJFS3LDgG2Hu9rqt5nA6zwadDNGSiwWBjrqjAhna2X\",\"BsvjGudtAhqR5YyiZ129KwQK2tugm6u78XvgULAJpTic\"])\ndef feature(row):\n    return row.get(\"coin_creator\") in L",
+      "description": ""
+    },
+    {
+      "name": "age0",
+      "code": "def feature(row):\n    a = row.get(\"coin_age_s\")\n    return a is not None and a <= 1",
+      "description": ""
+    },
+    {
+      "name": "avg_buy_5s",
+      "code": "def feature(row):\n    b=row.get('tape_buys_5s') or 0\n    if b<=0: return None\n    return (row.get('tape_sol_in_5s') or 0)/b",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "launch_block_snipe",
+      "description": "Coin at most 2 s old, not mayhem, at least 0.5 SOL already bought, and a trade in this same second (it buys in or right after the launch block)",
+      "code": "def rule(row):\n    a=row.get('coin_age_s')\n    if a is None or a>2: return False\n    if str(row.get('coin_mayhem'))=='True': return False\n    if (row.get('tape_sol_in') or 0)<0.5: return False\n    return row.get('tape_secs_since_last_trade')==0"
+    },
+    {
+      "name": "older_coin_momentum",
+      "description": "Coin 30 s+ old, tweet link or third-party launch tool, not mayhem, curve >=10%, >=1 SOL bought in last 5 s, trade this second",
+      "code": "def rule(row):\n    a=row.get('coin_age_s')\n    if a is None or a<30: return False\n    if str(row.get('coin_mayhem'))=='True': return False\n    if row.get('info_twitter_kind')!='tweet' and row.get('coin_launch_host') in ('ipfs.io', None, ''): return False\n    if (row.get('tape_curve_progress') or 0)<0.1: return False\n    if (row.get('tape_sol_in_5s') or 0)<1: return False\n    return row.get('tape_secs_since_last_trade')==0"
+    },
+    {
+      "name": "young_coin_big_buy_follow",
+      "description": "Coin 3-29 s old, tweet link, third-party launch tool, not mayhem, average buy in last 5 s >=1 SOL, trade this second",
+      "code": "def rule(row):\n    a=row.get('coin_age_s')\n    if a is None or a<3 or a>=30: return False\n    if str(row.get('coin_mayhem'))=='True': return False\n    if row.get('info_twitter_kind')!='tweet': return False\n    if row.get('coin_launch_host') in ('ipfs.io', None, ''): return False\n    b=row.get('tape_buys_5s') or 0\n    if b<=0 or (row.get('tape_sol_in_5s') or 0)/b<1: return False\n    return row.get('tape_secs_since_last_trade')==0"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "launch_block_snipe",
+      "description": "Coin at most 2 s old, not mayhem, at least 0.5 SOL already bought, and a trade in this same second (it buys in or right after the launch block)",
+      "code": "def rule(row):\n    a=row.get('coin_age_s')\n    if a is None or a>2: return False\n    if str(row.get('coin_mayhem'))=='True': return False\n    if (row.get('tape_sol_in') or 0)<0.5: return False\n    return row.get('tape_secs_since_last_trade')==0"
+    },
+    {
+      "name": "older_coin_momentum",
+      "description": "Coin 30 s+ old, tweet link or third-party launch tool, not mayhem, curve >=10%, >=1 SOL bought in last 5 s, trade this second",
+      "code": "def rule(row):\n    a=row.get('coin_age_s')\n    if a is None or a<30: return False\n    if str(row.get('coin_mayhem'))=='True': return False\n    if row.get('info_twitter_kind')!='tweet' and row.get('coin_launch_host') in ('ipfs.io', None, ''): return False\n    if (row.get('tape_curve_progress') or 0)<0.1: return False\n    if (row.get('tape_sol_in_5s') or 0)<1: return False\n    return row.get('tape_secs_since_last_trade')==0"
+    },
+    {
+      "name": "young_coin_big_buy_follow",
+      "description": "Coin 3-29 s old, tweet link, third-party launch tool, not mayhem, average buy in last 5 s >=1 SOL, trade this second",
+      "code": "def rule(row):\n    a=row.get('coin_age_s')\n    if a is None or a<3 or a>=30: return False\n    if str(row.get('coin_mayhem'))=='True': return False\n    if row.get('info_twitter_kind')!='tweet': return False\n    if row.get('coin_launch_host') in ('ipfs.io', None, ''): return False\n    b=row.get('tape_buys_5s') or 0\n    if b<=0 or (row.get('tape_sol_in_5s') or 0)/b<1: return False\n    return row.get('tape_secs_since_last_trade')==0"
+    }
+  ]
+}

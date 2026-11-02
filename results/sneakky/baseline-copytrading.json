@@ -1,0 +1,199 @@
+{
+  "wallet": "sneakky",
+  "single_columns": [
+    {
+      "column": "tape_sol_in_30s",
+      "auc": 0.9158,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "holders",
+      "auc": 0.904,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_out",
+      "auc": 0.8964,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_buyers",
+      "auc": 0.8918,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_traders",
+      "auc": 0.8906,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sellers",
+      "auc": 0.89,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_buyers_30s",
+      "auc": 0.89,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_out_30s",
+      "auc": 0.8836,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_in",
+      "auc": 0.8788,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_buys_30s",
+      "auc": 0.8779,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sells",
+      "auc": 0.8726,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_curve_progress",
+      "auc": 0.872,
+      "bought_coins_are": "higher"
+    }
+  ],
+  "hidden_groups": [
+    "copytrading"
+  ],
+  "rows": {
+    "train": 2156,
+    "holdout": 638
+  },
+  "buys": {
+    "train": 196,
+    "holdout": 58
+  },
+  "holdout_unit": "week",
+  "holdout_groups": [
+    "2026-09-28/2026-10-04",
+    "2026-10-05/2026-10-11"
+  ],
+  "columns_used": 81,
+  "holdout_scores": {
+    "auc": 0.9656,
+    "average_precision": 0.7415,
+    "picks_bought_coin": 0.8621,
+    "moments": 58
+  },
+  "shuffled_label_test": {
+    "auc": 0.3694,
+    "average_precision": 0.0684,
+    "picks_bought_coin": 0.0345,
+    "moments": 58
+  },
+  "top_columns": [
+    {
+      "column": "tape_mcap_sol",
+      "share_of_gain": 0.326
+    },
+    {
+      "column": "tape_change_since_first",
+      "share_of_gain": 0.1103
+    },
+    {
+      "column": "holders",
+      "share_of_gain": 0.0825
+    },
+    {
+      "column": "tape_price_sol",
+      "share_of_gain": 0.043
+    },
+    {
+      "column": "holders_top10_share",
+      "share_of_gain": 0.0271
+    },
+    {
+      "column": "tape_sol_in_30s",
+      "share_of_gain": 0.0253
+    },
+    {
+      "column": "tape_sol_out_30s",
+      "share_of_gain": 0.0221
+    },
+    {
+      "column": "tape_curve_progress",
+      "share_of_gain": 0.0212
+    },
+    {
+      "column": "tape_sol_in_5s",
+      "share_of_gain": 0.0183
+    },
+    {
+      "column": "tape_curve_tokens_out",
+      "share_of_gain": 0.0137
+    },
+    {
+      "column": "tape_sells",
+      "share_of_gain": 0.0136
+    },
+    {
+      "column": "tape_sol_out",
+      "share_of_gain": 0.0133
+    },
+    {
+      "column": "launch_sol_in_1s",
+      "share_of_gain": 0.0105
+    },
+    {
+      "column": "tape_price_30s_ago_sol",
+      "share_of_gain": 0.0097
+    },
+    {
+      "column": "tape_secs_since_last_trade",
+      "share_of_gain": 0.0094
+    },
+    {
+      "column": "tape_largest_buy_sol",
+      "share_of_gain": 0.0089
+    },
+    {
+      "column": "holders_top1_share",
+      "share_of_gain": 0.0075
+    },
+    {
+      "column": "coin_age_slots",
+      "share_of_gain": 0.0072
+    },
+    {
+      "column": "launch_sniper_share",
+      "share_of_gain": 0.0066
+    },
+    {
+      "column": "tape_buyers",
+      "share_of_gain": 0.0064
+    },
+    {
+      "column": "coin_ticker_len",
+      "share_of_gain": 0.0064
+    },
+    {
+      "column": "tape_sellers",
+      "share_of_gain": 0.0063
+    },
+    {
+      "column": "coin_age_s",
+      "share_of_gain": 0.0062
+    },
+    {
+      "column": "holders_creator_share",
+      "share_of_gain": 0.0062
+    },
+    {
+      "column": "launch_sol_in_5s",
+      "share_of_gain": 0.0061
+    }
+  ],
+  "moments_set_aside": 105,
+  "moments_in_file": 359,
+  "oldest_skipped_s": 86383.0
+}

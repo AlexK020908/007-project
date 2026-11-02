@@ -1,0 +1,149 @@
+{
+  "features": [
+    {
+      "name": "hot",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol') or 0\n    s = row.get('tape_sol_in_30s') or 0\n    return m >= 100 and s >= 5",
+      "description": ""
+    },
+    {
+      "name": "age_bucket",
+      "code": "def feature(row):\n    a = row.get('coin_age_s') or 0\n    if a < 60: return 'a<1m'\n    if a < 300: return 'b1-5m'\n    if a < 1800: return 'c5-30m'\n    if a < 7200: return 'd30m-2h'\n    if a < 86400: return 'e2-24h'\n    return 'f>1d'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "graduated_pumping",
+      "description": "graduated/near (curve>=0.9), mcap 150-10000, 30s inflow>=20, price up in last 30s",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('tape_on_amm') or (row.get('tape_curve_progress') or 0)>=0.9) and 150<=m<=10000 and (row.get('tape_sol_in_30s') or 0)>=20 and (row.get('tape_change_30s') or 0)>0"
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "known wallet bought, mcap>=100, not mayhem",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1 and 100<=(row.get('tape_mcap_sol') or 0)<=20000 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "tool_social_runner",
+      "description": "third-party tool + tweet/profile, mcap>=100, inflow>=5",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io','') and row.get('info_twitter_kind') in ('tweet','profile') and 100<=(row.get('tape_mcap_sol') or 0)<=20000 and (row.get('tape_sol_in_30s') or 0)>=5"
+    },
+    {
+      "name": "sameblock_whale",
+      "description": "bot: buy in same block right behind 1+ SOL buy",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_buys') or 0)>=1 and (row.get('lead_same_block_sol') or 0)>=1"
+    },
+    {
+      "name": "graduated_volume_dip",
+      "description": "graduated, mcap 200-5000, 1000+ SOL total buys",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return row.get('tape_on_amm') and 200<=m<=5000 and (row.get('tape_sol_in') or 0)>=1000 and (row.get('vamp_rising_similar') or 0)<=2"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "graduated_pumping": {
+          "says_yes": 94,
+          "of_which_bought": 73,
+          "precision": 0.7766,
+          "recall": 0.3724,
+          "lift": 8.5426
+        },
+        "known_wallet_in": {
+          "says_yes": 124,
+          "of_which_bought": 81,
+          "precision": 0.6532,
+          "recall": 0.4133,
+          "lift": 7.1855
+        },
+        "tool_social_runner": {
+          "says_yes": 112,
+          "of_which_bought": 77,
+          "precision": 0.6875,
+          "recall": 0.3929,
+          "lift": 7.5625
+        },
+        "sameblock_whale": {
+          "says_yes": 37,
+          "of_which_bought": 24,
+          "precision": 0.6486,
+          "recall": 0.1224,
+          "lift": 7.1351
+        },
+        "graduated_volume_dip": {
+          "says_yes": 123,
+          "of_which_bought": 81,
+          "precision": 0.6585,
+          "recall": 0.4133,
+          "lift": 7.2439
+        }
+      },
+      "playbook": {
+        "says_yes": 267,
+        "of_which_bought": 157,
+        "precision": 0.588,
+        "recall": 0.801,
+        "lift": 6.4682,
+        "f1": 0.6782,
+        "unexplained_buys": 0.199
+      },
+      "rows": 2156,
+      "buys": 196
+    },
+    "holdout": {
+      "rules": {
+        "graduated_pumping": {
+          "says_yes": 28,
+          "of_which_bought": 21,
+          "precision": 0.75,
+          "recall": 0.3621,
+          "lift": 8.25
+        },
+        "known_wallet_in": {
+          "says_yes": 42,
+          "of_which_bought": 24,
+          "precision": 0.5714,
+          "recall": 0.4138,
+          "lift": 6.2857
+        },
+        "tool_social_runner": {
+          "says_yes": 32,
+          "of_which_bought": 23,
+          "precision": 0.7188,
+          "recall": 0.3966,
+          "lift": 7.9062
+        },
+        "sameblock_whale": {
+          "says_yes": 15,
+          "of_which_bought": 10,
+          "precision": 0.6667,
+          "recall": 0.1724,
+          "lift": 7.3333
+        },
+        "graduated_volume_dip": {
+          "says_yes": 31,
+          "of_which_bought": 21,
+          "precision": 0.6774,
+          "recall": 0.3621,
+          "lift": 7.4516
+        }
+      },
+      "playbook": {
+        "says_yes": 81,
+        "of_which_bought": 49,
+        "precision": 0.6049,
+        "recall": 0.8448,
+        "lift": 6.6543,
+        "f1": 0.705,
+        "unexplained_buys": 0.1552
+      },
+      "rows": 638,
+      "buys": 58
+    },
+    "problems": {}
+  }
+}

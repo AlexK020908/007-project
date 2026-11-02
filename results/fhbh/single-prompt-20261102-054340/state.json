@@ -1,0 +1,30 @@
+{
+  "wallet": "fhbh",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Brand-new coin priced in a non-SOL token",
+      "description": "The coin is priced in a token other than SOL. Dollar stablecoins (USDC, USDT) do not count. Mayhem mode is off. Buy in the first 3 seconds after launch, whatever its trading so far. About half of the training buys are this kind of snipe at launch. Coins priced in SOL are almost never bought at launch.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if not q or q in ('SOL', 'So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'):\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    if age is None:\n        return False\n    return float(age) <= 3\n"
+    },
+    {
+      "name": "Non-SOL-priced coin that is drawing a crowd",
+      "description": "The coin is priced in a token other than SOL (not a stablecoin) and mayhem mode is off. At least 8 different wallets have already bought it, and at least 1 SOL of buying came in over the last 30 seconds. This catches its later entries into non-SOL coins up to a few minutes old, like Nut, hamster, NYSE, Team Elon and PUMPIT. It skips the dead or one-buyer copies it passes over.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if not q or q in ('SOL', 'So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'):\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    if age is None or float(age) > 600:\n        return False\n    buyers = row.get('tape_buyers') or 0\n    sol30 = row.get('tape_sol_in_30s') or 0\n    return float(buyers) >= 8 and float(sol30) >= 1\n"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Brand-new coin priced in a non-SOL token",
+      "description": "The coin is priced in a token other than SOL. Dollar stablecoins (USDC, USDT) do not count. Mayhem mode is off. Buy in the first 3 seconds after launch, whatever its trading so far. About half of the training buys are this kind of snipe at launch. Coins priced in SOL are almost never bought at launch.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if not q or q in ('SOL', 'So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'):\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    if age is None:\n        return False\n    return float(age) <= 3\n"
+    },
+    {
+      "name": "Non-SOL-priced coin that is drawing a crowd",
+      "description": "The coin is priced in a token other than SOL (not a stablecoin) and mayhem mode is off. At least 8 different wallets have already bought it, and at least 1 SOL of buying came in over the last 30 seconds. This catches its later entries into non-SOL coins up to a few minutes old, like Nut, hamster, NYSE, Team Elon and PUMPIT. It skips the dead or one-buyer copies it passes over.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if not q or q in ('SOL', 'So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'):\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    if age is None or float(age) > 600:\n        return False\n    buyers = row.get('tape_buyers') or 0\n    sol30 = row.get('tape_sol_in_30s') or 0\n    return float(buyers) >= 8 and float(sol30) >= 1\n"
+    }
+  ]
+}

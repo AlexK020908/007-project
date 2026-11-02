@@ -1,0 +1,144 @@
+{
+  "features": [
+    {
+      "name": "third_party_host",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', '', 'storage.googleapis.com')",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "tool_hot",
+      "description": "third-party launch tool, curve>=20%, 10+ SOL in last 30s, on curve, not mayhem",
+      "code": "def rule(row):\n    return row.get('third_party_host') and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator whose coins it bought before, curve>=20%, on curve",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1 and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2"
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet already bought, curve>=20%",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1 and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2"
+    },
+    {
+      "name": "crowded",
+      "description": "10+ wallets with failed txs waiting, curve>=20%, 10+ SOL in 30s",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_wallets') or 0)>=10 and not row.get('coin_mayhem') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.2 and (row.get('tape_sol_in_30s') or 0)>=10"
+    },
+    {
+      "name": "fast_fill",
+      "description": "under 20s old, curve>=30%, 10+ buys in last 5s",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 999)<=20 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.3 and (row.get('tape_buys_5s') or 0)>=10"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "tool_hot": {
+          "says_yes": 4938,
+          "of_which_bought": 3099,
+          "precision": 0.6276,
+          "recall": 0.6809,
+          "lift": 6.8102
+        },
+        "repeat_creator": {
+          "says_yes": 4700,
+          "of_which_bought": 3144,
+          "precision": 0.6689,
+          "recall": 0.6908,
+          "lift": 7.2589
+        },
+        "known_in": {
+          "says_yes": 1190,
+          "of_which_bought": 908,
+          "precision": 0.763,
+          "recall": 0.1995,
+          "lift": 8.2799
+        },
+        "crowded": {
+          "says_yes": 3685,
+          "of_which_bought": 2627,
+          "precision": 0.7129,
+          "recall": 0.5772,
+          "lift": 7.7359
+        },
+        "fast_fill": {
+          "says_yes": 2508,
+          "of_which_bought": 1753,
+          "precision": 0.699,
+          "recall": 0.3852,
+          "lift": 7.5848
+        }
+      },
+      "playbook": {
+        "says_yes": 7055,
+        "of_which_bought": 4111,
+        "precision": 0.5827,
+        "recall": 0.9033,
+        "lift": 6.3232,
+        "f1": 0.7084,
+        "unexplained_buys": 0.0967
+      },
+      "rows": 49385,
+      "buys": 4551
+    },
+    "holdout": {
+      "rules": {
+        "tool_hot": {
+          "says_yes": 1325,
+          "of_which_bought": 834,
+          "precision": 0.6294,
+          "recall": 0.6677,
+          "lift": 6.9147
+        },
+        "repeat_creator": {
+          "says_yes": 1347,
+          "of_which_bought": 925,
+          "precision": 0.6867,
+          "recall": 0.7406,
+          "lift": 7.5439
+        },
+        "known_in": {
+          "says_yes": 469,
+          "of_which_bought": 336,
+          "precision": 0.7164,
+          "recall": 0.269,
+          "lift": 7.8703
+        },
+        "crowded": {
+          "says_yes": 923,
+          "of_which_bought": 614,
+          "precision": 0.6652,
+          "recall": 0.4916,
+          "lift": 7.3079
+        },
+        "fast_fill": {
+          "says_yes": 696,
+          "of_which_bought": 475,
+          "precision": 0.6825,
+          "recall": 0.3803,
+          "lift": 7.4973
+        }
+      },
+      "playbook": {
+        "says_yes": 2008,
+        "of_which_bought": 1141,
+        "precision": 0.5682,
+        "recall": 0.9135,
+        "lift": 6.2423,
+        "f1": 0.7006,
+        "unexplained_buys": 0.0865
+      },
+      "rows": 13721,
+      "buys": 1249
+    },
+    "problems": {}
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "features": [
+    {
+      "name": "mcap_bucket",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol')\n    if m is None: return 'none'\n    for t in [28,30,35,45,60,100,200,400]:\n        if m < t: return '<'+str(t)\n    return '400+'",
+      "description": ""
+    },
+    {
+      "name": "age_bucket",
+      "code": "def feature(row):\n    a = row.get('coin_age_s')\n    if a is None: return 'none'\n    for t in [10,30,60,120,300,600,1800,3600]:\n        if a < t: return '<'+str(t)\n    return '3600+'",
+      "description": ""
+    },
+    {
+      "name": "is_ipfs",
+      "code": "def feature(row):\n    return row.get('coin_launch_host') == 'ipfs.io'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "busy_settled",
+      "description": "Not mayhem, at least 60 s old, market cap 35-400 SOL, 5+ distinct buyers in the last 30 s, 10+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    return 35<=m<400 and (row.get('tape_buyers_30s') or 0)>=5 and (row.get('holders') or 0)>=10 and (row.get('coin_age_s') or 0)>=60"
+    },
+    {
+      "name": "rising_now",
+      "description": "Not mayhem, market cap 30-400 SOL, a trade in the last 2 s, price up over the last 30 s, 5+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_change_30s')\n    return 30<=m<400 and s is not None and s<=2 and c is not None and c>0 and (row.get('holders') or 0)>=5 and (row.get('coin_age_s') or 0)>=30"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "Not mayhem, the wallet already bought 3+ coins from this creator, market cap 30+ SOL, a trade in the last 10 s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('creator_coins_bought_before') or 0)>=3 and m>=30 and s is not None and s<=10"
+    },
+    {
+      "name": "big_buy",
+      "description": "Not mayhem, a buy of 0.5+ SOL in the last 2 s, market cap 30-400 SOL, at least 30 s old",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('lead_big_sol') or 0)>=0.5 and 30<=m<400 and (row.get('coin_age_s') or 0)>=30"
+    },
+    {
+      "name": "dip",
+      "description": "Not mayhem, market cap 30-100 SOL, a trade in the last 5 s, price down 5%+ over 30 s, 5+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_change_30s')\n    return 30<=m<100 and s is not None and s<=5 and c is not None and c<-0.05 and (row.get('holders') or 0)>=5"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "busy_settled": {
+          "says_yes": 2518,
+          "of_which_bought": 1150,
+          "precision": 0.4567,
+          "recall": 0.4631,
+          "lift": 5.0207
+        },
+        "rising_now": {
+          "says_yes": 1803,
+          "of_which_bought": 822,
+          "precision": 0.4559,
+          "recall": 0.3311,
+          "lift": 5.0119
+        },
+        "repeat_creator": {
+          "says_yes": 1301,
+          "of_which_bought": 596,
+          "precision": 0.4581,
+          "recall": 0.24,
+          "lift": 5.0361
+        },
+        "big_buy": {
+          "says_yes": 735,
+          "of_which_bought": 357,
+          "precision": 0.4857,
+          "recall": 0.1438,
+          "lift": 5.3395
+        },
+        "dip": {
+          "says_yes": 964,
+          "of_which_bought": 341,
+          "precision": 0.3537,
+          "recall": 0.1373,
+          "lift": 3.8887
+        }
+      },
+      "playbook": {
+        "says_yes": 4148,
+        "of_which_bought": 1671,
+        "precision": 0.4028,
+        "recall": 0.673,
+        "lift": 4.4285,
+        "f1": 0.504,
+        "unexplained_buys": 0.327
+      },
+      "rows": 27296,
+      "buys": 2483
+    },
+    "holdout": {
+      "rules": {
+        "busy_settled": {
+          "says_yes": 894,
+          "of_which_bought": 306,
+          "precision": 0.3423,
+          "recall": 0.2569,
+          "lift": 3.7651
+        },
+        "rising_now": {
+          "says_yes": 740,
+          "of_which_bought": 262,
+          "precision": 0.3541,
+          "recall": 0.22,
+          "lift": 3.8946
+        },
+        "repeat_creator": {
+          "says_yes": 475,
+          "of_which_bought": 122,
+          "precision": 0.2568,
+          "recall": 0.1024,
+          "lift": 2.8253
+        },
+        "big_buy": {
+          "says_yes": 267,
+          "of_which_bought": 103,
+          "precision": 0.3858,
+          "recall": 0.0865,
+          "lift": 4.2434
+        },
+        "dip": {
+          "says_yes": 467,
+          "of_which_bought": 143,
+          "precision": 0.3062,
+          "recall": 0.1201,
+          "lift": 3.3683
+        }
+      },
+      "playbook": {
+        "says_yes": 1748,
+        "of_which_bought": 544,
+        "precision": 0.3112,
+        "recall": 0.4568,
+        "lift": 3.4233,
+        "f1": 0.3702,
+        "unexplained_buys": 0.5432
+      },
+      "rows": 13101,
+      "buys": 1191
+    },
+    "problems": {}
+  }
+}

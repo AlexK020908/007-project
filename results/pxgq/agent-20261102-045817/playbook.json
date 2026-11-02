@@ -1,0 +1,135 @@
+{
+  "features": [
+    {
+      "name": "core",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol') or 0\n    h = row.get('holders') or 0\n    b = row.get('tape_buyers_30s') or 0\n    t = row.get('holders_top10_share') or 0\n    c = row.get('holders_creator_share') or 0\n    return (not row.get('coin_mayhem')) and h >= 10 and 30 <= m <= 200 and b >= 3 and t < 0.35 and c < 0.05",
+      "description": ""
+    },
+    {
+      "name": "right_behind",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return None\n    if s == 0: return 'same block'\n    if s <= 1: return 'next block'\n    if s <= 5: return '2-5 blocks'\n    return '6+ blocks'",
+      "description": ""
+    },
+    {
+      "name": "followed_leader",
+      "code": "def feature(row):\n    return max(row.get('lead_prev_wallet_followed') or 0, row.get('lead_big_wallet_followed') or 0) >= 2",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "core pumpfun site",
+      "description": "Not mayhem, 10+ holders, mcap 30-200 SOL, 3+ buyers in last 30s, top10 <35%, creator <5%, launched from pump.fun's own site (ipfs.io)",
+      "code": "def rule(row):\n    return bool(row.get('core')) and row.get('coin_launch_host')=='ipfs.io'"
+    },
+    {
+      "name": "core aged 2min+",
+      "description": "Core traction profile, coin at least 2 minutes old",
+      "code": "def rule(row):\n    return bool(row.get('core')) and (row.get('coin_age_s') or 0)>=120"
+    },
+    {
+      "name": "core rising",
+      "description": "Core traction profile, price up more than 5% over the last 30 s",
+      "code": "def rule(row):\n    return bool(row.get('core')) and (row.get('tape_change_30s') or 0)>0.05"
+    },
+    {
+      "name": "repeat creator",
+      "description": "Not mayhem, creator whose coins it has bought 3+ times before, 3+ holders, mcap 30-200 SOL",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (not row.get('coin_mayhem')) and (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('holders') or 0)>=3 and 30<=m<=200"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "core pumpfun site": {
+          "says_yes": 1592,
+          "of_which_bought": 813,
+          "precision": 0.5107,
+          "recall": 0.3274,
+          "lift": 5.614
+        },
+        "core aged 2min+": {
+          "says_yes": 1705,
+          "of_which_bought": 890,
+          "precision": 0.522,
+          "recall": 0.3584,
+          "lift": 5.7384
+        },
+        "core rising": {
+          "says_yes": 1437,
+          "of_which_bought": 727,
+          "precision": 0.5059,
+          "recall": 0.2928,
+          "lift": 5.5616
+        },
+        "repeat creator": {
+          "says_yes": 1426,
+          "of_which_bought": 635,
+          "precision": 0.4453,
+          "recall": 0.2557,
+          "lift": 4.8953
+        }
+      },
+      "playbook": {
+        "says_yes": 3583,
+        "of_which_bought": 1558,
+        "precision": 0.4348,
+        "recall": 0.6275,
+        "lift": 4.7802,
+        "f1": 0.5137,
+        "unexplained_buys": 0.3725
+      },
+      "rows": 27296,
+      "buys": 2483
+    },
+    "holdout": {
+      "rules": {
+        "core pumpfun site": {
+          "says_yes": 730,
+          "of_which_bought": 290,
+          "precision": 0.3973,
+          "recall": 0.2435,
+          "lift": 4.3699
+        },
+        "core aged 2min+": {
+          "says_yes": 526,
+          "of_which_bought": 219,
+          "precision": 0.4163,
+          "recall": 0.1839,
+          "lift": 4.5798
+        },
+        "core rising": {
+          "says_yes": 578,
+          "of_which_bought": 202,
+          "precision": 0.3495,
+          "recall": 0.1696,
+          "lift": 3.8443
+        },
+        "repeat creator": {
+          "says_yes": 520,
+          "of_which_bought": 128,
+          "precision": 0.2462,
+          "recall": 0.1075,
+          "lift": 2.7077
+        }
+      },
+      "playbook": {
+        "says_yes": 1476,
+        "of_which_bought": 450,
+        "precision": 0.3049,
+        "recall": 0.3778,
+        "lift": 3.3537,
+        "f1": 0.3375,
+        "unexplained_buys": 0.6222
+      },
+      "rows": 13101,
+      "buys": 1191
+    },
+    "problems": {}
+  }
+}

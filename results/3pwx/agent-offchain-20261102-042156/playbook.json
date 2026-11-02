@@ -1,0 +1,164 @@
+{
+  "features": [
+    {
+      "name": "leader_recent",
+      "code": "L=[\"ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP\",\"H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM\",\"Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH\",\"DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK\",\"3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX\",\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\"]\ndef feature(row):\n    s=row.get(\"who_buyers_30s\") or \"\"\n    w=s.split(\"|\")[:5]\n    return any(x in L for x in w)",
+      "description": "one of the 6 top leaders among the 5 most recent buyers in last 30s"
+    },
+    {
+      "name": "leader_prev_or_big",
+      "code": "L=[\"ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP\",\"H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM\",\"Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH\",\"DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK\",\"3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX\",\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\"]\ndef feature(row):\n    return (row.get(\"lead_prev_wallet\") in L) or (row.get(\"lead_big_wallet\") in L)",
+      "description": "last buy or biggest buy in 2s before is from one of the 6 leaders"
+    },
+    {
+      "name": "host_group",
+      "code": "def feature(row):\n    h=row.get(\"coin_launch_host\") or \"\"\n    if h==\"ipfs.io\": return \"pump\"\n    if h==\"storage.googleapis.com\": return \"google\"\n    if h in (\"metadata.j7tracker.io\",\"meta.uxento.io\",\"m.rapidlaunch.io\",\"pump.mypinata.cloud\",\"ipfs2.extraction.live\",\"md.sdfgsdfsdf.uk\",\"usepaid.app\"): return \"tool\"\n    if h==\"\": return \"none\"\n    return \"other\"",
+      "description": ""
+    },
+    {
+      "name": "creator_top",
+      "code": "def feature(row):\n    return (row.get('coin_creator') or '')[:8]",
+      "description": ""
+    },
+    {
+      "name": "fav_creator",
+      "code": "def feature(row):\n    return row.get('coin_creator') in (\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\",\"4nGMqSdi221Umc8dwBDp8BPnwkwUNg7cPvHDYAnpikwC\")",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "copy_leader",
+      "description": "one of 6 leaders bought just before (same block mostly)",
+      "code": "def rule(row): return bool(row.get('leader_prev_or_big')) or bool(row.get('leader_recent'))"
+    },
+    {
+      "name": "fav_creator",
+      "description": "coin by creator 4F6Z or 4nGM",
+      "code": "def rule(row): return bool(row.get('fav_creator'))"
+    },
+    {
+      "name": "tool_traction",
+      "description": "third-party/google host, 25+ traders, 8+ waiting wallets, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return row.get('host_group') in ('tool','google') and not row.get('coin_mayhem') and (row.get('tape_traders') or 0)>=25 and (row.get('waiters_failed_wallets') or 0)>=8 and 30<=m<=60"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator bought 3+ times before, 25+ traders, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('tape_traders') or 0)>=25 and not row.get('coin_mayhem') and 30<=m<=60"
+    },
+    {
+      "name": "known_traction",
+      "description": "known wallet in, 25+ traders, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('who_known_buyers') or 0)>=1 and (row.get('tape_traders') or 0)>=25 and not row.get('coin_mayhem') and 30<=m<=60"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "copy_leader": {
+          "says_yes": 579,
+          "of_which_bought": 579,
+          "precision": 1.0,
+          "recall": 0.3349,
+          "lift": 10.963
+        },
+        "fav_creator": {
+          "says_yes": 304,
+          "of_which_bought": 299,
+          "precision": 0.9836,
+          "recall": 0.1729,
+          "lift": 10.7827
+        },
+        "tool_traction": {
+          "says_yes": 1051,
+          "of_which_bought": 684,
+          "precision": 0.6508,
+          "recall": 0.3956,
+          "lift": 7.1348
+        },
+        "repeat_creator": {
+          "says_yes": 766,
+          "of_which_bought": 522,
+          "precision": 0.6815,
+          "recall": 0.3019,
+          "lift": 7.4709
+        },
+        "known_traction": {
+          "says_yes": 306,
+          "of_which_bought": 207,
+          "precision": 0.6765,
+          "recall": 0.1197,
+          "lift": 7.4161
+        }
+      },
+      "playbook": {
+        "says_yes": 1753,
+        "of_which_bought": 1241,
+        "precision": 0.7079,
+        "recall": 0.7178,
+        "lift": 7.761,
+        "f1": 0.7128,
+        "unexplained_buys": 0.2822
+      },
+      "rows": 18955,
+      "buys": 1729
+    },
+    "holdout": {
+      "rules": {
+        "copy_leader": {
+          "says_yes": 183,
+          "of_which_bought": 183,
+          "precision": 1.0,
+          "recall": 0.2731,
+          "lift": 10.9925
+        },
+        "fav_creator": {
+          "says_yes": 148,
+          "of_which_bought": 144,
+          "precision": 0.973,
+          "recall": 0.2149,
+          "lift": 10.6954
+        },
+        "tool_traction": {
+          "says_yes": 340,
+          "of_which_bought": 210,
+          "precision": 0.6176,
+          "recall": 0.3134,
+          "lift": 6.7895
+        },
+        "repeat_creator": {
+          "says_yes": 312,
+          "of_which_bought": 183,
+          "precision": 0.5865,
+          "recall": 0.2731,
+          "lift": 6.4475
+        },
+        "known_traction": {
+          "says_yes": 108,
+          "of_which_bought": 65,
+          "precision": 0.6019,
+          "recall": 0.097,
+          "lift": 6.6159
+        }
+      },
+      "playbook": {
+        "says_yes": 652,
+        "of_which_bought": 445,
+        "precision": 0.6825,
+        "recall": 0.6642,
+        "lift": 7.5026,
+        "f1": 0.6732,
+        "unexplained_buys": 0.3358
+      },
+      "rows": 7365,
+      "buys": 670
+    },
+    "problems": {}
+  }
+}

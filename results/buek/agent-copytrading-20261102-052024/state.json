@@ -1,0 +1,52 @@
+{
+  "wallet": "buek",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "R1_sameblock_core",
+      "description": "Bot trigger: non-mayhem coin, curve >=15%, 3+ SOL bought in the last 5s and a trade in this same second (same-block signal)",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and row.get('tape_secs_since_last_trade') == 0 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15"
+    },
+    {
+      "name": "R2_tool_tweet",
+      "description": "Third-party launch tool + tweet link, non-mayhem, curve >=15%, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    h = row.get('coin_launch_host') or ''\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and row.get('info_twitter_kind') == 'tweet' and h not in ('ipfs.io', 'pump.mypinata.cloud', '')"
+    },
+    {
+      "name": "R3_known_creator",
+      "description": "Creator whose coins it bought before, non-mayhem, curve >=15%, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and (row.get('creator_coins_bought_before') or 0) >= 1"
+    },
+    {
+      "name": "R4_nonsol",
+      "description": "Priced in a token other than SOL/USDC, non-mayhem, curve >=15%, 2+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 2 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and row.get('coin_quote') not in (None, 'SOL', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "R1_sameblock_core",
+      "description": "Bot trigger: non-mayhem coin, curve >=15%, 3+ SOL bought in the last 5s and a trade in this same second (same-block signal)",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and row.get('tape_secs_since_last_trade') == 0 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15"
+    },
+    {
+      "name": "R2_tool_tweet",
+      "description": "Third-party launch tool + tweet link, non-mayhem, curve >=15%, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    h = row.get('coin_launch_host') or ''\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and row.get('info_twitter_kind') == 'tweet' and h not in ('ipfs.io', 'pump.mypinata.cloud', '')"
+    },
+    {
+      "name": "R3_known_creator",
+      "description": "Creator whose coins it bought before, non-mayhem, curve >=15%, 3+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 3 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and (row.get('creator_coins_bought_before') or 0) >= 1"
+    },
+    {
+      "name": "R4_nonsol",
+      "description": "Priced in a token other than SOL/USDC, non-mayhem, curve >=15%, 2+ SOL in last 5s",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_5s') or 0) >= 2 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0) >= 0.15 and row.get('coin_quote') not in (None, 'SOL', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')"
+    }
+  ]
+}

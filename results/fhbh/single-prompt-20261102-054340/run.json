@@ -1,0 +1,17 @@
+{
+  "turns": 1,
+  "cost_usd": 0.9656,
+  "summary": "",
+  "submitted": true,
+  "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 4103
+  },
+  "wallet": "fhbh",
+  "mode": "single-prompt",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "hide": [],
+  "seed": 0,
+  "seconds": 53.9
+}

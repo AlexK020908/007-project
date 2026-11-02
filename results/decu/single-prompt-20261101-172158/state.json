@@ -1,0 +1,40 @@
+{
+  "wallet": "decu",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Hot new launch with bots waiting",
+      "description": "Bought within its first minute. The coin is not mayhem and is priced in SOL. It has taken in 12+ SOL of buys in the last 30 seconds from 10+ buyers. The curve is between 5% and 95% and market cap is under 250 SOL. At least 100 failed transactions show bots queued on it.",
+      "code": "def rule(row):\n    g=lambda k,d=0: row.get(k) if row.get(k) is not None else d\n    if g('coin_mayhem',False) in (True,'True','true',1): return False\n    q=row.get('coin_quote')\n    if q not in (None,'','SOL'): return False\n    age=g('coin_age_s',9999)\n    cp=g('tape_curve_progress',0)\n    return age<=60 and g('tape_sol_in_30s')>=12 and g('tape_buyers')>=10 and 0.05<=cp<=0.95 and g('tape_mcap_sol',9999)<=250 and g('waiters_failed_txs')>=100\n"
+    },
+    {
+      "name": "Third-party tool tweet launch running hot",
+      "description": "Launched through a third-party tool (uxento, J7 Tracker or RapidLaunch) with a link to a specific tweet. Bought within 60 seconds once 12+ SOL has come in over the last 30 seconds from 10+ buyers, with the curve between 5% and 95%. It is not mayhem.",
+      "code": "def rule(row):\n    g=lambda k,d=0: row.get(k) if row.get(k) is not None else d\n    if g('coin_mayhem',False) in (True,'True','true',1): return False\n    host=str(row.get('coin_launch_host') or '')\n    if not any(h in host for h in ('uxento','j7tracker','rapidlaunch')): return False\n    if row.get('info_twitter_kind')!='tweet': return False\n    cp=g('tape_curve_progress',0)\n    return g('coin_age_s',9999)<=60 and g('tape_sol_in_30s')>=12 and g('tape_buyers')>=10 and 0.05<=cp<=0.95\n"
+    },
+    {
+      "name": "Proven runner heading to graduation",
+      "description": "The coin is at least 45 seconds old and has drawn 75+ distinct buyers. The curve is 50% to 95% filled, so it has not graduated. Market cap is between 70 and 300 SOL, and the coin is not mayhem.",
+      "code": "def rule(row):\n    g=lambda k,d=0: row.get(k) if row.get(k) is not None else d\n    if g('coin_mayhem',False) in (True,'True','true',1): return False\n    if g('tape_on_amm',False) in (True,'True','true',1): return False\n    cp=g('tape_curve_progress',0)\n    mc=g('tape_mcap_sol',0)\n    return g('coin_age_s',0)>=45 and g('tape_buyers')>=75 and 0.5<=cp<=0.95 and 70<=mc<=300\n"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Hot new launch with bots waiting",
+      "description": "Bought within its first minute. The coin is not mayhem and is priced in SOL. It has taken in 12+ SOL of buys in the last 30 seconds from 10+ buyers. The curve is between 5% and 95% and market cap is under 250 SOL. At least 100 failed transactions show bots queued on it.",
+      "code": "def rule(row):\n    g=lambda k,d=0: row.get(k) if row.get(k) is not None else d\n    if g('coin_mayhem',False) in (True,'True','true',1): return False\n    q=row.get('coin_quote')\n    if q not in (None,'','SOL'): return False\n    age=g('coin_age_s',9999)\n    cp=g('tape_curve_progress',0)\n    return age<=60 and g('tape_sol_in_30s')>=12 and g('tape_buyers')>=10 and 0.05<=cp<=0.95 and g('tape_mcap_sol',9999)<=250 and g('waiters_failed_txs')>=100\n"
+    },
+    {
+      "name": "Third-party tool tweet launch running hot",
+      "description": "Launched through a third-party tool (uxento, J7 Tracker or RapidLaunch) with a link to a specific tweet. Bought within 60 seconds once 12+ SOL has come in over the last 30 seconds from 10+ buyers, with the curve between 5% and 95%. It is not mayhem.",
+      "code": "def rule(row):\n    g=lambda k,d=0: row.get(k) if row.get(k) is not None else d\n    if g('coin_mayhem',False) in (True,'True','true',1): return False\n    host=str(row.get('coin_launch_host') or '')\n    if not any(h in host for h in ('uxento','j7tracker','rapidlaunch')): return False\n    if row.get('info_twitter_kind')!='tweet': return False\n    cp=g('tape_curve_progress',0)\n    return g('coin_age_s',9999)<=60 and g('tape_sol_in_30s')>=12 and g('tape_buyers')>=10 and 0.05<=cp<=0.95\n"
+    },
+    {
+      "name": "Proven runner heading to graduation",
+      "description": "The coin is at least 45 seconds old and has drawn 75+ distinct buyers. The curve is 50% to 95% filled, so it has not graduated. Market cap is between 70 and 300 SOL, and the coin is not mayhem.",
+      "code": "def rule(row):\n    g=lambda k,d=0: row.get(k) if row.get(k) is not None else d\n    if g('coin_mayhem',False) in (True,'True','true',1): return False\n    if g('tape_on_amm',False) in (True,'True','true',1): return False\n    cp=g('tape_curve_progress',0)\n    mc=g('tape_mcap_sol',0)\n    return g('coin_age_s',0)>=45 and g('tape_buyers')>=75 and 0.5<=cp<=0.95 and 70<=mc<=300\n"
+    }
+  ]
+}

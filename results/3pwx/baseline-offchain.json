@@ -1,0 +1,199 @@
+{
+  "wallet": "3pwx",
+  "single_columns": [
+    {
+      "column": "lead_big_places_before",
+      "auc": 0.9181,
+      "bought_coins_are": "lower"
+    },
+    {
+      "column": "lead_prev_places_before",
+      "auc": 0.8927,
+      "bought_coins_are": "lower"
+    },
+    {
+      "column": "tape_buyers",
+      "auc": 0.8832,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_traders",
+      "auc": 0.8829,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_out",
+      "auc": 0.8821,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "waiters_failed_wallets",
+      "auc": 0.8798,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_in",
+      "auc": 0.874,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sellers",
+      "auc": 0.8738,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "waiters_failed_txs",
+      "auc": 0.8621,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "holders",
+      "auc": 0.859,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "launch_buyers_5s",
+      "auc": 0.8458,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "launch_buys_5s",
+      "auc": 0.8374,
+      "bought_coins_are": "higher"
+    }
+  ],
+  "hidden_groups": [
+    "offchain"
+  ],
+  "rows": {
+    "train": 18955,
+    "holdout": 7365
+  },
+  "buys": {
+    "train": 1729,
+    "holdout": 670
+  },
+  "holdout_unit": "week",
+  "holdout_groups": [
+    "2026-09-28/2026-10-04",
+    "2026-10-05/2026-10-11"
+  ],
+  "columns_used": 96,
+  "holdout_scores": {
+    "auc": 0.969,
+    "average_precision": 0.858,
+    "picks_bought_coin": 0.8299,
+    "moments": 670
+  },
+  "shuffled_label_test": {
+    "auc": 0.3235,
+    "average_precision": 0.0654,
+    "picks_bought_coin": 0.0597,
+    "moments": 670
+  },
+  "top_columns": [
+    {
+      "column": "holders",
+      "share_of_gain": 0.132
+    },
+    {
+      "column": "tape_sol_in",
+      "share_of_gain": 0.0899
+    },
+    {
+      "column": "tape_buyers",
+      "share_of_gain": 0.0689
+    },
+    {
+      "column": "tape_traders",
+      "share_of_gain": 0.0653
+    },
+    {
+      "column": "waiters_failed_wallets",
+      "share_of_gain": 0.0371
+    },
+    {
+      "column": "lead_big_wallet_followed",
+      "share_of_gain": 0.0359
+    },
+    {
+      "column": "launch_sol_in_5s",
+      "share_of_gain": 0.0329
+    },
+    {
+      "column": "tape_curve_progress",
+      "share_of_gain": 0.0297
+    },
+    {
+      "column": "lead_prev_wallet_followed",
+      "share_of_gain": 0.0235
+    },
+    {
+      "column": "tape_curve_tokens_out",
+      "share_of_gain": 0.0218
+    },
+    {
+      "column": "holders_top10_share",
+      "share_of_gain": 0.0213
+    },
+    {
+      "column": "launch_dev_buy_sol",
+      "share_of_gain": 0.0199
+    },
+    {
+      "column": "lead_same_block_sol",
+      "share_of_gain": 0.0181
+    },
+    {
+      "column": "waiters_failed_txs",
+      "share_of_gain": 0.0166
+    },
+    {
+      "column": "creator_coins_bought_before",
+      "share_of_gain": 0.0166
+    },
+    {
+      "column": "coin_mayhem",
+      "share_of_gain": 0.0157
+    },
+    {
+      "column": "launch_buys_1s",
+      "share_of_gain": 0.015
+    },
+    {
+      "column": "launch_buyers_5s",
+      "share_of_gain": 0.0144
+    },
+    {
+      "column": "tape_sells_30s",
+      "share_of_gain": 0.0136
+    },
+    {
+      "column": "tape_sol_out_30s",
+      "share_of_gain": 0.0135
+    },
+    {
+      "column": "tape_secs_since_last_trade",
+      "share_of_gain": 0.0133
+    },
+    {
+      "column": "tape_sellers",
+      "share_of_gain": 0.0115
+    },
+    {
+      "column": "tape_mcap_sol",
+      "share_of_gain": 0.011
+    },
+    {
+      "column": "tape_sol_out",
+      "share_of_gain": 0.0105
+    },
+    {
+      "column": "lead_big_sol",
+      "share_of_gain": 0.0098
+    }
+  ],
+  "moments_set_aside": 133,
+  "moments_in_file": 2532,
+  "oldest_skipped_s": 570.0
+}

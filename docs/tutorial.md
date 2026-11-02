@@ -1,0 +1,154 @@
+# Step-by-step tutorial
+
+From a fresh machine to a playbook, then to the study's full results. Commands are for Windows
+(PowerShell or Git Bash); on macOS or Linux use `.venv/bin/python` in place of `.venv\Scripts\python`.
+
+## 1. Prerequisites
+
+| Need | For | Cost |
+|---|---|---|
+| Python 3.12 and Git | everything | free |
+| An Anthropic API key | the agent and the single prompt | about $0.61 per agent run, $1.04 per single prompt |
+| Docker Desktop | the launch index (Qdrant) behind the `similar_launches` tool | free |
+| Dune, Codex and OpenRouter keys | collecting new wallets only | Dune Plus plan (the full study used ~10,600 credits); Codex free tier; ~$1 of embeddings |
+
+Nothing here trains a model on a GPU: a laptop is enough. The demo on the shipped sample needs no
+data keys, and with `--fake` no key at all.
+
+## 2. Install
+
+```bash
+git clone <this repository> trader-strategy-agent
+cd trader-strategy-agent
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -e .          # makes src/ importable: python -m study..., python -m collect...
+.venv\Scripts\python -m pytest                    # 36 tests, about 25 s; all should pass
+```
+
+The tests use made-up data and the shipped sample wallet only: no keys, no network. One of them
+runs the demo end to end (`tests/test_demo.py`).
+
+## 3. Environment setup
+
+1. Copy `.env.example` to `.env` and fill in the keys you need (each on its own line, `NAME=value`).
+   `.env` is in `.gitignore`; never commit it.
+2. Optional: `TRADER_DATA_DIR=` in `.env` keeps the collected data (several GB) outside the repository.
+3. The launch index, for the agent's `similar_launches` tool (skip it to try the demo; the tool then
+   says the index is not reachable and everything else works):
+
+   ```bash
+   docker run -d --name trader-qdrant --restart unless-stopped -p 127.0.0.1:6333:6333 -p 127.0.0.1:6334:6334 \
+       -v trader-qdrant-data:/qdrant/storage qdrant/qdrant:v1.13.4
+   .venv\Scripts\python -m collect.qdrant_index build                 # needs the collected launch list (step 5)
+   .venv\Scripts\python -m collect.qdrant_index parity --wallet tried  # checks it against the data: expect 100%
+   ```
+
+   Use a Docker volume as above, not a folder mounted from Windows (see Troubleshooting).
+   After a restart, start Docker Desktop and `docker start trader-qdrant`.
+
+Settings for the study (the wallets, the window, how skipped coins are sampled, Dune credit caps) are in
+`experiments/config.toml`, with a comment on each.
+
+## 4. Usage examples
+
+### 4.1 The demo: an address in, a playbook out
+
+```bash
+.venv\Scripts\python demo/app.py --sample --fake    # no key, no cost: a scripted stand-in for Claude
+.venv\Scripts\python demo/app.py --sample           # the real agent (ANTHROPIC_API_KEY), about 3 minutes, ~$0.60
+```
+
+Expected output of the first (the stand-in's two rules are fixed, so the numbers are always these):
+
+```
+== 1. The wallet: 4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS (human)
+   sample data for tried: copied to ...\data\final
+== 2. XGBoost baseline (the accuracy ceiling, and the leakage test)
+   ...
+== 3. The agent (scripted stand-in, no API calls)
+  turn 1: compare  ($0.00)
+  ...
+The playbook, scored on 41 buys in held-out time the agent never saw:
+  rule     precision  recall  what it says
+  hot            47%     85%  more than 5 SOL bought in the last 30 seconds
+  crowded        23%     95%  30 or more buyers so far
+  any rule        21%     98%  (2% of its buys unexplained; chance precision is about 9%)
+Total: 22 s
+```
+
+With the real agent the rules are its own: for this wallet, typically five rules around tweet-linked
+coins from third-party launch tools with heavy recent buying, at about 69% precision and 65% recall.
+The full playbook (`playbook.md` in the run's folder) has the agent's profile of the wallet, who it
+copies, each rule's precision and recall on held-out and training time, and the code of every rule.
+
+Any other wallet: `demo/app.py --address <address> --kind human` collects it first (Dune and Codex keys;
+minutes for a quiet wallet, hours for a busy one), then runs the same steps. `demo/sample_inputs.json`
+lists the study's wallets.
+
+### 4.2 Reproduce the report's tables and figures from the shipped results (no keys)
+
+```bash
+.venv\Scripts\python experiments/evaluate.py --skip-uncertainty   # seconds
+.venv\Scripts\python experiments/evaluate.py                      # also the 95% ranges: needs the collected data, ~45 min
+```
+
+Outputs: `results/evaluation.md` (the table), `results/uncertainty.md` (ranges, each run, significance
+tests), `results/figures/`, `results/report_tables/`. The notebook `notebooks/results_analysis.ipynb`
+walks through the same results.
+
+### 4.3 Run the study on collected wallets
+
+```bash
+.venv\Scripts\python experiments/run_study.py                 # every condition for every wallet; skips finished ones
+.venv\Scripts\python experiments/run_study.py --only tried    # one wallet
+.venv\Scripts\python -m study.baseline --wallet tried          # one condition at a time:
+.venv\Scripts\python -m study.agent --wallet tried
+.venv\Scripts\python -m study.agent --wallet tried --mode single-prompt
+.venv\Scripts\python -m study.agent --wallet tried --hide offchain      # or --hide copytrading
+```
+
+Each run writes `results/<wallet>/<condition>-<time>/`: `playbook.md` for people, `transcript.jsonl`
+(everything Claude wrote and every tool call), `tool_calls.jsonl`, `playbook.json`, `run.json` (turns,
+tokens, cost, time).
+
+### 4.4 Collect and audit a new wallet
+
+1. Add it to `experiments/config.toml` (`[[wallets]]` with `name`, `kind`, `address`; a bot gets its own
+   short `start` and `end`, since it trades thousands of times a day).
+2. `.venv\Scripts\python -m collect.run --show-sql --wallet <name>` prints the Dune queries and spends nothing.
+3. `.venv\Scripts\python -m collect.run --wallet <name>` collects it (the shared launch list is reused).
+4. `.venv\Scripts\python -m collect.audit --wallet <name> --chain` checks it, including Dune against the
+   chain; read `data/final/<name>_audit.md` (PASS / WARN / FAIL, each with its numbers).
+
+`docs/data_pipeline.md` explains each collection step and its cost; `docs/data_columns.md` every column.
+
+### 4.5 Explore a wallet yourself with the agent's tools
+
+The seven tools are an MCP server, so Claude Code (or any MCP client) can use them directly:
+
+```bash
+claude mcp add trader-study -- <full path to .venv\Scripts\python.exe> -m study.mcp_server --wallet tried
+```
+
+## 5. Troubleshooting
+
+| What you see | Why | What to do |
+|---|---|---|
+| `ModuleNotFoundError: No module named 'study'` | the project is not installed in the environment | `.venv\Scripts\python -m pip install -e .` |
+| `UnicodeEncodeError` on the Windows console | the console's code page | set `PYTHONIOENCODING=utf-8` |
+| `ANTHROPIC_API_KEY is not set` | no key in `.env` | add it, or use `--fake` |
+| `credit balance is too low` | the Anthropic account is empty | add credit; `run_study.py --watch` resumes by itself on the next pass |
+| `the launch index (Qdrant) is not reachable`, or `agent runs waiting: the launch index ... is not reachable` | Docker is not running (it does not start by itself after a restart) | start Docker Desktop, `docker start trader-qdrant`; agent runs wait rather than run without the tool |
+| Similarity scores above 1, or many identical results | the index was built on a folder mounted from Windows, where Qdrant stored blocks of all-zero vectors | use a Docker volume (`-v trader-qdrant-data:/qdrant/storage`), rebuild, and check with `parity` |
+| Dune `Failed to generate splits` or a shard error | a failure on Dune's side | nothing: the client retries 6 times (up to 10 minutes apart); a rerun resumes, skipping finished files |
+| `stopped before ... credit cap` | `[dune] max_credits_per_run` or `max_credits_per_wallet` in the config was reached | raise the cap deliberately, or wait for the next month's credits |
+| Codex `exceeded its usage limit` | the free plan's monthly limit | the build continues without Codex; later run `-m collect.run --wallet <name> --steps codex,build` |
+| Launch details: `turned away by busy hosts` | IPFS gateways rate-limit scripts | nothing: busy hosts rest and are retried; a rerun resumes |
+| Audit FAIL: `Dune against the chain` | Dune does not decode a newer Solana transaction format | read `<name>_chain_gaps.txt`: if under ~5% of first buys are missing, keep the wallet with a note; otherwise exclude it (`exclude = "reason"` in its config entry) |
+| Audit: chain check `not checked` | the wallet's accounts are named by tens of millions of failed transactions (copy bots) | expected; nothing to do |
+| `held out ... (too few to judge)` in the table | under 30 held-out buys | read the playbook, but do not compare its scores |
+| A wallet with a third of its buys `set aside` | it buys coins older than the study's skipped coins can be (slow traders) | expected; see the report's limitations |
+
+Known limits of the method, and why each design choice was made, are in `docs/study_design.md` and
+`docs/architecture.md`.

@@ -1,0 +1,152 @@
+{
+  "features": [
+    {
+      "name": "lead_is_creator",
+      "code": "def feature(row):\n    w=row.get('lead_big_wallet')\n    if not w: return None\n    return w==row.get('coin_creator')",
+      "description": "biggest buy in 2s before was by the coin's creator"
+    },
+    {
+      "name": "prev_is_creator",
+      "code": "def feature(row):\n    w=row.get('lead_prev_wallet')\n    if not w: return None\n    return w==row.get('coin_creator')",
+      "description": "last buy before the moment was by the creator"
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io','','pump.mypinata.cloud')",
+      "description": "launched via a third-party launch tool"
+    }
+  ],
+  "rules": [
+    {
+      "name": "dev_snipe",
+      "description": "Launch-second snipe: coin <=2s old, the biggest buy in the last 2s is the creator's own launch buy of 1+ SOL, landed same/next block; not a mayhem coin",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return row.get('lead_is_creator') is True and (row.get('lead_big_sol') or 0)>=1 and s is not None and s<=1 and (row.get('coin_age_s') or 0)<=2 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "copy_list",
+      "description": "The biggest buy in the last 2s came from a wallet it has already followed 2+ times, landed same/next block",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return (row.get('lead_big_wallet_followed') or 0)>=2 and s is not None and s<=1"
+    },
+    {
+      "name": "big_buy_social",
+      "description": "A 2+ SOL buy in the same/next block on a non-mayhem coin launched with a third-party tool or a tweet link",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before')\n    return (row.get('lead_big_sol') or 0)>=2 and s is not None and s<=1 and not row.get('coin_mayhem') and (row.get('third_party_tool') or row.get('info_twitter_kind')=='tweet')"
+    },
+    {
+      "name": "same_block_half_sol",
+      "description": "The buy right ahead of it in the same block is 0.5+ SOL, on a non-mayhem coin with a tweet link or a third-party launch tool",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_buys') or 0)>=1 and (row.get('lead_prev_sol') or 0)>=0.5 and not row.get('coin_mayhem') and (row.get('third_party_tool') or row.get('info_twitter_kind')=='tweet')"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "hour",
+    "holdout_groups": [
+      "2026-10-15 01:00",
+      "2026-10-15 03:00",
+      "2026-10-15 06:00",
+      "2026-10-15 15:00",
+      "2026-10-15 21:00",
+      "2026-10-16 01:00",
+      "2026-10-16 16:00",
+      "2026-10-16 21:00",
+      "2026-10-17 02:00",
+      "2026-10-17 03:00",
+      "2026-10-17 05:00",
+      "2026-10-17 07:00",
+      "2026-10-17 09:00",
+      "2026-10-17 11:00",
+      "2026-10-17 18:00",
+      "2026-10-17 19:00",
+      "2026-10-17 22:00",
+      "2026-10-18 09:00",
+      "2026-10-18 17:00"
+    ],
+    "train": {
+      "rules": {
+        "dev_snipe": {
+          "says_yes": 1301,
+          "of_which_bought": 1295,
+          "precision": 0.9954,
+          "recall": 0.4196,
+          "lift": 10.5274
+        },
+        "copy_list": {
+          "says_yes": 1977,
+          "of_which_bought": 1958,
+          "precision": 0.9904,
+          "recall": 0.6345,
+          "lift": 10.4745
+        },
+        "big_buy_social": {
+          "says_yes": 1628,
+          "of_which_bought": 1592,
+          "precision": 0.9779,
+          "recall": 0.5159,
+          "lift": 10.3423
+        },
+        "same_block_half_sol": {
+          "says_yes": 1983,
+          "of_which_bought": 1897,
+          "precision": 0.9566,
+          "recall": 0.6147,
+          "lift": 10.1175
+        }
+      },
+      "playbook": {
+        "says_yes": 2783,
+        "of_which_bought": 2659,
+        "precision": 0.9554,
+        "recall": 0.8616,
+        "lift": 10.1049,
+        "f1": 0.9061,
+        "unexplained_buys": 0.1384
+      },
+      "rows": 32638,
+      "buys": 3086
+    },
+    "holdout": {
+      "rules": {
+        "dev_snipe": {
+          "says_yes": 294,
+          "of_which_bought": 291,
+          "precision": 0.9898,
+          "recall": 0.3911,
+          "lift": 10.482
+        },
+        "copy_list": {
+          "says_yes": 489,
+          "of_which_bought": 481,
+          "precision": 0.9836,
+          "recall": 0.6465,
+          "lift": 10.4168
+        },
+        "big_buy_social": {
+          "says_yes": 392,
+          "of_which_bought": 372,
+          "precision": 0.949,
+          "recall": 0.5,
+          "lift": 10.0497
+        },
+        "same_block_half_sol": {
+          "says_yes": 502,
+          "of_which_bought": 469,
+          "precision": 0.9343,
+          "recall": 0.6304,
+          "lift": 9.8939
+        }
+      },
+      "playbook": {
+        "says_yes": 695,
+        "of_which_bought": 644,
+        "precision": 0.9266,
+        "recall": 0.8656,
+        "lift": 9.8129,
+        "f1": 0.8951,
+        "unexplained_buys": 0.1344
+      },
+      "rows": 7879,
+      "buys": 744
+    },
+    "problems": {}
+  }
+}

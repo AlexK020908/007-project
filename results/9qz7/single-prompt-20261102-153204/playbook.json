@@ -1,0 +1,117 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Launch-block snipe",
+      "description": "Buy in the coin's launch moment (age under 1 second) when the coin is not in mayhem mode. In these rows about two thirds of its buys are at age 0. Among the skipped coins shown, essentially none were at age 0. Most of these launches come with a tweet link and a creator whose earlier coins often reached 2x.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    if age is None:\n        return False\n    m = str(row.get('coin_mayhem')).lower()\n    if m in ('true', '1'):\n        return False\n    return float(age) < 1"
+    },
+    {
+      "name": "Hot tool launch from a proven creator, first minute",
+      "description": "The coin was launched with J7 Tracker or Uxento (or has no metadata host) and links a tweet. Its creator already has 100 or more earlier coins that hit 2x. The coin is at most 60 seconds old, not mayhem, and has 20 or more SOL of buying so far. In these rows this is about 8 buys against about 13 skips, so it is weaker than the launch-block rule.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    if age is None or float(age) > 60:\n        return False\n    if str(row.get('coin_mayhem')).lower() in ('true', '1'):\n        return False\n    host = row.get('coin_launch_host') or ''\n    if host and ('j7tracker' not in host and 'uxento' not in host):\n        return False\n    if (row.get('info_twitter_kind') or '') != 'tweet':\n        return False\n    p2 = row.get('creator_prior_hit_2x') or 0\n    sol = row.get('tape_sol_in') or 0\n    return float(p2) >= 100 and float(sol) >= 20"
+    },
+    {
+      "name": "Older runner still filling its curve",
+      "description": "The coin is at least 2 minutes old, not mayhem and not yet graduated. Its bonding curve is between 55% and 95% full, and at least 5 SOL came in over the last 30 seconds. In these rows this is 4 buys against 1 skip, so it rests on very few cases.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    if age is None or float(age) < 120:\n        return False\n    if str(row.get('coin_mayhem')).lower() in ('true', '1'):\n        return False\n    if str(row.get('tape_on_amm')).lower() in ('true', '1'):\n        return False\n    cp = row.get('tape_curve_progress')\n    s30 = row.get('tape_sol_in_30s') or 0\n    if cp is None:\n        return False\n    return 0.55 <= float(cp) <= 0.95 and float(s30) >= 5"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "hour",
+    "holdout_groups": [
+      "2026-10-15 01:00",
+      "2026-10-15 03:00",
+      "2026-10-15 06:00",
+      "2026-10-15 15:00",
+      "2026-10-15 21:00",
+      "2026-10-16 01:00",
+      "2026-10-16 16:00",
+      "2026-10-16 21:00",
+      "2026-10-17 02:00",
+      "2026-10-17 03:00",
+      "2026-10-17 05:00",
+      "2026-10-17 07:00",
+      "2026-10-17 09:00",
+      "2026-10-17 11:00",
+      "2026-10-17 18:00",
+      "2026-10-17 19:00",
+      "2026-10-17 22:00",
+      "2026-10-18 09:00",
+      "2026-10-18 17:00"
+    ],
+    "train": {
+      "rules": {
+        "Launch-block snipe": {
+          "says_yes": 1954,
+          "of_which_bought": 1954,
+          "precision": 1.0,
+          "recall": 0.6332,
+          "lift": 10.5762
+        },
+        "Hot tool launch from a proven creator, first minute": {
+          "says_yes": 955,
+          "of_which_bought": 228,
+          "precision": 0.2387,
+          "recall": 0.0739,
+          "lift": 2.525
+        },
+        "Older runner still filling its curve": {
+          "says_yes": 169,
+          "of_which_bought": 137,
+          "precision": 0.8107,
+          "recall": 0.0444,
+          "lift": 8.5736
+        }
+      },
+      "playbook": {
+        "says_yes": 3072,
+        "of_which_bought": 2313,
+        "precision": 0.7529,
+        "recall": 0.7495,
+        "lift": 7.9631,
+        "f1": 0.7512,
+        "unexplained_buys": 0.2505
+      },
+      "rows": 32638,
+      "buys": 3086
+    },
+    "holdout": {
+      "rules": {
+        "Launch-block snipe": {
+          "says_yes": 438,
+          "of_which_bought": 438,
+          "precision": 1.0,
+          "recall": 0.5887,
+          "lift": 10.5901
+        },
+        "Hot tool launch from a proven creator, first minute": {
+          "says_yes": 278,
+          "of_which_bought": 61,
+          "precision": 0.2194,
+          "recall": 0.082,
+          "lift": 2.3237
+        },
+        "Older runner still filling its curve": {
+          "says_yes": 48,
+          "of_which_bought": 36,
+          "precision": 0.75,
+          "recall": 0.0484,
+          "lift": 7.9425
+        }
+      },
+      "playbook": {
+        "says_yes": 764,
+        "of_which_bought": 535,
+        "precision": 0.7003,
+        "recall": 0.7191,
+        "lift": 7.4158,
+        "f1": 0.7096,
+        "unexplained_buys": 0.2809
+      },
+      "rows": 7879,
+      "buys": 744
+    },
+    "problems": {}
+  }
+}

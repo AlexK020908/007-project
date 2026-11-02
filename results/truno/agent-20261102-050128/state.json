@@ -1,0 +1,66 @@
+{
+  "wallet": "truno",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "curve_bin",
+      "code": "def feature(row):\n    p = row.get('tape_curve_progress') or 0\n    for t in [0.05,0.1,0.15,0.2,0.3,0.4,0.6,0.8]:\n        if p < t: return '<'+str(t)\n    return '>=0.8'",
+      "description": ""
+    },
+    {
+      "name": "age_bin",
+      "code": "def feature(row):\n    a = row.get('coin_age_s') or 0\n    for t in [3,5,10,20,30,60,120,300]:\n        if a < t: return '<'+str(t)\n    return '>=300'",
+      "description": ""
+    },
+    {
+      "name": "host_group",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    if h == 'ipfs.io': return 'pumpfun'\n    if 'j7tracker' in h: return 'j7'\n    if 'uxento' in h: return 'uxento'\n    if h == '': return 'empty'\n    return 'other3p'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "R1_core",
+      "description": "tweet link, not mayhem, curve 0.15-0.8, traded in last 2s, 15+ buyers in 30s",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and 0.15<=p<0.8 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99)<=2 and (row.get('tape_buyers_30s') or 0)>=15"
+    },
+    {
+      "name": "R2_3p_tool_hot",
+      "description": "tweet, third-party tool, curve 0.3-0.8, traded within 2s",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and row.get('coin_launch_host')!='ipfs.io' and 0.3<=p<0.8 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99)<=2"
+    },
+    {
+      "name": "R3_repeat_creator",
+      "description": "tweet, creator it bought 3+ times, curve>=0.15, traded within 2s",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and (row.get('creator_coins_bought_before') or 0)>=3 and p>=0.15 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99)<=2"
+    },
+    {
+      "name": "R4_known_in",
+      "description": "known wallet already in, curve>=0.15",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return (row.get('who_known_buyers') or 0)>=1 and p>=0.15"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "R1_core",
+      "description": "tweet link, not mayhem, curve 0.15-0.8, traded in last 2s, 15+ buyers in 30s",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and 0.15<=p<0.8 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99)<=2 and (row.get('tape_buyers_30s') or 0)>=15"
+    },
+    {
+      "name": "R2_3p_tool_hot",
+      "description": "tweet, third-party tool, curve 0.3-0.8, traded within 2s",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and row.get('coin_launch_host')!='ipfs.io' and 0.3<=p<0.8 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99)<=2"
+    },
+    {
+      "name": "R3_repeat_creator",
+      "description": "tweet, creator it bought 3+ times, curve>=0.15, traded within 2s",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and (row.get('creator_coins_bought_before') or 0)>=3 and p>=0.15 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99)<=2"
+    },
+    {
+      "name": "R4_known_in",
+      "description": "known wallet already in, curve>=0.15",
+      "code": "def rule(row):\n    p=row.get('tape_curve_progress') or 0\n    return (row.get('who_known_buyers') or 0)>=1 and p>=0.15"
+    }
+  ]
+}

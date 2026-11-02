@@ -1,0 +1,86 @@
+{
+  "wallet": "sneakky",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "runner",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol') or 0\n    h = row.get('holders') or 0\n    return 100 <= m <= 10000 and h >= 70",
+      "description": ""
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('', 'ipfs.io')",
+      "description": ""
+    },
+    {
+      "name": "behind_leader",
+      "code": "def feature(row):\n    L = ('2NxsrGQtXNr3LSWRt3bDDoymA921j2FNxeoh3MhowJ3M', '777ADin72ApXKvy7cggjSgMQgM33PjPnxYZTVSY15983')\n    buyers = row.get('who_buyers_30s') or ''\n    return row.get('lead_prev_wallet') in L or row.get('lead_big_wallet') in L",
+      "description": ""
+    },
+    {
+      "name": "leader_in_30s",
+      "code": "def feature(row):\n    buyers = row.get('who_buyers_30s') or ''\n    return ('2NxsrGQtXNr3LSWRt3bDDoymA921j2FNxeoh3MhowJ3M' in buyers) or ('777ADin72ApXKvy7cggjSgMQgM33PjPnxYZTVSY15983' in buyers)",
+      "description": ""
+    },
+    {
+      "name": "runner2",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol') or 0\n    h = row.get('holders') or 0\n    return 100 <= m <= 10000 and h >= 70 and (row.get('launch_sol_in_5s') or 0) < 100 and bool(row.get('coin_launch_host'))",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "hot_runner",
+      "description": "mcap 100-10000 SOL, 70+ holders, 10+ SOL bought in last 30s, normal launch (<100 SOL in first 5s, has metadata host)",
+      "code": "def rule(row):\n    return row.get('runner') and (row.get('tape_sol_in_30s') or 0) >= 10 and (row.get('launch_sol_in_5s') or 0) < 100 and bool(row.get('coin_launch_host'))"
+    },
+    {
+      "name": "pumping_runner",
+      "description": "mcap 100-10000 SOL, 70+ holders, price up 10%+ in last 30s",
+      "code": "def rule(row):\n    return row.get('runner') and (row.get('tape_change_30s') or 0) >= 0.1"
+    },
+    {
+      "name": "known_in_runner",
+      "description": "mcap 100-10000 SOL, 70+ holders, a known wallet (decu, cented, 9qz7, truno...) already bought",
+      "code": "def rule(row):\n    return row.get('runner') and (row.get('who_known_buyers') or 0) >= 1"
+    },
+    {
+      "name": "tool_tweet_runner",
+      "description": "mcap 100-10000 SOL, 70+ holders, launched via third-party tool with a tweet link",
+      "code": "def rule(row):\n    return row.get('runner') and row.get('third_party_tool') and row.get('info_twitter_kind') == 'tweet'"
+    },
+    {
+      "name": "copy_leader",
+      "description": "bot signal: last or biggest recent buy was by 2NxsrG... or 777ADin...",
+      "code": "def rule(row):\n    return row.get('behind_leader')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "hot_runner",
+      "description": "mcap 100-10000 SOL, 70+ holders, 10+ SOL bought in last 30s, normal launch (<100 SOL in first 5s, has metadata host)",
+      "code": "def rule(row):\n    return row.get('runner') and (row.get('tape_sol_in_30s') or 0) >= 10 and (row.get('launch_sol_in_5s') or 0) < 100 and bool(row.get('coin_launch_host'))"
+    },
+    {
+      "name": "pumping_runner",
+      "description": "mcap 100-10000 SOL, 70+ holders, price up 10%+ in last 30s",
+      "code": "def rule(row):\n    return row.get('runner') and (row.get('tape_change_30s') or 0) >= 0.1"
+    },
+    {
+      "name": "known_in_runner",
+      "description": "mcap 100-10000 SOL, 70+ holders, a known wallet (decu, cented, 9qz7, truno...) already bought",
+      "code": "def rule(row):\n    return row.get('runner') and (row.get('who_known_buyers') or 0) >= 1"
+    },
+    {
+      "name": "tool_tweet_runner",
+      "description": "mcap 100-10000 SOL, 70+ holders, launched via third-party tool with a tweet link",
+      "code": "def rule(row):\n    return row.get('runner') and row.get('third_party_tool') and row.get('info_twitter_kind') == 'tweet'"
+    },
+    {
+      "name": "copy_leader",
+      "description": "bot signal: last or biggest recent buy was by 2NxsrG... or 777ADin...",
+      "code": "def rule(row):\n    return row.get('behind_leader')"
+    }
+  ]
+}

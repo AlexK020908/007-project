@@ -1,0 +1,63 @@
+{
+  "wallet": "decu",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('', 'ipfs.io', 'pump.mypinata.cloud', 'storage.googleapis.com')",
+      "description": ""
+    },
+    {
+      "name": "hot",
+      "code": "def feature(row):\n    return (row.get('tape_curve_progress') or 0)>=0.15 and not row.get('coin_mayhem') and (row.get('tape_buys_5s') or 0)>=3",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "tool_hot",
+      "description": "3rd-party tool, curve 15%+ (incl. graduated), 3+ buys in 5s",
+      "code": "def rule(row):\n    return row.get('third_party_tool') and row.get('hot')"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator it bought before, curve 15%+, 3+ buys 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1 and row.get('hot')"
+    },
+    {
+      "name": "runner",
+      "description": "on curve 40%+ not graduated, 25+ SOL in 30s, 10+ buys 5s",
+      "code": "def rule(row):\n    return row.get('hot') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.4 and (row.get('tape_sol_in_30s') or 0)>=25 and (row.get('tape_buys_5s') or 0)>=10"
+    },
+    {
+      "name": "follow_leader",
+      "description": "biggest buy in last 2s (0.5+ SOL) by a wallet it has followed before",
+      "code": "def rule(row):\n    return (row.get('lead_big_wallet_followed') or 0)>=1 and (row.get('lead_big_sol') or 0)>=0.5 and not row.get('coin_mayhem')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "tool_hot",
+      "description": "3rd-party tool, curve 15%+ (incl. graduated), 3+ buys in 5s",
+      "code": "def rule(row):\n    return row.get('third_party_tool') and row.get('hot')"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator it bought before, curve 15%+, 3+ buys 5s",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1 and row.get('hot')"
+    },
+    {
+      "name": "runner",
+      "description": "on curve 40%+ not graduated, 25+ SOL in 30s, 10+ buys 5s",
+      "code": "def rule(row):\n    return row.get('hot') and not row.get('tape_on_amm') and (row.get('tape_curve_progress') or 0)>=0.4 and (row.get('tape_sol_in_30s') or 0)>=25 and (row.get('tape_buys_5s') or 0)>=10"
+    },
+    {
+      "name": "follow_leader",
+      "description": "biggest buy in last 2s (0.5+ SOL) by a wallet it has followed before",
+      "code": "def rule(row):\n    return (row.get('lead_big_wallet_followed') or 0)>=1 and (row.get('lead_big_sol') or 0)>=0.5 and not row.get('coin_mayhem')"
+    }
+  ]
+}

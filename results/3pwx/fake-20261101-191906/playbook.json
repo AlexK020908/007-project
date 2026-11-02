@@ -1,0 +1,87 @@
+{
+  "features": [
+    {
+      "name": "hot_30s",
+      "code": "def feature(row):\n    return (row.get('tape_sol_in_30s') or 0) > 5",
+      "description": "more than 5 SOL bought in the last 30 s"
+    }
+  ],
+  "rules": [
+    {
+      "name": "hot",
+      "description": "more than 5 SOL bought in the last 30 seconds",
+      "code": "def rule(row):\n    return bool(row.get('hot_30s'))"
+    },
+    {
+      "name": "crowded",
+      "description": "30 or more buyers so far",
+      "code": "def rule(row):\n    return (row.get('tape_buyers') or 0) >= 30"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "hot": {
+          "says_yes": 3327,
+          "of_which_bought": 863,
+          "precision": 0.2594,
+          "recall": 0.4991,
+          "lift": 2.8437
+        },
+        "crowded": {
+          "says_yes": 4510,
+          "of_which_bought": 1404,
+          "precision": 0.3113,
+          "recall": 0.812,
+          "lift": 3.4129
+        }
+      },
+      "playbook": {
+        "says_yes": 5872,
+        "of_which_bought": 1587,
+        "precision": 0.2703,
+        "recall": 0.9179,
+        "lift": 2.9629,
+        "f1": 0.4176,
+        "unexplained_buys": 0.0821
+      },
+      "rows": 18955,
+      "buys": 1729
+    },
+    "holdout": {
+      "rules": {
+        "hot": {
+          "says_yes": 1333,
+          "of_which_bought": 402,
+          "precision": 0.3016,
+          "recall": 0.6,
+          "lift": 3.3151
+        },
+        "crowded": {
+          "says_yes": 1575,
+          "of_which_bought": 495,
+          "precision": 0.3143,
+          "recall": 0.7388,
+          "lift": 3.4548
+        }
+      },
+      "playbook": {
+        "says_yes": 2153,
+        "of_which_bought": 604,
+        "precision": 0.2805,
+        "recall": 0.9015,
+        "lift": 3.0838,
+        "f1": 0.4279,
+        "unexplained_buys": 0.0985
+      },
+      "rows": 7365,
+      "buys": 670
+    },
+    "problems": {}
+  }
+}

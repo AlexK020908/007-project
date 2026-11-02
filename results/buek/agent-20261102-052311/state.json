@@ -1,0 +1,76 @@
+{
+  "wallet": "buek",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "leader_wallet",
+      "code": "def feature(row):\n    w = row.get('lead_big_wallet') or row.get('lead_prev_wallet')\n    return w",
+      "description": "wallet of biggest buy in 2s before (or prev buy)"
+    },
+    {
+      "name": "big_buy_0_1",
+      "code": "def feature(row):\n    s = row.get('lead_big_sol'); b = row.get('lead_big_slots_before')\n    return s is not None and b is not None and s >= 0.5 and b <= 1",
+      "description": ""
+    },
+    {
+      "name": "followed_leader",
+      "code": "def feature(row):\n    a = row.get('lead_big_wallet_followed') or 0\n    b = row.get('lead_prev_wallet_followed') or 0\n    return max(a, b)",
+      "description": ""
+    },
+    {
+      "name": "tool_group",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    if h == 'ipfs.io': return 'pumpfun'\n    if 'j7tracker' in h: return 'j7'\n    if 'uxento' in h: return 'uxento'\n    if h == '': return 'empty'\n    return 'other_tool'",
+      "description": ""
+    },
+    {
+      "name": "prev_slots_cat",
+      "code": "def feature(row):\n    b=row.get('lead_prev_slots_before')\n    if b is None: return 'none'\n    if b<=3: return str(int(b))\n    return '4+'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "same_block_copy",
+      "description": "1+ SOL bought in the same block just ahead of it (bot-only signal), coin not mayhem, and either a tweet link or a third-party launch tool",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=1 and not row.get('coin_mayhem') and (row.get('info_twitter_kind')=='tweet' or row.get('coin_launch_host')!='ipfs.io')"
+    },
+    {
+      "name": "next_block_big",
+      "description": "a buy of 1+ SOL exactly one block before, not mayhem, curve at least 10% filled",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    return s is not None and b==1 and s>=1 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.1"
+    },
+    {
+      "name": "followed_wallet",
+      "description": "last buy within 4 blocks came from a wallet it has followed 5+ times before",
+      "code": "def rule(row):\n    b=row.get('lead_prev_slots_before')\n    return b is not None and b<=4 and (row.get('lead_prev_wallet_followed') or 0)>=5"
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "a known wallet (cented, truno, decu, 9qz7, fhbh_copybot) already in, tweet link, 3+ SOL in last 5s, not mayhem",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1 and row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in_5s') or 0)>=3 and not row.get('coin_mayhem')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "same_block_copy",
+      "description": "1+ SOL bought in the same block just ahead of it (bot-only signal), coin not mayhem, and either a tweet link or a third-party launch tool",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=1 and not row.get('coin_mayhem') and (row.get('info_twitter_kind')=='tweet' or row.get('coin_launch_host')!='ipfs.io')"
+    },
+    {
+      "name": "next_block_big",
+      "description": "a buy of 1+ SOL exactly one block before, not mayhem, curve at least 10% filled",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    return s is not None and b==1 and s>=1 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.1"
+    },
+    {
+      "name": "followed_wallet",
+      "description": "last buy within 4 blocks came from a wallet it has followed 5+ times before",
+      "code": "def rule(row):\n    b=row.get('lead_prev_slots_before')\n    return b is not None and b<=4 and (row.get('lead_prev_wallet_followed') or 0)>=5"
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "a known wallet (cented, truno, decu, 9qz7, fhbh_copybot) already in, tweet link, 3+ SOL in last 5s, not mayhem",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1 and row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in_5s') or 0)>=3 and not row.get('coin_mayhem')"
+    }
+  ]
+}

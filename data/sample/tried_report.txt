@@ -1,0 +1,22 @@
+tried (4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS)
+Window: 2026-08-24 to 2026-10-21 (end day not included)
+
+Trades Dune has for this wallet: 3365 on 30 days
+  by exchange: raydium 1926, pumpswap 791, pumpdotfun 247, meteora 199, raydium_launchlab 94, whirlpool 48, zerofi 30, bisonfi 13, humidifi 7, pancakeswap 4, scorch 3, tessera 2, alphaq 1
+  pump.fun coin buys: 560, of which priced in a token other than SOL: 23 (4.1%)
+  swaps with no pump.fun coin in them: 2355
+  days with no trades at all: 28 (2026-08-24, 2026-08-25, 2026-09-15, 2026-09-17, 2026-09-18, 2026-09-19, 2026-09-21, 2026-09-23, 2026-09-24, 2026-09-25, 2026-09-26, 2026-09-27, 2026-09-28, 2026-10-03, 2026-10-04, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09, 2026-10-10, 2026-10-11, 2026-10-12, 2026-10-13, 2026-10-14, 2026-10-17, 2026-10-18, 2026-10-19)
+  trades per day: 08-26 58, 08-27 343, 08-28 172, 08-29 145, 08-30 59, 08-31 76, 09-01 103, 09-02 89, 09-03 40, 09-04 106, 09-05 63, 09-06 426, 09-07 320, 09-08 99, 09-09 300, 09-10 239, 09-11 132, 09-12 294, 09-13 177, 09-14 18, 09-16 2, 09-20 1, 09-22 1, 09-29 3, 09-30 27, 10-01 2, 10-02 1, 10-15 3, 10-16 1, 10-20 65
+
+Rows: 199 coins bought, 1989 coins skipped (10.0 per buy)
+  a skipped coin had to be launched at most 86400 s before the buy
+  bought coins whose launch wasn't found (older than the launches read, or not pump.fun): 22
+  bought coins with no trade before the wallet's (it was first): 1
+  coin age at the buy, seconds: 10% 17, median 439, 90% 619504
+  rows with name similarity (meta_, vamp_): 2098 of 2188
+  bought coins with failed buys waiting before the wallet's: 154
+
+Coin details (description, image, links): from the launch file 1591, from Codex 597, none 0 (of 2188 rows)
+  of those, with a description 49%, an image 99%, Twitter 60%, a website 39%
+
+Rows less than a day before the window's end have incomplete own_ and after_ columns.

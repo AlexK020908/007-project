@@ -1,0 +1,61 @@
+{
+  "wallet": "truno",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "cp_bin",
+      "code": "def feature(row):\n    c=row.get('tape_curve_progress') or 0\n    for t in [0.05,0.1,0.15,0.2,0.3,0.4,0.5,0.7,0.9]:\n        if c<t: return t\n    return 1.0",
+      "description": ""
+    },
+    {
+      "name": "tool_group",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host') or ''\n    if h=='ipfs.io': return 'pumpfun'\n    if h in ('metadata.j7tracker.io','meta.uxento.io','m.rapidlaunch.io','fast-ipfs.com'): return 'fasttool'\n    return 'other'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "Core",
+      "description": "tweet coin, curve>=15%, traded within 3s, 10+ buyers in 30s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.15 and s is not None and s<=3 and (row.get('tape_buyers_30s') or 0)>=10"
+    },
+    {
+      "name": "SweetSpot",
+      "description": "tweet/community coin, curve 40-70%, traded within 3s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind') in ('tweet','community') and not row.get('coin_mayhem') and 0.4<=c<0.7 and s is not None and s<=3"
+    },
+    {
+      "name": "RepeatCreatorTool",
+      "description": "tweet coin from J7/Uxento/RapidLaunch/fast-ipfs by a creator it bought 3+ times, curve>=15%",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return row.get('info_twitter_kind')=='tweet' and h in ('metadata.j7tracker.io','meta.uxento.io','m.rapidlaunch.io','fast-ipfs.com') and (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('tape_curve_progress') or 0)>=0.15"
+    },
+    {
+      "name": "KnownIn",
+      "description": "known wallet already in, curve>=15%, traded within 3s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('who_known_buyers') or 0)>=1 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.15 and s is not None and s<=3"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Core",
+      "description": "tweet coin, curve>=15%, traded within 3s, 10+ buyers in 30s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.15 and s is not None and s<=3 and (row.get('tape_buyers_30s') or 0)>=10"
+    },
+    {
+      "name": "SweetSpot",
+      "description": "tweet/community coin, curve 40-70%, traded within 3s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind') in ('tweet','community') and not row.get('coin_mayhem') and 0.4<=c<0.7 and s is not None and s<=3"
+    },
+    {
+      "name": "RepeatCreatorTool",
+      "description": "tweet coin from J7/Uxento/RapidLaunch/fast-ipfs by a creator it bought 3+ times, curve>=15%",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return row.get('info_twitter_kind')=='tweet' and h in ('metadata.j7tracker.io','meta.uxento.io','m.rapidlaunch.io','fast-ipfs.com') and (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('tape_curve_progress') or 0)>=0.15"
+    },
+    {
+      "name": "KnownIn",
+      "description": "known wallet already in, curve>=15%, traded within 3s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('who_known_buyers') or 0)>=1 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.15 and s is not None and s<=3"
+    }
+  ]
+}

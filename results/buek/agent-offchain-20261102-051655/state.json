@@ -1,0 +1,88 @@
+{
+  "wallet": "buek",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "big_lead_close",
+      "code": "def feature(row):\n    s=row.get('lead_big_sol'); d=row.get('lead_big_slots_before')\n    return s is not None and d is not None and s>=0.5 and d<=1",
+      "description": ""
+    },
+    {
+      "name": "followed_leader",
+      "code": "def feature(row):\n    a=row.get('lead_prev_wallet_followed') or 0; b=row.get('lead_big_wallet_followed') or 0\n    return max(a,b)",
+      "description": ""
+    },
+    {
+      "name": "host_group",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host')\n    if h is None: return 'none'\n    if h=='ipfs.io': return 'pumpfun'\n    if h in ('pump.mypinata.cloud','storage.googleapis.com','usepaid.app','gateway.pinata.cloud'): return 'other_low'\n    return 'thirdparty'",
+      "description": ""
+    },
+    {
+      "name": "quote_kind",
+      "code": "def feature(row):\n    q=row.get('coin_quote')\n    if q is None or q=='SOL': return 'SOL'\n    if q.startswith('EPjF'): return 'USDC'\n    return 'token'",
+      "description": ""
+    },
+    {
+      "name": "top_leader",
+      "code": "TOP=set(\"CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o 5hAgYC8TJCcEZV7LTXAzkTrm7YL29YXyQQJPCNrG84zM ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT 4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9 Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt BCagckXeMChUKrHEd6fKFA1uiWDtcmCXMsqaheLiUPJd FLyBjfWGsxH4zDDfoUJHwA9774TmPVpR8kB5B46PtbaZ 4yo9CUuTBbds9NFhZd4MzPiZZkUvveXdTnAH8qMsE8ku JEBy7VuMsCqZDdprhmUNjB1MHTmt5dUFDeMXytbhTLdR GrCixK6bKooXwyFpP2V4p9QLrVsr9PAq2KYhASTZyVdt 3BLjRcxWGtR7WRshJ3hL25U3RjWr5Ud98wMcczQqk4Ei\".split())\ndef feature(row):\n    return row.get('lead_big_wallet') in TOP or row.get('lead_prev_wallet') in TOP",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "copy_list_big",
+      "description": "biggest buy in last 2s is >=0.5 SOL, landed same or previous block, by a wallet it already followed 5+ times",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); d=row.get('lead_big_slots_before'); f=row.get('lead_big_wallet_followed') or 0\n    return s is not None and d is not None and s>=0.5 and d<=1 and f>=5"
+    },
+    {
+      "name": "copy_list_prev",
+      "description": "the buy just before is >=0.5 SOL, within 2 blocks, by a wallet followed 5+ times",
+      "code": "def rule(row):\n    s=row.get('lead_prev_sol') or 0; d=row.get('lead_prev_slots_before'); f=row.get('lead_prev_wallet_followed') or 0\n    return d is not None and d<=2 and s>=0.5 and f>=5"
+    },
+    {
+      "name": "any_big_2sol",
+      "description": "any wallet buys >=2 SOL in same/previous block on a non-mayhem coin",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); d=row.get('lead_big_slots_before')\n    return s is not None and d is not None and s>=2 and d<=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "same_block_cluster",
+      "description": "1.5+ SOL of buys in the same block ahead of it, non-mayhem coin",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=1.5 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "big1_profile",
+      "description": ">=1 SOL buy in same/previous block on a non-mayhem coin made with a third-party tool or priced in a token",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); d=row.get('lead_big_slots_before')\n    return s is not None and d is not None and s>=1 and d<=1 and not row.get('coin_mayhem') and (row.get('host_group')=='thirdparty' or row.get('quote_kind')=='token')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "copy_list_big",
+      "description": "biggest buy in last 2s is >=0.5 SOL, landed same or previous block, by a wallet it already followed 5+ times",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); d=row.get('lead_big_slots_before'); f=row.get('lead_big_wallet_followed') or 0\n    return s is not None and d is not None and s>=0.5 and d<=1 and f>=5"
+    },
+    {
+      "name": "copy_list_prev",
+      "description": "the buy just before is >=0.5 SOL, within 2 blocks, by a wallet followed 5+ times",
+      "code": "def rule(row):\n    s=row.get('lead_prev_sol') or 0; d=row.get('lead_prev_slots_before'); f=row.get('lead_prev_wallet_followed') or 0\n    return d is not None and d<=2 and s>=0.5 and f>=5"
+    },
+    {
+      "name": "any_big_2sol",
+      "description": "any wallet buys >=2 SOL in same/previous block on a non-mayhem coin",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); d=row.get('lead_big_slots_before')\n    return s is not None and d is not None and s>=2 and d<=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "same_block_cluster",
+      "description": "1.5+ SOL of buys in the same block ahead of it, non-mayhem coin",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=1.5 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "big1_profile",
+      "description": ">=1 SOL buy in same/previous block on a non-mayhem coin made with a third-party tool or priced in a token",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); d=row.get('lead_big_slots_before')\n    return s is not None and d is not None and s>=1 and d<=1 and not row.get('coin_mayhem') and (row.get('host_group')=='thirdparty' or row.get('quote_kind')=='token')"
+    }
+  ]
+}

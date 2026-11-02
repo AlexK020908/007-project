@@ -1,0 +1,58 @@
+{
+  "wallet": "tried",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "hot",
+      "code": "def feature(row):\n    s30 = row.get('tape_sol_in_30s') or 0\n    cp = row.get('tape_curve_progress') or 0\n    amm = row.get('tape_on_amm')\n    return s30 >= 5 and (cp >= 0.4 or amm in (True, 'True'))",
+      "description": "5+ SOL bought in last 30s and curve 40%+ or graduated"
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io', '', 'storage.googleapis.com')",
+      "description": ""
+    },
+    {
+      "name": "name_style",
+      "code": "def feature(row):\n    n = row.get('coin_name') or ''\n    if not n: return 'none'\n    if n.isupper(): return 'upper'\n    if n.islower(): return 'lower'\n    if ' ' in n.strip(): return 'multiword'\n    return 'mixed'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "pro_deployer_3p_hot",
+      "description": "Launched with a third-party tool (not ipfs.io / pump.fun site), by a creator with 1+ earlier coin that filled its curve, with 5+ SOL bought in the last 30s and curve 40%+ or already graduated",
+      "code": "def rule(row):\n    return bool(row.get('hot')) and bool(row.get('third_party_tool')) and (row.get('creator_prior_completed') or 0)>=1"
+    },
+    {
+      "name": "veteran_creator_hot",
+      "description": "Creator with 10+ earlier coins that filled their curve, 5+ SOL bought in last 30s, curve 40%+ or graduated",
+      "code": "def rule(row):\n    return bool(row.get('hot')) and (row.get('creator_prior_completed') or 0)>=10"
+    },
+    {
+      "name": "tweet_surge",
+      "description": "Twitter link to a specific tweet, 10+ SOL bought in last 5s, curve 40%+",
+      "code": "def rule(row):\n    cp=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in_5s') or 0)>=10 and cp>=0.4"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "pro_deployer_3p_hot",
+      "description": "Launched with a third-party tool (not ipfs.io / pump.fun site), by a creator with 1+ earlier coin that filled its curve, with 5+ SOL bought in the last 30s and curve 40%+ or already graduated",
+      "code": "def rule(row):\n    return bool(row.get('hot')) and bool(row.get('third_party_tool')) and (row.get('creator_prior_completed') or 0)>=1"
+    },
+    {
+      "name": "veteran_creator_hot",
+      "description": "Creator with 10+ earlier coins that filled their curve, 5+ SOL bought in last 30s, curve 40%+ or graduated",
+      "code": "def rule(row):\n    return bool(row.get('hot')) and (row.get('creator_prior_completed') or 0)>=10"
+    },
+    {
+      "name": "tweet_surge",
+      "description": "Twitter link to a specific tweet, 10+ SOL bought in last 5s, curve 40%+",
+      "code": "def rule(row):\n    cp=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind')=='tweet' and (row.get('tape_sol_in_5s') or 0)>=10 and cp>=0.4"
+    }
+  ]
+}

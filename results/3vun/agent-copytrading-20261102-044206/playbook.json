@@ -1,0 +1,119 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "R1_midcurve_live",
+      "description": "Not mayhem, still on the bonding curve with 25-95% progress, 60s+ old, 30+ holders, and 1+ SOL bought in the last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.25<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('tape_sol_in_30s') or 0)>=1 and (row.get('coin_age_s') or 0)>=60 and (row.get('holders') or 0)>=30"
+    },
+    {
+      "name": "R2_repeat_creator",
+      "description": "Creator whose coins it bought 2+ times before; curve 6-95%, not graduated, not mayhem, 0.5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.06<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('creator_coins_bought_before') or 0)>=2 and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    },
+    {
+      "name": "R3_repeat_tweeter",
+      "description": "Launched off a tweet from an author it bought 2+ coins from before; curve 6-95%, not graduated, not mayhem, 0.5+ SOL in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.06<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and (row.get('info_tweet_author_bought_before') or 0)>=2 and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    },
+    {
+      "name": "R4_tool",
+      "description": "Launched with Uxento or UsePaid; curve 10-95%, not graduated, not mayhem, 0.5+ SOL in last 30s",
+      "code": "def rule(row):\n    c=row.get('tape_curve_progress') or 0\n    return 0.1<=c<0.95 and not row.get('tape_on_amm') and not row.get('coin_mayhem') and row.get('coin_launch_host') in ('meta.uxento.io','usepaid.app') and (row.get('tape_sol_in_30s') or 0)>=0.5"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "R1_midcurve_live": {
+          "says_yes": 1646,
+          "of_which_bought": 925,
+          "precision": 0.562,
+          "recall": 0.525,
+          "lift": 6.1813
+        },
+        "R2_repeat_creator": {
+          "says_yes": 948,
+          "of_which_bought": 498,
+          "precision": 0.5253,
+          "recall": 0.2826,
+          "lift": 5.7782
+        },
+        "R3_repeat_tweeter": {
+          "says_yes": 752,
+          "of_which_bought": 389,
+          "precision": 0.5173,
+          "recall": 0.2208,
+          "lift": 5.6899
+        },
+        "R4_tool": {
+          "says_yes": 495,
+          "of_which_bought": 245,
+          "precision": 0.4949,
+          "recall": 0.139,
+          "lift": 5.4442
+        }
+      },
+      "playbook": {
+        "says_yes": 2492,
+        "of_which_bought": 1244,
+        "precision": 0.4992,
+        "recall": 0.706,
+        "lift": 5.4909,
+        "f1": 0.5849,
+        "unexplained_buys": 0.294
+      },
+      "rows": 19381,
+      "buys": 1762
+    },
+    "holdout": {
+      "rules": {
+        "R1_midcurve_live": {
+          "says_yes": 1284,
+          "of_which_bought": 696,
+          "precision": 0.5421,
+          "recall": 0.5062,
+          "lift": 5.9626
+        },
+        "R2_repeat_creator": {
+          "says_yes": 680,
+          "of_which_bought": 311,
+          "precision": 0.4574,
+          "recall": 0.2262,
+          "lift": 5.0309
+        },
+        "R3_repeat_tweeter": {
+          "says_yes": 541,
+          "of_which_bought": 235,
+          "precision": 0.4344,
+          "recall": 0.1709,
+          "lift": 4.7782
+        },
+        "R4_tool": {
+          "says_yes": 261,
+          "of_which_bought": 124,
+          "precision": 0.4751,
+          "recall": 0.0902,
+          "lift": 5.2261
+        }
+      },
+      "playbook": {
+        "says_yes": 1881,
+        "of_which_bought": 879,
+        "precision": 0.4673,
+        "recall": 0.6393,
+        "lift": 5.1404,
+        "f1": 0.5399,
+        "unexplained_buys": 0.3607
+      },
+      "rows": 15125,
+      "buys": 1375
+    },
+    "problems": {}
+  }
+}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trader-strategy-agent"
+version = "1.0.0"
+description = "Reverse-engineering a crypto trader's strategy with an LLM agent (COMS E6998-007, Fall 2026)"
+requires-python = ">=3.12"
+
+# `pip install -e .` makes src/ importable, so `python -m study.agent` and `python -m collect.run`
+# work from anywhere and the demo and experiment scripts share the same code.
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["project_paths"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+collect = ["sql/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

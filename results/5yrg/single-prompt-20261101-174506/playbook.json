@@ -1,0 +1,119 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Graduated organic runner",
+      "description": "A coin that has filled its bonding curve (progress 0.99 or more) and is still SOL-priced and not in mayhem mode. Ownership is spread out: top 10 hold under 60% and the creator under 35%. That rules out the 85-SOL dev-buy 'fixed-supply' tokens where the top 10 hold about 95%. It has a real crowd (500+ distinct buyers), and 3+ SOL of buying came in over the last 30 s. In the sample rows, most of its buys look like this: graduated, top 10 at 0.2-0.45, hundreds to thousands of buyers.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    q = row.get('coin_quote')\n    if q not in (None, 'SOL'):\n        return False\n    return (f('tape_curve_progress') >= 0.99 and f('holders_top10_share', 1) < 0.6 and f('holders_creator_share', 1) < 0.35 and f('tape_buyers') >= 500 and f('tape_sol_in_30s') >= 3)"
+    },
+    {
+      "name": "Mid-curve community coin with socials",
+      "description": "A coin on its way up the curve (progress 0.4 to 0.99), SOL-priced and not in mayhem mode. It has 150+ buyers, the top 10 hold under 40%, and the creator holds under 10%. It carries a Twitter link of any kind, and the price has not fallen more than 15% in the last 30 s. This covers buys like Zaiya, Cheesecake, Motion, The Hood Detector, MS Paint Duck and Banana Zone.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    q = row.get('coin_quote')\n    if q not in (None, 'SOL'):\n        return False\n    if not row.get('info_twitter_kind'):\n        return False\n    cp = f('tape_curve_progress')\n    return (0.4 <= cp < 0.99 and f('tape_buyers') >= 150 and f('holders_top10_share', 1) < 0.4 and f('holders_creator_share', 1) < 0.1 and f('tape_change_30s') > -0.15)"
+    },
+    {
+      "name": "Leader wallet ARu4 just bought",
+      "description": "Wallet ARu4n5mFdZogZAravu7CcizaojWnS6oqka37gdLT5SZn is among the buyers of the last 30 seconds. The coin is at least half way up the curve, with the top 10 under 50% and the creator under 35%. Not mayhem mode. This wallet shows up just before many of the buys in the sample, including Low Poly Cat, NormieCoin, fih, dih, Hezbollah, Wendy, sol.jpg and blind ape. It looks like a leader the wallet trails.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    w = row.get('who_buyers_30s') or ''\n    if 'ARu4n5mFdZogZAravu7CcizaojWnS6oqka37gdLT5SZn' not in str(w):\n        return False\n    return f('tape_curve_progress') >= 0.5 and f('holders_top10_share', 1) < 0.5 and f('holders_creator_share', 1) < 0.35"
+    },
+    {
+      "name": "Right behind a wallet it often follows",
+      "description": "The last buy before this one, or the biggest buy in the 2 seconds before it, came from a wallet this trader has bought right after 5 or more times in training. The coin is SOL-priced, not in mayhem mode, and has 50+ buyers. This is copytrading: it depends on seeing the leader's buy within a block or two.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    q = row.get('coin_quote')\n    if q not in (None, 'SOL'):\n        return False\n    followed = max(f('lead_prev_wallet_followed'), f('lead_big_wallet_followed'))\n    return followed >= 5 and f('tape_buyers') >= 50 and f('holders_top10_share', 1) < 0.6"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Graduated organic runner": {
+          "says_yes": 229,
+          "of_which_bought": 131,
+          "precision": 0.5721,
+          "recall": 0.2369,
+          "lift": 6.2926
+        },
+        "Mid-curve community coin with socials": {
+          "says_yes": 293,
+          "of_which_bought": 100,
+          "precision": 0.3413,
+          "recall": 0.1808,
+          "lift": 3.7543
+        },
+        "Leader wallet ARu4 just bought": {
+          "says_yes": 93,
+          "of_which_bought": 65,
+          "precision": 0.6989,
+          "recall": 0.1175,
+          "lift": 7.6882
+        },
+        "Right behind a wallet it often follows": {
+          "says_yes": 0,
+          "of_which_bought": 0,
+          "precision": null,
+          "recall": 0.0,
+          "lift": null
+        }
+      },
+      "playbook": {
+        "says_yes": 539,
+        "of_which_bought": 241,
+        "precision": 0.4471,
+        "recall": 0.4358,
+        "lift": 4.9184,
+        "f1": 0.4414,
+        "unexplained_buys": 0.5642
+      },
+      "rows": 6083,
+      "buys": 553
+    },
+    "holdout": {
+      "rules": {
+        "Graduated organic runner": {
+          "says_yes": 138,
+          "of_which_bought": 88,
+          "precision": 0.6377,
+          "recall": 0.25,
+          "lift": 7.0145
+        },
+        "Mid-curve community coin with socials": {
+          "says_yes": 168,
+          "of_which_bought": 45,
+          "precision": 0.2679,
+          "recall": 0.1278,
+          "lift": 2.9464
+        },
+        "Leader wallet ARu4 just bought": {
+          "says_yes": 67,
+          "of_which_bought": 47,
+          "precision": 0.7015,
+          "recall": 0.1335,
+          "lift": 7.7164
+        },
+        "Right behind a wallet it often follows": {
+          "says_yes": 0,
+          "of_which_bought": 0,
+          "precision": null,
+          "recall": 0.0,
+          "lift": null
+        }
+      },
+      "playbook": {
+        "says_yes": 319,
+        "of_which_bought": 141,
+        "precision": 0.442,
+        "recall": 0.4006,
+        "lift": 4.8621,
+        "f1": 0.4203,
+        "unexplained_buys": 0.5994
+      },
+      "rows": 3872,
+      "buys": 352
+    },
+    "problems": {}
+  }
+}

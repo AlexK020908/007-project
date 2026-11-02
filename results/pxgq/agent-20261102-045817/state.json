@@ -1,0 +1,66 @@
+{
+  "wallet": "pxgq",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "core",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol') or 0\n    h = row.get('holders') or 0\n    b = row.get('tape_buyers_30s') or 0\n    t = row.get('holders_top10_share') or 0\n    c = row.get('holders_creator_share') or 0\n    return (not row.get('coin_mayhem')) and h >= 10 and 30 <= m <= 200 and b >= 3 and t < 0.35 and c < 0.05",
+      "description": ""
+    },
+    {
+      "name": "right_behind",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return None\n    if s == 0: return 'same block'\n    if s <= 1: return 'next block'\n    if s <= 5: return '2-5 blocks'\n    return '6+ blocks'",
+      "description": ""
+    },
+    {
+      "name": "followed_leader",
+      "code": "def feature(row):\n    return max(row.get('lead_prev_wallet_followed') or 0, row.get('lead_big_wallet_followed') or 0) >= 2",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "core pumpfun site",
+      "description": "Not mayhem, 10+ holders, mcap 30-200 SOL, 3+ buyers in last 30s, top10 <35%, creator <5%, launched from pump.fun's own site (ipfs.io)",
+      "code": "def rule(row):\n    return bool(row.get('core')) and row.get('coin_launch_host')=='ipfs.io'"
+    },
+    {
+      "name": "core aged 2min+",
+      "description": "Core traction profile, coin at least 2 minutes old",
+      "code": "def rule(row):\n    return bool(row.get('core')) and (row.get('coin_age_s') or 0)>=120"
+    },
+    {
+      "name": "core rising",
+      "description": "Core traction profile, price up more than 5% over the last 30 s",
+      "code": "def rule(row):\n    return bool(row.get('core')) and (row.get('tape_change_30s') or 0)>0.05"
+    },
+    {
+      "name": "repeat creator",
+      "description": "Not mayhem, creator whose coins it has bought 3+ times before, 3+ holders, mcap 30-200 SOL",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (not row.get('coin_mayhem')) and (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('holders') or 0)>=3 and 30<=m<=200"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "core pumpfun site",
+      "description": "Not mayhem, 10+ holders, mcap 30-200 SOL, 3+ buyers in last 30s, top10 <35%, creator <5%, launched from pump.fun's own site (ipfs.io)",
+      "code": "def rule(row):\n    return bool(row.get('core')) and row.get('coin_launch_host')=='ipfs.io'"
+    },
+    {
+      "name": "core aged 2min+",
+      "description": "Core traction profile, coin at least 2 minutes old",
+      "code": "def rule(row):\n    return bool(row.get('core')) and (row.get('coin_age_s') or 0)>=120"
+    },
+    {
+      "name": "core rising",
+      "description": "Core traction profile, price up more than 5% over the last 30 s",
+      "code": "def rule(row):\n    return bool(row.get('core')) and (row.get('tape_change_30s') or 0)>0.05"
+    },
+    {
+      "name": "repeat creator",
+      "description": "Not mayhem, creator whose coins it has bought 3+ times before, 3+ holders, mcap 30-200 SOL",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (not row.get('coin_mayhem')) and (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('holders') or 0)>=3 and 30<=m<=200"
+    }
+  ]
+}

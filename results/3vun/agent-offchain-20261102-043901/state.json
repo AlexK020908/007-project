@@ -1,0 +1,63 @@
+{
+  "wallet": "3vun",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "curve_bin",
+      "code": "def feature(row):\n    p = row.get('tape_curve_progress')\n    if row.get('tape_on_amm') in (True,'True'): return 'amm'\n    if p is None: return None\n    for t in [0.05,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.01]:\n        if p < t: return '<%.2f' % t\n    return '1'",
+      "description": ""
+    },
+    {
+      "name": "prev_gap",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    if s is None: return None\n    if s == 0: return '0 same block'\n    if s <= 1: return '1 next block'\n    if s <= 5: return '2-5'\n    if s <= 25: return '6-25'\n    return '26+'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "R1_midcurve_live",
+      "description": "Not mayhem, not graduated, curve 30-90%, 5+ distinct buyers in last 30s, coin at least 60s old",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True') or row.get('tape_on_amm') in (True,'True'): return False\n    p = row.get('tape_curve_progress') or 0\n    return 0.3 <= p < 0.9 and (row.get('tape_buyers_30s') or 0) >= 5 and (row.get('coin_age_s') or 0) >= 60"
+    },
+    {
+      "name": "R2_repeat_creator",
+      "description": "Creator whose coins it bought 3+ times before, curve 10%+, a buyer in last 30s, age 30s+",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True') or row.get('tape_on_amm') in (True,'True'): return False\n    p = row.get('tape_curve_progress') or 0\n    return (row.get('creator_coins_bought_before') or 0) >= 3 and p >= 0.1 and (row.get('tape_buyers_30s') or 0) >= 1 and (row.get('coin_age_s') or 0) >= 30"
+    },
+    {
+      "name": "R3_tool_launch",
+      "description": "Launched via uxento or usepaid, curve 15%+, 3+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True') or row.get('tape_on_amm') in (True,'True'): return False\n    p = row.get('tape_curve_progress') or 0\n    return row.get('coin_launch_host') in ('meta.uxento.io','usepaid.app') and p >= 0.15 and (row.get('tape_buyers_30s') or 0) >= 3"
+    },
+    {
+      "name": "R4_lowcurve_crowd",
+      "description": "Curve 15-30%, 20+ holders, 5+ buyers in last 30s, age 60s+",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True') or row.get('tape_on_amm') in (True,'True'): return False\n    p = row.get('tape_curve_progress') or 0\n    return 0.15 <= p < 0.3 and (row.get('holders') or 0) >= 20 and (row.get('tape_buyers_30s') or 0) >= 5 and (row.get('coin_age_s') or 0) >= 60"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "R1_midcurve_live",
+      "description": "Not mayhem, not graduated, curve 30-90%, 5+ distinct buyers in last 30s, coin at least 60s old",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True') or row.get('tape_on_amm') in (True,'True'): return False\n    p = row.get('tape_curve_progress') or 0\n    return 0.3 <= p < 0.9 and (row.get('tape_buyers_30s') or 0) >= 5 and (row.get('coin_age_s') or 0) >= 60"
+    },
+    {
+      "name": "R2_repeat_creator",
+      "description": "Creator whose coins it bought 3+ times before, curve 10%+, a buyer in last 30s, age 30s+",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True') or row.get('tape_on_amm') in (True,'True'): return False\n    p = row.get('tape_curve_progress') or 0\n    return (row.get('creator_coins_bought_before') or 0) >= 3 and p >= 0.1 and (row.get('tape_buyers_30s') or 0) >= 1 and (row.get('coin_age_s') or 0) >= 30"
+    },
+    {
+      "name": "R3_tool_launch",
+      "description": "Launched via uxento or usepaid, curve 15%+, 3+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True') or row.get('tape_on_amm') in (True,'True'): return False\n    p = row.get('tape_curve_progress') or 0\n    return row.get('coin_launch_host') in ('meta.uxento.io','usepaid.app') and p >= 0.15 and (row.get('tape_buyers_30s') or 0) >= 3"
+    },
+    {
+      "name": "R4_lowcurve_crowd",
+      "description": "Curve 15-30%, 20+ holders, 5+ buyers in last 30s, age 60s+",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True') or row.get('tape_on_amm') in (True,'True'): return False\n    p = row.get('tape_curve_progress') or 0\n    return 0.15 <= p < 0.3 and (row.get('holders') or 0) >= 20 and (row.get('tape_buyers_30s') or 0) >= 5 and (row.get('coin_age_s') or 0) >= 60"
+    }
+  ]
+}

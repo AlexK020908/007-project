@@ -1,0 +1,76 @@
+{
+  "wallet": "3vun",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "name_theme",
+      "code": "def feature(row):\n    n=((row.get('coin_name') or '')+' '+(row.get('coin_ticker') or '')).lower()\n    themes={'ai':['ai','gpt','grok','claude','agent','bot'],'animal':['cat','dog','frog','pepe','penguin','monkey','ape','inu','doge'],'pump':['pump','sol','solana','bonk'],'trump':['trump','elon','musk','maga'],'meme':['meme','coin','moon','chad','based']}\n    for k,ws in themes.items():\n        for w in ws:\n            if re.search(r'\\b'+w, n): return k\n    return 'other'",
+      "description": ""
+    },
+    {
+      "name": "core_zone",
+      "code": "def feature(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return 0.25<=cp<0.95 and (row.get('tape_buyers_30s') or 0)>=3",
+      "description": ""
+    },
+    {
+      "name": "lead_gap",
+      "code": "def feature(row):\n    s=row.get('lead_prev_slots_before')\n    if s is None: return 'none'\n    if s==0: return 'same block'\n    if s<=1: return 'next block'\n    if s<=5: return '2-5'\n    return '6+'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "R1 mid-curve runner, price rising",
+      "description": "Not mayhem; bonding curve 30-95% full; 3+ distinct buyers in last 30s; price higher than 30s ago",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    c=row.get('tape_change_30s')\n    return 0.3<=cp<0.95 and (row.get('tape_buyers_30s') or 0)>=3 and c is not None and c>0"
+    },
+    {
+      "name": "R2 creator it already bought",
+      "description": "Not mayhem; wallet bought 1+ earlier coin from this creator; curve 6%+; at least one buyer in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    return (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('tape_curve_progress') or 0)>=0.06 and (row.get('tape_buyers_30s') or 0)>=1"
+    },
+    {
+      "name": "R3 proven creator",
+      "description": "Not mayhem; creator had 3-10 earlier coins fill their curve; curve 15%+; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return 3<=(row.get('creator_prior_completed') or 0)<=10 and cp>=0.15 and (row.get('tape_buyers_30s') or 0)>=2"
+    },
+    {
+      "name": "R4 tweet author it trades",
+      "description": "Not mayhem; coin links a tweet by an author whose coins the wallet bought 2+ times; curve 10%+; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return (row.get('info_tweet_author_bought_before') or 0)>=2 and cp>=0.1 and (row.get('tape_buyers_30s') or 0)>=2"
+    },
+    {
+      "name": "R5 active pre-graduation coin with socials",
+      "description": "Not mayhem; Twitter link (tweet/profile/community); curve 10-95%; 10+ holders; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return 0.1<=cp<0.95 and (row.get('holders') or 0)>=10 and (row.get('tape_buyers_30s') or 0)>=2 and row.get('info_twitter_kind') in ('tweet','profile','community')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "R1 mid-curve runner, price rising",
+      "description": "Not mayhem; bonding curve 30-95% full; 3+ distinct buyers in last 30s; price higher than 30s ago",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    c=row.get('tape_change_30s')\n    return 0.3<=cp<0.95 and (row.get('tape_buyers_30s') or 0)>=3 and c is not None and c>0"
+    },
+    {
+      "name": "R2 creator it already bought",
+      "description": "Not mayhem; wallet bought 1+ earlier coin from this creator; curve 6%+; at least one buyer in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    return (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('tape_curve_progress') or 0)>=0.06 and (row.get('tape_buyers_30s') or 0)>=1"
+    },
+    {
+      "name": "R3 proven creator",
+      "description": "Not mayhem; creator had 3-10 earlier coins fill their curve; curve 15%+; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return 3<=(row.get('creator_prior_completed') or 0)<=10 and cp>=0.15 and (row.get('tape_buyers_30s') or 0)>=2"
+    },
+    {
+      "name": "R4 tweet author it trades",
+      "description": "Not mayhem; coin links a tweet by an author whose coins the wallet bought 2+ times; curve 10%+; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return (row.get('info_tweet_author_bought_before') or 0)>=2 and cp>=0.1 and (row.get('tape_buyers_30s') or 0)>=2"
+    },
+    {
+      "name": "R5 active pre-graduation coin with socials",
+      "description": "Not mayhem; Twitter link (tweet/profile/community); curve 10-95%; 10+ holders; 2+ buyers in last 30s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem'): return False\n    cp=row.get('tape_curve_progress') or 0\n    return 0.1<=cp<0.95 and (row.get('holders') or 0)>=10 and (row.get('tape_buyers_30s') or 0)>=2 and row.get('info_twitter_kind') in ('tweet','profile','community')"
+    }
+  ]
+}

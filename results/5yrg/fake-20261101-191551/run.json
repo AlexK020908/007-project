@@ -1,0 +1,19 @@
+{
+  "turns": 7,
+  "cost_usd": 0.0,
+  "tokens": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+  },
+  "summary": "Scripted run: buys coins with heavy buying in the last 30 seconds.",
+  "submitted": true,
+  "wallet": "5yrg",
+  "mode": "fake",
+  "model": "fake",
+  "effort": "high",
+  "hide": [],
+  "seed": 0,
+  "seconds": 15.2
+}

@@ -1,0 +1,40 @@
+{
+  "wallet": "cented",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Fresh launch with fast inflow",
+      "description": "Buys a brand-new SOL-priced coin that is not in mayhem mode. The coin must be at most 10 seconds old, at least 5 SOL must have come in during the last 30 seconds, and it must already have at least 5 distinct buyers. This catches the fresh pairs it snipes just after a strong launch.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    sol30 = row.get('tape_sol_in_30s') or 0\n    buyers = row.get('tape_buyers') or 0\n    q = row.get('coin_quote')\n    if age is None or age > 10:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if q not in (None, 'SOL'):\n        return False\n    return sol30 >= 5 and buyers >= 5\n"
+    },
+    {
+      "name": "Hot young runner still on the curve",
+      "description": "Buys a SOL-priced coin that is not in mayhem mode, is under 40 seconds old and still on the bonding curve. In the last 30 seconds at least 20 SOL must have come in from at least 20 buyers. Market cap must be at least 35 SOL, curve progress between 15% and 90%, and price not falling more than 10% over the last 30 seconds.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    if age is None or age > 40:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    q = row.get('coin_quote')\n    if q not in (None, 'SOL'):\n        return False\n    sol30 = row.get('tape_sol_in_30s') or 0\n    buyers = row.get('tape_buyers') or 0\n    mcap = row.get('tape_mcap_sol') or 0\n    prog = row.get('tape_curve_progress') or 0\n    ch = row.get('tape_change_30s')\n    if ch is not None and ch < -0.1:\n        return False\n    return sol30 >= 20 and buyers >= 20 and mcap >= 35 and 0.15 <= prog <= 0.9\n"
+    },
+    {
+      "name": "Third-party tool tweet launch with early bid",
+      "description": "Buys a coin launched through a third-party launch tool (J7 Tracker, Uxento, RapidLaunch and similar, not ipfs.io) that links a specific tweet. The coin must be at most 10 seconds old, not in mayhem mode, and have at least 8 SOL of buying already.",
+      "code": "def rule(row):\n    host = row.get('coin_launch_host') or ''\n    if host in ('', 'ipfs.io'):\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    age = row.get('coin_age_s')\n    if age is None or age > 10:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return (row.get('tape_sol_in') or 0) >= 8\n"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Fresh launch with fast inflow",
+      "description": "Buys a brand-new SOL-priced coin that is not in mayhem mode. The coin must be at most 10 seconds old, at least 5 SOL must have come in during the last 30 seconds, and it must already have at least 5 distinct buyers. This catches the fresh pairs it snipes just after a strong launch.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    sol30 = row.get('tape_sol_in_30s') or 0\n    buyers = row.get('tape_buyers') or 0\n    q = row.get('coin_quote')\n    if age is None or age > 10:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if q not in (None, 'SOL'):\n        return False\n    return sol30 >= 5 and buyers >= 5\n"
+    },
+    {
+      "name": "Hot young runner still on the curve",
+      "description": "Buys a SOL-priced coin that is not in mayhem mode, is under 40 seconds old and still on the bonding curve. In the last 30 seconds at least 20 SOL must have come in from at least 20 buyers. Market cap must be at least 35 SOL, curve progress between 15% and 90%, and price not falling more than 10% over the last 30 seconds.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    if age is None or age > 40:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    q = row.get('coin_quote')\n    if q not in (None, 'SOL'):\n        return False\n    sol30 = row.get('tape_sol_in_30s') or 0\n    buyers = row.get('tape_buyers') or 0\n    mcap = row.get('tape_mcap_sol') or 0\n    prog = row.get('tape_curve_progress') or 0\n    ch = row.get('tape_change_30s')\n    if ch is not None and ch < -0.1:\n        return False\n    return sol30 >= 20 and buyers >= 20 and mcap >= 35 and 0.15 <= prog <= 0.9\n"
+    },
+    {
+      "name": "Third-party tool tweet launch with early bid",
+      "description": "Buys a coin launched through a third-party launch tool (J7 Tracker, Uxento, RapidLaunch and similar, not ipfs.io) that links a specific tweet. The coin must be at most 10 seconds old, not in mayhem mode, and have at least 8 SOL of buying already.",
+      "code": "def rule(row):\n    host = row.get('coin_launch_host') or ''\n    if host in ('', 'ipfs.io'):\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    age = row.get('coin_age_s')\n    if age is None or age > 10:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return (row.get('tape_sol_in') or 0) >= 8\n"
+    }
+  ]
+}

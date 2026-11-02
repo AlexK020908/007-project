@@ -1,0 +1,199 @@
+{
+  "wallet": "3pwx",
+  "single_columns": [
+    {
+      "column": "tape_buyers",
+      "auc": 0.8832,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_traders",
+      "auc": 0.8829,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_out",
+      "auc": 0.8821,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_in",
+      "auc": 0.874,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sellers",
+      "auc": 0.8738,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "holders",
+      "auc": 0.859,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "launch_buyers_5s",
+      "auc": 0.8458,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "launch_buys_5s",
+      "auc": 0.8374,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "launch_sol_in_5s",
+      "auc": 0.8369,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_buys",
+      "auc": 0.8366,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_trades",
+      "auc": 0.8338,
+      "bought_coins_are": "higher"
+    },
+    {
+      "column": "tape_sol_out_30s",
+      "auc": 0.8294,
+      "bought_coins_are": "higher"
+    }
+  ],
+  "hidden_groups": [
+    "copytrading"
+  ],
+  "rows": {
+    "train": 18955,
+    "holdout": 7365
+  },
+  "buys": {
+    "train": 1729,
+    "holdout": 670
+  },
+  "holdout_unit": "week",
+  "holdout_groups": [
+    "2026-09-28/2026-10-04",
+    "2026-10-05/2026-10-11"
+  ],
+  "columns_used": 81,
+  "holdout_scores": {
+    "auc": 0.9664,
+    "average_precision": 0.8298,
+    "picks_bought_coin": 0.8239,
+    "moments": 670
+  },
+  "shuffled_label_test": {
+    "auc": 0.4083,
+    "average_precision": 0.0741,
+    "picks_bought_coin": 0.0701,
+    "moments": 670
+  },
+  "top_columns": [
+    {
+      "column": "holders",
+      "share_of_gain": 0.1367
+    },
+    {
+      "column": "tape_traders",
+      "share_of_gain": 0.121
+    },
+    {
+      "column": "tape_sol_in",
+      "share_of_gain": 0.1193
+    },
+    {
+      "column": "tape_buyers",
+      "share_of_gain": 0.0612
+    },
+    {
+      "column": "info_tweet_age_s",
+      "share_of_gain": 0.0303
+    },
+    {
+      "column": "tape_curve_progress",
+      "share_of_gain": 0.0272
+    },
+    {
+      "column": "launch_sol_in_5s",
+      "share_of_gain": 0.0248
+    },
+    {
+      "column": "tape_curve_tokens_out",
+      "share_of_gain": 0.0234
+    },
+    {
+      "column": "tape_mcap_sol",
+      "share_of_gain": 0.0202
+    },
+    {
+      "column": "tape_secs_since_last_trade",
+      "share_of_gain": 0.0168
+    },
+    {
+      "column": "creator_coins_bought_before",
+      "share_of_gain": 0.0167
+    },
+    {
+      "column": "launch_dev_buy_sol",
+      "share_of_gain": 0.0143
+    },
+    {
+      "column": "tape_sol_in_5s",
+      "share_of_gain": 0.0143
+    },
+    {
+      "column": "tape_largest_buy_sol",
+      "share_of_gain": 0.0142
+    },
+    {
+      "column": "tape_sol_in_30s",
+      "share_of_gain": 0.012
+    },
+    {
+      "column": "tape_sol_out",
+      "share_of_gain": 0.012
+    },
+    {
+      "column": "coin_mayhem",
+      "share_of_gain": 0.0119
+    },
+    {
+      "column": "tape_sells_30s",
+      "share_of_gain": 0.0114
+    },
+    {
+      "column": "info_twitter_kind",
+      "share_of_gain": 0.0109
+    },
+    {
+      "column": "tape_sellers",
+      "share_of_gain": 0.0109
+    },
+    {
+      "column": "holders_top1_share",
+      "share_of_gain": 0.0108
+    },
+    {
+      "column": "launch_buyers_5s",
+      "share_of_gain": 0.0102
+    },
+    {
+      "column": "tape_sol_out_30s",
+      "share_of_gain": 0.0099
+    },
+    {
+      "column": "tape_price_sol",
+      "share_of_gain": 0.0095
+    },
+    {
+      "column": "holders_top10_share",
+      "share_of_gain": 0.0094
+    }
+  ],
+  "moments_set_aside": 133,
+  "moments_in_file": 2532,
+  "oldest_skipped_s": 570.0
+}

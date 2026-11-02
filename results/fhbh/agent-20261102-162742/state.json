@@ -1,0 +1,66 @@
+{
+  "wallet": "fhbh",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "non_sol",
+      "code": "def feature(row): return row.get('coin_quote') not in ('SOL', None, 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')",
+      "description": "priced in a non-SOL, non-USDC token"
+    },
+    {
+      "name": "tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    if h == 'ipfs.io': return 'pump'\n    if h in ('', 'pump.mypinata.cloud', 'storage.googleapis.com'): return 'other_pumpish'\n    return 'thirdparty'",
+      "description": ""
+    },
+    {
+      "name": "big_buy_2s",
+      "code": "def feature(row):\n    v = row.get('lead_big_sol')\n    return v if v is not None else 0",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "1_copy_same_block",
+      "description": "non-SOL quote, not mayhem, at least one buy in the same block just ahead (bot signal)",
+      "code": "def rule(row):\n    return row.get('non_sol') and not row.get('coin_mayhem') and (row.get('lead_same_block_buys') or 0) >= 1"
+    },
+    {
+      "name": "2_next_blocks_follow",
+      "description": "non-SOL quote, last buy 1-5 blocks earlier and 0.5+ SOL, 3+ buys in last 5 s",
+      "code": "def rule(row):\n    s = row.get('lead_prev_slots_before')\n    return row.get('non_sol') and s is not None and 1 <= s <= 5 and (row.get('lead_prev_sol') or 0) >= 0.5 and (row.get('tape_buys_5s') or 0) >= 3"
+    },
+    {
+      "name": "3_human_hot",
+      "description": "non-SOL, 3+ buys in last 5 s, mcap 35+ SOL, a trade within the last second",
+      "code": "def rule(row):\n    return row.get('non_sol') and (row.get('tape_buys_5s') or 0) >= 3 and (row.get('tape_mcap_sol') or 0) >= 35 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99) <= 1"
+    },
+    {
+      "name": "4_sol_quoted_tweet_copy",
+      "description": "SOL-priced, third-party tool, tweet link, 1+ SOL bought in same block ahead",
+      "code": "def rule(row):\n    return (not row.get('non_sol')) and row.get('tool')=='thirdparty' and row.get('info_twitter_kind')=='tweet' and (row.get('lead_same_block_sol') or 0) >= 1 and not row.get('coin_mayhem')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "1_copy_same_block",
+      "description": "non-SOL quote, not mayhem, at least one buy in the same block just ahead (bot signal)",
+      "code": "def rule(row):\n    return row.get('non_sol') and not row.get('coin_mayhem') and (row.get('lead_same_block_buys') or 0) >= 1"
+    },
+    {
+      "name": "2_next_blocks_follow",
+      "description": "non-SOL quote, last buy 1-5 blocks earlier and 0.5+ SOL, 3+ buys in last 5 s",
+      "code": "def rule(row):\n    s = row.get('lead_prev_slots_before')\n    return row.get('non_sol') and s is not None and 1 <= s <= 5 and (row.get('lead_prev_sol') or 0) >= 0.5 and (row.get('tape_buys_5s') or 0) >= 3"
+    },
+    {
+      "name": "3_human_hot",
+      "description": "non-SOL, 3+ buys in last 5 s, mcap 35+ SOL, a trade within the last second",
+      "code": "def rule(row):\n    return row.get('non_sol') and (row.get('tape_buys_5s') or 0) >= 3 and (row.get('tape_mcap_sol') or 0) >= 35 and (row.get('tape_secs_since_last_trade') if row.get('tape_secs_since_last_trade') is not None else 99) <= 1"
+    },
+    {
+      "name": "4_sol_quoted_tweet_copy",
+      "description": "SOL-priced, third-party tool, tweet link, 1+ SOL bought in same block ahead",
+      "code": "def rule(row):\n    return (not row.get('non_sol')) and row.get('tool')=='thirdparty' and row.get('info_twitter_kind')=='tweet' and (row.get('lead_same_block_sol') or 0) >= 1 and not row.get('coin_mayhem')"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "wallet": "3vun",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [],
+  "last_rules": null,
+  "final_rules": null
+}

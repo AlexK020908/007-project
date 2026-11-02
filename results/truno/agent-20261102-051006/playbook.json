@@ -1,0 +1,130 @@
+{
+  "features": [
+    {
+      "name": "cp_bin",
+      "code": "def feature(row):\n    c=row.get('tape_curve_progress') or 0\n    for t in [0.05,0.1,0.15,0.2,0.3,0.4,0.5,0.7,0.9]:\n        if c<t: return t\n    return 1.0",
+      "description": ""
+    },
+    {
+      "name": "tool_group",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host') or ''\n    if h=='ipfs.io': return 'pumpfun'\n    if h in ('metadata.j7tracker.io','meta.uxento.io','m.rapidlaunch.io','fast-ipfs.com'): return 'fasttool'\n    return 'other'",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "Core",
+      "description": "tweet coin, curve>=15%, traded within 3s, 10+ buyers in 30s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return row.get('info_twitter_kind')=='tweet' and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.15 and s is not None and s<=3 and (row.get('tape_buyers_30s') or 0)>=10"
+    },
+    {
+      "name": "SweetSpot",
+      "description": "tweet/community coin, curve 40-70%, traded within 3s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_curve_progress') or 0\n    return row.get('info_twitter_kind') in ('tweet','community') and not row.get('coin_mayhem') and 0.4<=c<0.7 and s is not None and s<=3"
+    },
+    {
+      "name": "RepeatCreatorTool",
+      "description": "tweet coin from J7/Uxento/RapidLaunch/fast-ipfs by a creator it bought 3+ times, curve>=15%",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return row.get('info_twitter_kind')=='tweet' and h in ('metadata.j7tracker.io','meta.uxento.io','m.rapidlaunch.io','fast-ipfs.com') and (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('tape_curve_progress') or 0)>=0.15"
+    },
+    {
+      "name": "KnownIn",
+      "description": "known wallet already in, curve>=15%, traded within 3s",
+      "code": "def rule(row):\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('who_known_buyers') or 0)>=1 and not row.get('coin_mayhem') and (row.get('tape_curve_progress') or 0)>=0.15 and s is not None and s<=3"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Core": {
+          "says_yes": 6489,
+          "of_which_bought": 3946,
+          "precision": 0.6081,
+          "recall": 0.8671,
+          "lift": 6.5988
+        },
+        "SweetSpot": {
+          "says_yes": 3229,
+          "of_which_bought": 2221,
+          "precision": 0.6878,
+          "recall": 0.488,
+          "lift": 7.464
+        },
+        "RepeatCreatorTool": {
+          "says_yes": 2855,
+          "of_which_bought": 2008,
+          "precision": 0.7033,
+          "recall": 0.4412,
+          "lift": 7.6321
+        },
+        "KnownIn": {
+          "says_yes": 1203,
+          "of_which_bought": 909,
+          "precision": 0.7556,
+          "recall": 0.1997,
+          "lift": 8.1995
+        }
+      },
+      "playbook": {
+        "says_yes": 7030,
+        "of_which_bought": 4124,
+        "precision": 0.5866,
+        "recall": 0.9062,
+        "lift": 6.3658,
+        "f1": 0.7122,
+        "unexplained_buys": 0.0938
+      },
+      "rows": 49385,
+      "buys": 4551
+    },
+    "holdout": {
+      "rules": {
+        "Core": {
+          "says_yes": 1688,
+          "of_which_bought": 1033,
+          "precision": 0.612,
+          "recall": 0.8271,
+          "lift": 6.7228
+        },
+        "SweetSpot": {
+          "says_yes": 877,
+          "of_which_bought": 578,
+          "precision": 0.6591,
+          "recall": 0.4628,
+          "lift": 7.2402
+        },
+        "RepeatCreatorTool": {
+          "says_yes": 849,
+          "of_which_bought": 599,
+          "precision": 0.7055,
+          "recall": 0.4796,
+          "lift": 7.7507
+        },
+        "KnownIn": {
+          "says_yes": 478,
+          "of_which_bought": 338,
+          "precision": 0.7071,
+          "recall": 0.2706,
+          "lift": 7.7681
+        }
+      },
+      "playbook": {
+        "says_yes": 1902,
+        "of_which_bought": 1101,
+        "precision": 0.5789,
+        "recall": 0.8815,
+        "lift": 6.3592,
+        "f1": 0.6989,
+        "unexplained_buys": 0.1185
+      },
+      "rows": 13721,
+      "buys": 1249
+    },
+    "problems": {}
+  }
+}

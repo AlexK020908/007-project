@@ -1,0 +1,7 @@
+tried (4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS), 2026-08-24 to 2026-10-21
+transactions the chain lists: 847; Dune lacks 94, of which 93 in the window
+in the window, by effect: other 48, missing decision 28, sell 17
+by format: v0 73, v1 20
+coins missing as a whole decision: 10; coins whose first buy is earlier than Dune's: 0
+against the 202 first buys Dune has in the window: 5.0% missing, 0.0% at the wrong (later) moment
+affected coins by week (Monday): 09-07 6, 09-14 1, 09-28 1, 10-19 2

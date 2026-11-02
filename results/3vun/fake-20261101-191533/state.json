@@ -1,0 +1,36 @@
+{
+  "wallet": "3vun",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "hot_30s",
+      "code": "def feature(row):\n    return (row.get('tape_sol_in_30s') or 0) > 5",
+      "description": "more than 5 SOL bought in the last 30 s"
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "hot",
+      "description": "more than 5 SOL bought in the last 30 seconds",
+      "code": "def rule(row):\n    return bool(row.get('hot_30s'))"
+    },
+    {
+      "name": "crowded",
+      "description": "30 or more buyers so far",
+      "code": "def rule(row):\n    return (row.get('tape_buyers') or 0) >= 30"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "hot",
+      "description": "more than 5 SOL bought in the last 30 seconds",
+      "code": "def rule(row):\n    return bool(row.get('hot_30s'))"
+    },
+    {
+      "name": "crowded",
+      "description": "30 or more buyers so far",
+      "code": "def rule(row):\n    return (row.get('tape_buyers') or 0) >= 30"
+    }
+  ]
+}

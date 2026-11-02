@@ -1,0 +1,78 @@
+{
+  "wallet": "pxgq",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "mcap_bucket",
+      "code": "def feature(row):\n    m = row.get('tape_mcap_sol')\n    if m is None: return 'none'\n    for t in [28,30,35,45,60,100,200,400]:\n        if m < t: return '<'+str(t)\n    return '400+'",
+      "description": ""
+    },
+    {
+      "name": "age_bucket",
+      "code": "def feature(row):\n    a = row.get('coin_age_s')\n    if a is None: return 'none'\n    for t in [10,30,60,120,300,600,1800,3600]:\n        if a < t: return '<'+str(t)\n    return '3600+'",
+      "description": ""
+    },
+    {
+      "name": "is_ipfs",
+      "code": "def feature(row):\n    return row.get('coin_launch_host') == 'ipfs.io'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "busy_settled",
+      "description": "Not mayhem, at least 60 s old, market cap 35-400 SOL, 5+ distinct buyers in the last 30 s, 10+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    return 35<=m<400 and (row.get('tape_buyers_30s') or 0)>=5 and (row.get('holders') or 0)>=10 and (row.get('coin_age_s') or 0)>=60"
+    },
+    {
+      "name": "rising_now",
+      "description": "Not mayhem, market cap 30-400 SOL, a trade in the last 2 s, price up over the last 30 s, 5+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_change_30s')\n    return 30<=m<400 and s is not None and s<=2 and c is not None and c>0 and (row.get('holders') or 0)>=5 and (row.get('coin_age_s') or 0)>=30"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "Not mayhem, the wallet already bought 3+ coins from this creator, market cap 30+ SOL, a trade in the last 10 s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('creator_coins_bought_before') or 0)>=3 and m>=30 and s is not None and s<=10"
+    },
+    {
+      "name": "big_buy",
+      "description": "Not mayhem, a buy of 0.5+ SOL in the last 2 s, market cap 30-400 SOL, at least 30 s old",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('lead_big_sol') or 0)>=0.5 and 30<=m<400 and (row.get('coin_age_s') or 0)>=30"
+    },
+    {
+      "name": "dip",
+      "description": "Not mayhem, market cap 30-100 SOL, a trade in the last 5 s, price down 5%+ over 30 s, 5+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_change_30s')\n    return 30<=m<100 and s is not None and s<=5 and c is not None and c<-0.05 and (row.get('holders') or 0)>=5"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "busy_settled",
+      "description": "Not mayhem, at least 60 s old, market cap 35-400 SOL, 5+ distinct buyers in the last 30 s, 10+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    return 35<=m<400 and (row.get('tape_buyers_30s') or 0)>=5 and (row.get('holders') or 0)>=10 and (row.get('coin_age_s') or 0)>=60"
+    },
+    {
+      "name": "rising_now",
+      "description": "Not mayhem, market cap 30-400 SOL, a trade in the last 2 s, price up over the last 30 s, 5+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_change_30s')\n    return 30<=m<400 and s is not None and s<=2 and c is not None and c>0 and (row.get('holders') or 0)>=5 and (row.get('coin_age_s') or 0)>=30"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "Not mayhem, the wallet already bought 3+ coins from this creator, market cap 30+ SOL, a trade in the last 10 s",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    return (row.get('creator_coins_bought_before') or 0)>=3 and m>=30 and s is not None and s<=10"
+    },
+    {
+      "name": "big_buy",
+      "description": "Not mayhem, a buy of 0.5+ SOL in the last 2 s, market cap 30-400 SOL, at least 30 s old",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('lead_big_sol') or 0)>=0.5 and 30<=m<400 and (row.get('coin_age_s') or 0)>=30"
+    },
+    {
+      "name": "dip",
+      "description": "Not mayhem, market cap 30-100 SOL, a trade in the last 5 s, price down 5%+ over 30 s, 5+ holders",
+      "code": "def rule(row):\n    if row.get('coin_mayhem') in (True,'True'): return False\n    m=row.get('tape_mcap_sol') or 0\n    s=row.get('tape_secs_since_last_trade')\n    c=row.get('tape_change_30s')\n    return 30<=m<100 and s is not None and s<=5 and c is not None and c<-0.05 and (row.get('holders') or 0)>=5"
+    }
+  ]
+}

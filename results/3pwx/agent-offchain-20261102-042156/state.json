@@ -1,0 +1,88 @@
+{
+  "wallet": "3pwx",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "leader_recent",
+      "code": "L=[\"ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP\",\"H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM\",\"Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH\",\"DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK\",\"3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX\",\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\"]\ndef feature(row):\n    s=row.get(\"who_buyers_30s\") or \"\"\n    w=s.split(\"|\")[:5]\n    return any(x in L for x in w)",
+      "description": "one of the 6 top leaders among the 5 most recent buyers in last 30s"
+    },
+    {
+      "name": "leader_prev_or_big",
+      "code": "L=[\"ArxbN4We6q3eLZghRLxjNkcpy3ab2NtkLhnxCDFa5fqP\",\"H63DbhSGinAc9dvN4e9WtvnKYxbxUURY5BUsF3EufhGM\",\"Bprq81MfAvWerioqUyNZDtn3eQZbXj2RamEacC8wKboH\",\"DbPzFfzmaFq1KHyqUk4SrfvQnXVokyui9sJg4a2JW8SK\",\"3FPjPxj8yzky1LKcGguko3immEbWz1m3ViSqPMAVyTpX\",\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\"]\ndef feature(row):\n    return (row.get(\"lead_prev_wallet\") in L) or (row.get(\"lead_big_wallet\") in L)",
+      "description": "last buy or biggest buy in 2s before is from one of the 6 leaders"
+    },
+    {
+      "name": "host_group",
+      "code": "def feature(row):\n    h=row.get(\"coin_launch_host\") or \"\"\n    if h==\"ipfs.io\": return \"pump\"\n    if h==\"storage.googleapis.com\": return \"google\"\n    if h in (\"metadata.j7tracker.io\",\"meta.uxento.io\",\"m.rapidlaunch.io\",\"pump.mypinata.cloud\",\"ipfs2.extraction.live\",\"md.sdfgsdfsdf.uk\",\"usepaid.app\"): return \"tool\"\n    if h==\"\": return \"none\"\n    return \"other\"",
+      "description": ""
+    },
+    {
+      "name": "creator_top",
+      "code": "def feature(row):\n    return (row.get('coin_creator') or '')[:8]",
+      "description": ""
+    },
+    {
+      "name": "fav_creator",
+      "code": "def feature(row):\n    return row.get('coin_creator') in (\"4F6ZbYX2ZRd7zV14zmY3dciTnm14hWD9prskde3dnPSa\",\"4nGMqSdi221Umc8dwBDp8BPnwkwUNg7cPvHDYAnpikwC\")",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "copy_leader",
+      "description": "one of 6 leaders bought just before (same block mostly)",
+      "code": "def rule(row): return bool(row.get('leader_prev_or_big')) or bool(row.get('leader_recent'))"
+    },
+    {
+      "name": "fav_creator",
+      "description": "coin by creator 4F6Z or 4nGM",
+      "code": "def rule(row): return bool(row.get('fav_creator'))"
+    },
+    {
+      "name": "tool_traction",
+      "description": "third-party/google host, 25+ traders, 8+ waiting wallets, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return row.get('host_group') in ('tool','google') and not row.get('coin_mayhem') and (row.get('tape_traders') or 0)>=25 and (row.get('waiters_failed_wallets') or 0)>=8 and 30<=m<=60"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator bought 3+ times before, 25+ traders, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('tape_traders') or 0)>=25 and not row.get('coin_mayhem') and 30<=m<=60"
+    },
+    {
+      "name": "known_traction",
+      "description": "known wallet in, 25+ traders, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('who_known_buyers') or 0)>=1 and (row.get('tape_traders') or 0)>=25 and not row.get('coin_mayhem') and 30<=m<=60"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "copy_leader",
+      "description": "one of 6 leaders bought just before (same block mostly)",
+      "code": "def rule(row): return bool(row.get('leader_prev_or_big')) or bool(row.get('leader_recent'))"
+    },
+    {
+      "name": "fav_creator",
+      "description": "coin by creator 4F6Z or 4nGM",
+      "code": "def rule(row): return bool(row.get('fav_creator'))"
+    },
+    {
+      "name": "tool_traction",
+      "description": "third-party/google host, 25+ traders, 8+ waiting wallets, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return row.get('host_group') in ('tool','google') and not row.get('coin_mayhem') and (row.get('tape_traders') or 0)>=25 and (row.get('waiters_failed_wallets') or 0)>=8 and 30<=m<=60"
+    },
+    {
+      "name": "repeat_creator",
+      "description": "creator bought 3+ times before, 25+ traders, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('creator_coins_bought_before') or 0)>=3 and (row.get('tape_traders') or 0)>=25 and not row.get('coin_mayhem') and 30<=m<=60"
+    },
+    {
+      "name": "known_traction",
+      "description": "known wallet in, 25+ traders, mcap 30-60",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return (row.get('who_known_buyers') or 0)>=1 and (row.get('tape_traders') or 0)>=25 and not row.get('coin_mayhem') and 30<=m<=60"
+    }
+  ]
+}

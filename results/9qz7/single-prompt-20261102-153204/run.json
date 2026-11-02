@@ -1,0 +1,17 @@
+{
+  "turns": 1,
+  "cost_usd": 0.9794,
+  "summary": "",
+  "submitted": true,
+  "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 3801
+  },
+  "wallet": "9qz7",
+  "mode": "single-prompt",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "hide": [],
+  "seed": 0,
+  "seconds": 49.3
+}

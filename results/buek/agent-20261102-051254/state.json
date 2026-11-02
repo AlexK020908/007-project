@@ -1,0 +1,61 @@
+{
+  "wallet": "buek",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "tool_group",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host') or ''\n    if h=='ipfs.io': return 'pumpfun'\n    if 'j7tracker' in h: return 'j7'\n    if 'uxento' in h: return 'uxento'\n    if h=='': return 'none'\n    return 'other_tool'",
+      "description": ""
+    },
+    {
+      "name": "lead_close_big",
+      "code": "def feature(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    return s is not None and s>=0.5 and b is not None and b<=1",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "follow_list",
+      "description": "biggest recent buy or last buy by a wallet it has followed 5+ times, within 2 blocks",
+      "code": "def rule(row):\n    f=row.get('lead_big_wallet_followed') or 0; b=row.get('lead_big_slots_before')\n    g=row.get('lead_prev_wallet_followed') or 0; p=row.get('lead_prev_slots_before')\n    return (f>=5 and b is not None and b<=1) or (g>=5 and p is not None and p<=2)"
+    },
+    {
+      "name": "any_big_2sol",
+      "description": "any buy >=2 SOL in same/previous block, not mayhem",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    return s is not None and s>=2 and b is not None and b<=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "tweet_1sol",
+      "description": "tweet-linked coin, 1+ SOL buy in same/previous block, not mayhem",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    return row.get('info_twitter_kind')=='tweet' and s is not None and s>=1 and b is not None and b<=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "tool_token_halfsol",
+      "description": "third-party tool or non-SOL quote, 0.5+ SOL buy same block, not mayhem",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    prof = row.get('tool_group') in ('j7','uxento','other_tool') or (row.get('coin_quote') or 'SOL')!='SOL'\n    return prof and s is not None and s>=0.5 and b==0 and not row.get('coin_mayhem')"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "follow_list",
+      "description": "biggest recent buy or last buy by a wallet it has followed 5+ times, within 2 blocks",
+      "code": "def rule(row):\n    f=row.get('lead_big_wallet_followed') or 0; b=row.get('lead_big_slots_before')\n    g=row.get('lead_prev_wallet_followed') or 0; p=row.get('lead_prev_slots_before')\n    return (f>=5 and b is not None and b<=1) or (g>=5 and p is not None and p<=2)"
+    },
+    {
+      "name": "any_big_2sol",
+      "description": "any buy >=2 SOL in same/previous block, not mayhem",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    return s is not None and s>=2 and b is not None and b<=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "tweet_1sol",
+      "description": "tweet-linked coin, 1+ SOL buy in same/previous block, not mayhem",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    return row.get('info_twitter_kind')=='tweet' and s is not None and s>=1 and b is not None and b<=1 and not row.get('coin_mayhem')"
+    },
+    {
+      "name": "tool_token_halfsol",
+      "description": "third-party tool or non-SOL quote, 0.5+ SOL buy same block, not mayhem",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    prof = row.get('tool_group') in ('j7','uxento','other_tool') or (row.get('coin_quote') or 'SOL')!='SOL'\n    return prof and s is not None and s>=0.5 and b==0 and not row.get('coin_mayhem')"
+    }
+  ]
+}
