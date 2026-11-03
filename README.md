@@ -49,7 +49,7 @@ src/
                         candidates/ builds the candidate feature sets of docs/experiments.md
   study/                the study: data split, the agent's 7 MCP tools, sandbox, agent loop, judge, XGBoost,
                         run_all, evaluation, uncertainty, figures, report tables, demo steps; the follow-ups
-                        rules_vs_model, distill_test and feature_test
+                        rules_vs_model, distill_test, feature_test and playbook_variants
   project_paths.py      every path (config, .env, data, results)
 demo/
   app.py                the demo: an address in, a playbook out (CLI)

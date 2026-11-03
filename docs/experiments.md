@@ -13,7 +13,9 @@ number below is on held-out time, and each comes with the command that produces 
 | Humans (9) | 78% | 55% / 68% | 56% / 50% |
 
 Chance precision is about 9% (1 bought coin among ~11 per moment). The agent's recall beats the single
-prompt on 12 of 12 wallets (+16 points, p < 0.001); precision does not differ (p = 0.39).
+prompt on 12 of 12 wallets (+16 points, p < 0.001); precision does not differ (p = 0.39). One line added
+to each playbook, one pick per moment (analysis 6), raises precision to 69% for humans (recall 57%), 98%
+for copytraders and 99% for the bot.
 
 ## Follow-up analyses (done)
 
@@ -108,7 +110,36 @@ the moment, and gave it to XGBoost. Precision at the agent's recall, human walle
 - Combining the sets does worse than the best set alone: price_path's +0.7 disappears among 52 new
   columns, most of them noise to the model.
 
-### 6. Earlier, on decu only (before the main study; notes in the original working folder)
+### 6. One pick per moment: human precision 55% → 69%, free (no new runs)
+`python -m study.playbook_variants` → `results/playbook_variants.md`
+
+A wallet buys one coin at each moment, but the playbooks say yes to 1.26 coins per real buy (analysis 3),
+and at most one per moment can be right. One line added to every playbook: *if several coins fit, take
+the strongest rule's coin (the rule most precise in training), then the one with the most buying*, the
+buying column chosen on training time. Precision / recall on held-out time:
+
+| Wallets | As is | One pick | Busiest coin alone (no rules) | XGBoost, same question, same recall |
+|---|---|---|---|---|
+| Bot | 93% / 90% | 99% / 89% | 54% / 54% | 100% |
+| Copytraders | 91% / 94% | 98% / 93% | 69% / 69% | 100% |
+| Humans | 55% / 68% | 69% / 57% | 52% / 53% | 85% |
+
+- Humans: precision up on all 9 wallets (+7 to +20 points), recall down 4 to 19 points. A trade, toward
+  the precision a reader of the playbook wants. Bots and copytraders: nearly free.
+- The rules carry the choice: the busiest coin alone gets 52%. Except tried, where it beats the playbook
+  on both counts (78% / 78% vs 69% / 65%), as the agent itself suspected ("it seems to pick the single
+  hottest coin").
+- Readability still costs about 15 points: XGBoost answering the same question at the same recall gets 85%.
+- Two other variants do not help: dropping rules that were weak in training (56% / 64%), and saying yes
+  only where both runs agree (60% / 61%).
+
+This changes the question from "would he buy this coin?" to "which coin did he pick, given that he bought
+one then", the question XGBoost's picks score answers. It compares a coin with the moment's other coins,
+which here are the study's sample of about ten comparable coins, not everything on the trader's screen.
+Not run: letting the agent compare coins within a moment while it writes rules, so it chooses its own
+tie-break (about $6 for one run per human wallet).
+
+### 7. Earlier, on decu only (before the main study; notes in the original working folder)
 - Social features (tweet text, author activity) added nothing to the model; the tweet's age and whether
   the wallet had bought from the tweet's author before did help the rules.
 - "Model picks, rules explain": XGBoost as the picker reached 78% precision at 82% recall on decu, better
@@ -131,7 +162,7 @@ Rank weighs what each would show for the report and presentation against its cos
 | 1 | **Agent without the `evaluate` tool** | The claim that the agent beats the single prompt *because it can test rules before submitting* is untested. `evaluate` is its second most used tool (252 calls in 48 runs) | ~$7 (12 runs) | Whether testing is what lifts recall; directly supports or refutes the main finding |
 | 2 | **Would following a playbook make money?** | The `after_` columns (price 5 min and 1 h later) are already collected; never computed for the final playbooks | free | Practical impact: whether the rules pick coins that go up, against all skipped coins and against the wallet's own picks |
 | 3 | **Cheaper models (Sonnet 5.5, Haiku 5.5)** | Cost per run is $0.61 on Opus 5.5; the course grades resource efficiency | ~$3–8 | The quality/cost trade-off: can a smaller model write rules as good? |
-| 4 | **Precision-first playbooks** | Broad catch-all rules lower precision (3vun 43%) | free test (drop rules by training precision, score once), then ~$5 | +5–10 points of precision on the weak wallets, at some recall; report as a variant, not a replacement |
+| 4 | **Precision-first playbooks: done (analysis 6)** | Broad catch-all rules lower precision (3vun 43%) | free | Dropping weak rules does not help (56% / 64%); one pick per moment does: humans 55% → 69% precision, recall 68% → 57% |
 | 5 | **Fairer comparison for slow traders (5yrg, pxgq)** | 36–37% of their buys set aside; even XGBoost is weak on them (63%, 54%); skipped coins are matched by age on one side only and must have traded in the last 60 s | Dune ~300–600 credits + ~$6 of reruns | Whether these two wallets are hard or just badly compared |
 | 6 | **Candidate features, one at a time** | The human gap (about 30% of buys unexplained even by XGBoost) may be information we have not collected; 17 candidates below | from free to heavy Dune; each tested with XGBoost first | Which information, if any, explains more of human buying |
 | 7 | **Stability over time** | Strategies drift; we hold out random weeks | free for XGBoost; ~$ for the agent | Train on early weeks, test on late weeks; how fast a playbook goes stale |
