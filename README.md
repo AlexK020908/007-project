@@ -45,9 +45,11 @@ README.md               this file: setup, demo and experiment commands
 requirements.txt        pinned dependencies (Python 3.12); pyproject.toml makes src/ importable
 .env.example            the keys, as placeholders (copy to .env; never commit .env)
 src/
-  collect/              data pipeline: Dune queries, launch details, Codex, name embeddings, Qdrant index, audit
+  collect/              data pipeline: Dune queries, launch details, Codex, name embeddings, Qdrant index, audit;
+                        candidates/ builds the candidate feature sets of docs/experiments.md
   study/                the study: data split, the agent's 7 MCP tools, sandbox, agent loop, judge, XGBoost,
-                        run_all, evaluation, uncertainty, figures, report tables, demo steps
+                        run_all, evaluation, uncertainty, figures, report tables, demo steps; the follow-ups
+                        rules_vs_model, distill_test and feature_test
   project_paths.py      every path (config, .env, data, results)
 demo/
   app.py                the demo: an address in, a playbook out (CLI)
@@ -66,6 +68,7 @@ docs/
   data_pipeline.md      each collection step and its cost
   data_columns.md       every column of a wallet's table
   ta_feedback.md        TA feedback and the changes since the proposal
+  experiments.md        follow-up analyses (what we tried, what it showed) and what to explore next
 tests/                  36 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
@@ -94,6 +97,7 @@ wallets, every experiment command, and troubleshooting.
 | The 95% ranges and tests | `python experiments/evaluate.py` | the collected data | ~45 min, free |
 | Every condition for every wallet | `python experiments/run_study.py` | Anthropic key, collected data, launch index | ~3 min and ~$0.61 per agent run; 60 runs |
 | The data | `python -m collect.run`, then `python -m collect.audit --chain` | Dune, Codex, OpenRouter keys | hours; ~10,600 Dune credits |
+| Follow-up analyses and candidate features | the commands in `docs/experiments.md` | the collected data; some sets need Dune or slow public APIs | free to ~460 Dune credits; hours of fetching |
 
 Model: `claude-opus-5-5`, effort high, at most 40 turns and $5 per run (`src/study/agent.py`); the
 instructions are in `src/study/prompts.py`; every run's full transcript is in `results/<wallet>/<run>/`.
