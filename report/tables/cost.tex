@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Cost and time per run (Claude Opus 5.5; medians, cost as mean). XGBoost runs locally in under a minute per wallet.}
+\label{tab:cost}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Condition & Runs & US\$ & Minutes & Turns \\
+\midrule
+Agent & 24 & 0.61 & 2.9 & 14 \\
+Agent, no off-chain & 12 & 0.61 & 3.0 & 14 \\
+Agent, no copy-trading & 12 & 0.57 & 2.7 & 13 \\
+Single prompt & 12 & 1.04 & 1.1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}

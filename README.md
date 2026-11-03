@@ -69,6 +69,7 @@ docs/
   data_columns.md       every column of a wallet's table
   ta_feedback.md        TA feedback and the changes since the proposal
   experiments.md        follow-up analyses (what we tried, what it showed) and what to explore next
+report/                 the final report (IEEE LaTeX; compile main.tex on Overleaf)
 tests/                  36 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing

@@ -1,0 +1,101 @@
+\paragraph*{9qz7 (bot; run 20261102-164008; held-out P 93\%, R 87\%)}
+Wallet 9qz7 is a copy bot: it buys a new coin in the same block as a big buy, or the block after. The buy it follows is often the creator's own launch buy, or comes from one of a long list of wallets it keeps following. The coins are usually made with a third-party launch tool (J7 Tracker, Uxento), linked to a tweet, and never in mayhem mode.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{dev\_snipe}: Launch-second snipe: coin $\leq$2s old, the biggest buy in the last 2s is the creator's own launch buy of 1+ SOL, landed same/next block; not a mayhem coin (P 99\%, R 39\%)
+\item \texttt{copy\_list}: The biggest buy in the last 2s came from a wallet it has already followed 2+ times, landed same/next block (P 98\%, R 65\%)
+\item \texttt{big\_buy\_social}: A 2+ SOL buy in the same/next block on a non-mayhem coin launched with a third-party tool or a tweet link (P 95\%, R 50\%)
+\item \texttt{same\_block\_half\_sol}: The buy right ahead of it in the same block is 0.5+ SOL, on a non-mayhem coin with a tweet link or a third-party launch tool (P 93\%, R 63\%)
+\end{itemize}
+\paragraph*{buek (copytrader; run 20261102-052311; held-out P 90\%, R 95\%)}
+Wallet buek is a copy bot: almost every buy (99\%) lands in the same block as another wallet's buy, or the next one, usually right behind a buy of 0.5 SOL or more. It follows a long list of wallets it copies again and again (cented, truno, decu and a few hundred unnamed ones). As a result it ends up in non-mayhem coins with a tweet link, launched with third-party tools and already moving.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{same\_block\_copy}: 1+ SOL bought in the same block just ahead of it (bot-only signal), coin not mayhem, and either a tweet link or a third-party launch tool (P 96\%, R 75\%)
+\item \texttt{next\_block\_big}: a buy of 1+ SOL exactly one block before, not mayhem, curve at least 10\% filled (P 76\%, R 12\%)
+\item \texttt{followed\_wallet}: last buy within 4 blocks came from a wallet it has followed 5+ times before (P 99\%, R 74\%)
+\item \texttt{known\_wallet\_in}: a known wallet (cented, truno, decu, 9qz7, fhbh\_copybot) already in, tweet link, 3+ SOL in last 5s, not mayhem (P 86\%, R 26\%)
+\end{itemize}
+\paragraph*{fhbh (copytrader; run 20261102-162742; held-out P 83\%, R 92\%)}
+Wallet fhbh is a bot that buys pump.fun coins priced in a token other than SOL, usually linked to a specific tweet and made with a third-party launch tool, in their first seconds. In about 72\% of its buys it lands in the same block right behind another buy, and it reacts to any sizeable buy on those coins rather than following a fixed list of wallets.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{1\_copy\_same\_block}: non-SOL quote, not mayhem, at least one buy in the same block just ahead (bot signal) (P 97\%, R 73\%)
+\item \texttt{2\_next\_blocks\_follow}: non-SOL quote, last buy 1-5 blocks earlier and 0.5+ SOL, 3+ buys in last 5 s (P 77\%, R 12\%)
+\item \texttt{3\_human\_hot}: non-SOL, 3+ buys in last 5 s, mcap 35+ SOL, a trade within the last second (P 81\%, R 70\%)
+\item \texttt{4\_sol\_quoted\_tweet\_copy}: SOL-priced, third-party tool, tweet link, 1+ SOL bought in same block ahead (P 59\%, R 2\%)
+\end{itemize}
+\paragraph*{decu (human; run 20261102-040146; held-out P 61\%, R 82\%)}
+Wallet decu is a fast momentum bot. It buys non-mayhem pump.fun coins launched from a tweet, usually with a third-party launch tool and often by creators it has bought from before, once the coin is already 15\%+ along its curve and still drawing heavy buying in the last few seconds. It mostly buys within a few blocks of any active buyer rather than shadowing a fixed list of wallets.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{repeat\_creator\_hot}: creator whose coins it bought before, hot (P 66\%, R 60\%)
+\item \texttt{fresh\_tweet\_hot}: tweet posted $\leq$15s before launch, hot (P 66\%, R 42\%)
+\item \texttt{tweet\_frenzy}: tweet link, hot, 15+ buys in 5s or 8+ failed waiters (P 67\%, R 62\%)
+\item \texttt{followed\_leader}: biggest buy in last 2s by wallet it followed before (P 84\%, R 19\%)
+\item \texttt{known\_buyer\_hot}: known wallet in, hot (P 69\%, R 20\%)
+\end{itemize}
+\paragraph*{3pwx (human; run 20261102-042852; held-out P 59\%, R 72\%)}
+Wallet 3pwx is a bot that buys new pump.fun coins launched off a tweet, where the creator put real money in and the coin is already crowded but still cheap (market cap under about 65 SOL). In about 30\% of its buys it lands in the same block right behind one of six wallets it copies.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{copy\_leaders}: one of 6 followed wallets (ArxbN, H63Db, Bprq8, DbPzF, 3FPjP, 4F6Zb) bought within 1 block before (same-block, bot signal) (P 100\%, R 26\%)
+\item \texttt{same\_block\_big}: 0.5+ SOL bought in same block just ahead on a tweet coin (same-block, bot signal) (P 85\%, R 23\%)
+\item \texttt{google\_host\_tweet}: storage.googleapis.com launch + tweet link + 5 SOL in (P 93\%, R 18\%)
+\item \texttt{tweet\_hot\_launch}: tweet, not mayhem, dev buy$\geq$1 SOL, 20+ SOL in, 8+ holders, mcap$<$65 SOL (P 57\%, R 44\%)
+\item \texttt{tweet\_tool\_waiters}: tweet, third-party tool, 10+ SOL in, 5+ holders, mcap$<$65, 6+ failed-tx wallets (P 57\%, R 42\%)
+\end{itemize}
+\paragraph*{3vun (human; run 20261102-044434; held-out P 39\%, R 82\%)}
+Wallet 3vun doesn't copy anyone. It buys pump.fun coins that are already running, with the bonding curve roughly 25–95\% full, 15+ holders and fresh buyers in the last 30 seconds, and it never buys mayhem coins. Within those, it prefers coins with a Twitter link, creators it has bought from before, and tweet authors it has traded before.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{R1 mid-curve runner, price rising}: Not mayhem; bonding curve 30-95\% full; 3+ distinct buyers in last 30s; price higher than 30s ago (P 55\%, R 45\%)
+\item \texttt{R2 creator it already bought}: Not mayhem; wallet bought 1+ earlier coin from this creator; curve 6\%+; at least one buyer in last 30s (P 39\%, R 33\%)
+\item \texttt{R3 proven creator}: Not mayhem; creator had 3-10 earlier coins fill their curve; curve 15\%+; 2+ buyers in last 30s (P 53\%, R 15\%)
+\item \texttt{R4 tweet author it trades}: Not mayhem; coin links a tweet by an author whose coins the wallet bought 2+ times; curve 10\%+; 2+ buyers in last 30s (P 45\%, R 18\%)
+\item \texttt{R5 active pre-graduation coin with socials}: Not mayhem; Twitter link (tweet/profile/community); curve 10-95\%; 10+ holders; 2+ buyers in last 30s (P 44\%, R 72\%)
+\end{itemize}
+\paragraph*{5yrg (human; run 20261102-041350; held-out P 47\%, R 51\%)}
+5yrg buys pump.fun coins that already have 50+ holders and a market cap above 70 SOL. It prefers coins whose creator has filled a curve before, that came from a tweet link or a third-party launch tool, and that are being bought heavily at that moment; it never buys mayhem coins or coins where the creator bought out most of the curve at launch.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{R1\_proven\_creator\_hot}: creator had 1+ earlier coin fill its curve; 50+ holders; top10$<$80\%; a trade in the last 2s (P 60\%, R 28\%)
+\item \texttt{R2\_tool\_or\_tweet\_hot}: third-party launch tool or tweet/community link; 50+ holders; top10$<$80\%; dev buy$<$10; trade in last 2s (P 54\%, R 36\%)
+\item \texttt{R3\_big\_buy\_react}: a 1+ SOL buy in the last 2s on a coin with 50+ holders, top10$<$80\% (P 60\%, R 12\%)
+\item \texttt{R4\_known\_wallet\_in}: a known wallet already bought; 50+ holders; top10$<$80\%; trade in last 2s (P 62\%, R 22\%)
+\item \texttt{R5\_mid\_cap\_runner}: mcap 80-1000 SOL, 50+ holders, top10$<$80\%, dev$<$10, buy in last 5s (P 41\%, R 29\%)
+\end{itemize}
+\paragraph*{cented (human; run 20261102-053647; held-out P 53\%, R 73\%)}
+cented is a momentum buyer of brand-new launches: it buys coins under 10 seconds old that came from a third-party launch tool (mostly J7 Tracker) with a link to a specific tweet, where the creator put in a big dev buy and 5+ SOL poured in during the first seconds. It often buys from creators it has bought before, and it doesn't follow any fixed list of wallets.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{A\_fresh\_heavy}: age$\leq$10s, dev buy$\geq$1, 5+ SOL in last 5s (P 61\%, R 49\%)
+\item \texttt{B\_fresh\_tool\_tweet}: third-party tool + tweet, age$\leq$15, 2+ SOL last 5s (P 58\%, R 47\%)
+\item \texttt{C\_repeat\_creator}: creator it bought 3+ before, age$\leq$20, 1+ SOL last 5s (P 61\%, R 41\%)
+\item \texttt{D\_runner}: older than 20s, mcap$\geq$100, 3+ SOL last 5s, tweet link or graduated (P 59\%, R 8\%)
+\item \texttt{F\_big\_buy\_behind}: 1+ SOL buy in the last 2s, age$\leq$20, twitter link present (P 57\%, R 31\%)
+\end{itemize}
+\paragraph*{pxgq (human; run 20261102-045817; held-out P 30\%, R 38\%)}
+pxgq doesn't copy anyone. It buys pump.fun coins that are already catching on: never mayhem mode, still on the curve at 30–200 SOL market cap, with 10 or more holders, fresh buyers in the last 30 seconds and no whale or creator holding a big share. It leans towards coins launched from pump.fun's own site, coins at least 2 minutes old, and creators whose coins it has bought before.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{core pumpfun site}: Not mayhem, 10+ holders, mcap 30-200 SOL, 3+ buyers in last 30s, top10 $<$35\%, creator $<$5\%, launched from pump.fun's own site (ipfs.io) (P 40\%, R 24\%)
+\item \texttt{core aged 2min+}: Core traction profile, coin at least 2 minutes old (P 42\%, R 18\%)
+\item \texttt{core rising}: Core traction profile, price up more than 5\% over the last 30 s (P 35\%, R 17\%)
+\item \texttt{repeat creator}: Not mayhem, creator whose coins it has bought 3+ times before, 3+ holders, mcap 30-200 SOL (P 25\%, R 11\%)
+\end{itemize}
+\paragraph*{sneakky (human; run 20261102-170126; held-out P 60\%, R 84\%)}
+sneakky is a large-size buyer (its usual buy is about 5–14 SOL) that doesn't snipe fresh launches: it buys coins that have already proven themselves. These are graduated or nearly graduated coins worth 150–10,000 SOL, with heavy buying in the last 30 seconds, often already bought by a known wallet (decu, cented, 9qz7), launched through a third-party tool with a tweet link, and never in mayhem mode.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{graduated\_pumping}: graduated/near (curve$\geq$0.9), mcap 150-10000, 30s inflow$\geq$20, price up in last 30s (P 75\%, R 36\%)
+\item \texttt{known\_wallet\_in}: known wallet bought, mcap$\geq$100, not mayhem (P 57\%, R 41\%)
+\item \texttt{tool\_social\_runner}: third-party tool + tweet/profile, mcap$\geq$100, inflow$\geq$5 (P 72\%, R 40\%)
+\item \texttt{sameblock\_whale}: bot: buy in same block right behind 1+ SOL buy (P 67\%, R 17\%)
+\item \texttt{graduated\_volume\_dip}: graduated, mcap 200-5000, 1000+ SOL total buys (P 68\%, R 36\%)
+\end{itemize}
+\paragraph*{tried (human; run 20261102-165030; held-out P 69\%, R 61\%)}
+This wallet buys pump.fun coins that are already taking off and were made by professional launchers: usually a third-party launch tool, a tweet link, and a serial creator with a real dev buy. It buys in the block or two right after a burst of buying (median well over 1 SOL in the last 5 s) at a market cap of 50+ SOL, often on graduated PumpSwap pools. It doesn't follow a fixed list of wallets; it reacts to activity.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{pro\_creator\_hot}: creator had a coin fill its curve, dev buy$\geq$1 SOL; 1+ SOL bought in last 5s; mcap$\geq$50 (P 72\%, R 56\%)
+\item \texttt{known\_in\_active}: known wallet already bought, mcap$\geq$50, traded in last second (P 67\%, R 15\%)
+\item \texttt{tweet\_tool\_hot}: third-party tool + tweet; 5+ SOL in last 5s; mcap$\geq$50 (P 79\%, R 27\%)
+\end{itemize}
+\paragraph*{truno (human; run 20261102-051006; held-out P 58\%, R 88\%)}
+truno is a momentum buyer of coins linked to a tweet. It buys non-mayhem coins, usually made with a third-party launch tool (J7 Tracker, Uxento, RapidLaunch, fast-ipfs) by a creator it has bought from before, once the bonding curve is 15–70\% full and the coin is still trading every second. It does not copy any fixed set of wallets.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{Core}: tweet coin, curve$\geq$15\%, traded within 3s, 10+ buyers in 30s (P 61\%, R 83\%)
+\item \texttt{SweetSpot}: tweet/community coin, curve 40-70\%, traded within 3s (P 66\%, R 46\%)
+\item \texttt{RepeatCreatorTool}: tweet coin from J7/Uxento/RapidLaunch/fast-ipfs by a creator it bought 3+ times, curve$\geq$15\% (P 71\%, R 48\%)
+\item \texttt{KnownIn}: known wallet already in, curve$\geq$15\%, traded within 3s (P 71\%, R 27\%)
+\end{itemize}
