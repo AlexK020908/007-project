@@ -23,7 +23,7 @@ cd trader-strategy-agent
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .          # makes src/ importable: python -m study..., python -m collect...
-.venv\Scripts\python -m pytest                    # 36 tests, about 25 s; all should pass
+.venv\Scripts\python -m pytest                    # 37 tests, about 25 s; all should pass
 ```
 
 The tests use made-up data and the shipped sample wallet only: no keys, no network. One of them
@@ -74,8 +74,23 @@ The playbook, scored on 41 buys in held-out time the agent never saw:
   hot            47%     85%  more than 5 SOL bought in the last 30 seconds
   crowded        23%     95%  30 or more buyers so far
   any rule        21%     98%  (2% of its buys unexplained; chance precision is about 9%)
-Total: 22 s
+  ...
+What the rules caught: real buys from held-out time, read from the data, not written by the model.
+  hot: caught 35 of 41 held-out buys
+    2026-09-07 02:38  $Anthropic                     4.94 SOL  result -5.82 SOL    https://solscan.io/block/444953708
+    ...
+  no rule: 1 of 41 held-out buys, for example
+    2026-09-07 12:31  $Ultra (iPhone Ultra)          0.94 SOL  result -0.94 SOL    https://solscan.io/block/445065953
+Total: 20 s
 ```
+
+The last part lists, for each rule, up to three real held-out buys it caught (time, coin, size, what the
+wallet made or lost on the coin, and the block on Solscan), then buys no rule caught. When a rule looks at
+copy-trading signals, each buy also shows the wallet it bought behind (how much, how many blocks or places
+earlier, how often it followed that wallet before) or the known traders already in (for example "decu,
+33 s before it"). Fixed code picks these from the data (`src/study/examples.py`), never the model, so
+every line can be checked; `examples.md` in the run's folder has the same buys with every coin, block and
+wallet linked. For a finished run: `python -m study.examples --wallet tried`.
 
 With the real agent the rules are its own: for this wallet, typically five rules around tweet-linked
 coins from third-party launch tools with heavy recent buying, at about 69% precision and 65% recall.

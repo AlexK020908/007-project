@@ -71,6 +71,7 @@ tools, and the held-out rows are dropped before its tools start.
 | `run_all.py` | every condition for every wallet; waits while the Anthropic account is empty or the index is down |
 | `evaluate.py`, `uncertainty.py`, `figures.py`, `report_tables.py` | the evaluation table, block-bootstrap ranges and tests, the report's figures and tables |
 | `demo.py` | the demo's steps (used by `demo/app.py`) |
+| `examples.py` | the buys behind a finished playbook: real held-out buys each rule caught, with the wallet it followed or the known traders already in, and buys no rule caught; picked by fixed code from the data, never by the model |
 | `fomo_rank.py` | ranks a public roster of wallets by profit (how three of the human wallets were chosen) |
 
 `src/project_paths.py` holds every path: the config, `.env`, the data folder (`TRADER_DATA_DIR`) and the

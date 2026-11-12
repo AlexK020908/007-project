@@ -8,7 +8,10 @@
 Steps: the wallet's data (the sample, data already collected, or a fresh collection), the XGBoost
 baseline, the agent (Claude Opus 5.5 with the study's seven tools), then the playbook: each rule in plain
 words with its precision and recall on held-out weeks the agent never saw, and the share of the
-wallet's buys no rule explains. It uses the same code as the experiments (src/study/demo.py).
+wallet's buys no rule explains. Last, the buys behind the rules: real held-out buys each rule caught,
+with the wallet it followed or the known traders already in when the rule looks at that, and buys no
+rule caught, each with a Solscan link (src/study/examples.py; also written to examples.md in the run's
+folder). It uses the same code as the experiments (src/study/demo.py).
 """
 import argparse, json, os, shutil, sys, time
 
@@ -16,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from project_paths import DATA_DIR, env_value  # noqa: E402
-from study import demo  # noqa: E402
+from study import demo, examples  # noqa: E402
 
 SAMPLES = os.path.join(ROOT, "demo", "sample_inputs.json")
 SAMPLE_DATA = os.path.join(ROOT, "data", "sample")
@@ -65,7 +68,22 @@ def show(folder, playbook):
         print(f"Agent: {run.get('turns')} turns, ${run['cost_usd']:.2f}, {run.get('seconds', 0):.0f} s")
 
 
+def show_examples(name, folder, playbook):
+    """Real held-out buys each rule caught. The scored playbook above is the result; these are extra, so a
+    failure here prints why instead of ending the demo."""
+    try:
+        found = examples.for_run(name, folder, playbook)
+        print("\n".join(examples.text_lines(found)))
+        print(f"\nThe same buys, every coin, block and wallet linked: {examples.write(folder, name, found)}")
+    except Exception as e:  # noqa: BLE001
+        print(f"\n(the buys behind the rules could not be listed: {type(e).__name__}: {e})")
+
+
 def main():
+    try:
+        sys.stdout.reconfigure(errors="replace")  # a coin name the console can't show prints as ?, never a crash
+    except AttributeError:
+        pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     who = ap.add_mutually_exclusive_group(required=True)
     who.add_argument("--sample", action="store_true", help="the wallet shipped in data/sample")
@@ -119,6 +137,7 @@ def main():
     if not playbook:
         raise SystemExit("the agent left no playbook")
     show(folder, playbook)
+    show_examples(name, folder, playbook)
     print(f"\nTotal: {time.time() - start:.0f} s")
 
 

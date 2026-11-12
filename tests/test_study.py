@@ -96,6 +96,35 @@ def test_the_sandbox_reads_only_the_columns_named_and_runs_the_rule():
     assert values == [True, False, False] and problem is None
 
 
+def test_the_buys_shown_behind_a_playbook_are_buys_its_rules_caught_with_who_was_in_first():
+    from study import examples
+    features = [{"name": "right_behind", "code": "def feature(row):\n    return (row.get('lead_prev_slots_before') or 9) <= 1"}]
+    rules = [{"name": "copy", "code": "def rule(row):\n    return bool(row.get('right_behind'))"},
+             {"name": "decu_in", "code": "def rule(row):\n    return bool(row.get('who_known_names'))"},
+             {"name": "hot", "code": "def rule(row):\n    return (row.get('tape_sol_in') or 0) > 5"}]
+    # A rule reading an agent feature that reads lead_ columns shows the wallet it followed.
+    assert [examples.signal_kinds(r, features) for r in rules] == [{"prev"}, {"known"}, set()]
+    sub = pd.DataFrame({
+        "t": pd.date_range("2026-09-01", periods=6, freq="h", tz="UTC"), "label": [1, 0, 1, 1, 0, 1],
+        "coin": [f"coin{i}" for i in range(6)], "coin_ticker": list("ABCDEF"), "t_slot": range(100, 106),
+        "own_first_buy_sol": 1.0, "own_pnl_sol": [0.5, None, -1, 2, None, 0],
+        "lead_prev_wallet": ["Leader1111111111", "x", "y", "z", "w", "v"], "lead_prev_slots_before": [0, 5, 5, 5, 5, 5],
+        "lead_prev_places_before": [3, 1, 1, 1, 1, 1], "lead_prev_sol": 2.0, "lead_prev_wallet_followed": [4, 0, 0, 0, 0, 0],
+        "who_known_names": [None, None, "decu|truno", None, None, None], "who_secs_since_known_buy": [None, None, 12, None, None, None]})
+    fired = {"copy": [1, 1, 0, 0, 0, 0], "decu_in": [0, 0, 1, 0, 0, 0], "hot": [0, 0, 0, 1, 1, 0]}
+    found = examples.pick(sub, fired, {"features": features, "rules": rules}, addresses={"decu": "DecuAddress"})
+    copy, decu_in, hot = found["rules"]
+    assert copy["caught"] == 1 and [e["ticker"] for e in copy["examples"]] == ["A"]  # B was skipped, not bought
+    lead = copy["examples"][0]["leaders"][0]
+    assert (lead["wallet"], lead["blocks_before"], lead["places_before"], lead["followed_before"]) == ("Leader1111111111", 0, 3, 4)
+    known = decu_in["examples"][0]["known"]
+    assert known["names"] == ["decu", "truno"] and known["addresses"] == {"decu": "DecuAddress"} and known["secs_before"] == 12
+    assert hot["examples"][0]["leaders"] == [] and hot["examples"][0]["known"] is None
+    assert (found["buys"], found["missed"], [e["ticker"] for e in found["unexplained"]]) == (4, 1, ["F"])
+    md = examples.markdown(found, "w")
+    assert "(https://solscan.io/block/100)" in md and "[decu](https://solscan.io/account/DecuAddress)" in md
+
+
 def test_agent_runs_wait_while_the_launch_index_is_down_and_baselines_still_run(monkeypatch, tmp_path):
     from study import run_all
     ran = []

@@ -48,7 +48,8 @@ src/
   collect/              data pipeline: Dune queries, launch details, Codex, name embeddings, Qdrant index, audit;
                         candidates/ builds the candidate feature sets of docs/experiments.md
   study/                the study: data split, the agent's 7 MCP tools, sandbox, agent loop, judge, XGBoost,
-                        run_all, evaluation, uncertainty, figures, report tables, demo steps; the follow-ups
+                        run_all, evaluation, uncertainty, figures, report tables, demo steps, the buys behind
+                        a playbook (examples); the follow-ups
                         rules_vs_model, distill_test, feature_test and playbook_variants
   project_paths.py      every path (config, .env, data, results)
 demo/
@@ -72,7 +73,7 @@ docs/
 report/                 the final report (IEEE LaTeX; compile main.tex on Overleaf)
 slides/
   presentation.pdf      the presentation slides (15 slides)
-tests/                  36 tests: collector, audit, study harness, and a demo smoke test
+tests/                  37 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
   sample/               one complete wallet (tried), so the demo and tests run without data keys
@@ -84,7 +85,7 @@ data/
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .
-.venv\Scripts\python -m pytest                      # 36 tests, ~25 s
+.venv\Scripts\python -m pytest                      # 37 tests, ~25 s
 .venv\Scripts\python demo/app.py --sample --fake    # the demo, no key and no cost (~25 s)
 ```
 

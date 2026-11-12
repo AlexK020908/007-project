@@ -18,6 +18,9 @@ def test_the_demo_turns_the_sample_wallet_into_a_scored_playbook(tmp_path):
     assert len(books) == 1
     held = json.load(open(books[0], encoding="utf-8"))["scores"]["holdout"]
     assert held["buys"] > 0 and 0 <= held["playbook"]["precision"] <= 1
+    # Then the real held-out buys behind the rules, with Solscan links, also written next to the playbook.
+    assert "What the rules caught" in proc.stdout and "https://solscan.io/block/" in proc.stdout
+    assert os.path.exists(os.path.join(os.path.dirname(books[0]), "examples.md"))
 
 
 def test_the_demo_refuses_a_bad_address_with_a_clear_message():
