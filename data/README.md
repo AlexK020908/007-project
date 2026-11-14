@@ -39,6 +39,25 @@ The steps (details and costs in `docs/data_pipeline.md`):
 7. **details** (web) and **codex**: each coin's launch details.
 8. **build** (local): one table per wallet, `data/final/<wallet>.csv`.
 
+## Two later collections
+
+Collected in November 2026 with the same code, each into a folder of its own so the study's data is
+never touched (`TRADER_CONFIG` picks the config, `TRADER_DATA_DIR` the folder):
+
+| Config | What | Dune credits |
+|---|---|---|
+| `experiments/config_after_window.toml` | the weeks after the study window (21 Oct to 9 Nov), every study wallet, for scoring the finished playbooks on later time | about 2,600 |
+| `experiments/config_slow_traders.toml` | the study's weeks for the four slow traders (5yrg, pxgq, tried, sneakky), with skipped coins up to 3 days old and quiet up to 15 minutes | 1,684 |
+
+```bash
+TRADER_CONFIG=experiments/config_after_window.toml TRADER_DATA_DIR=<folder> .venv/Scripts/python -m collect.run
+TRADER_CONFIG=experiments/config_slow_traders.toml TRADER_DATA_DIR=<folder> .venv/Scripts/python -m collect.run --steps rows,details,codex,build
+.venv/Scripts/python -m study.rescore later --data <folder>   # or: wider
+```
+
+The slow-trader collection reuses the study's launch, trade and leader files (copy them into its folder
+first; only the rows differ). `study.rescore` writes `results/later_weeks.md` and `results/wider_set.md`.
+
 ## Preprocessing and what to know about it
 
 - **Pre-buy only.** Every feature describes the coin as it was just before the buy (earlier trades, including earlier in the same block). Outcome columns (`own_`, `after_`) are in the file but never offered as features. A shuffled-label test checks for leaks on every wallet.

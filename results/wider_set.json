@@ -1,0 +1,962 @@
+[
+  {
+    "wallet": "5yrg",
+    "runs": [
+      {
+        "condition": "single-prompt",
+        "stamp": "20261101-174506",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.442,
+          "recall": 0.4006
+        },
+        "holdout": {
+          "says_yes": 207,
+          "of_which_bought": 142,
+          "precision": 0.686,
+          "recall": 0.3524,
+          "lift": 7.5459,
+          "f1": 0.4656,
+          "unexplained_buys": 0.6476
+        },
+        "recovered": {
+          "says_yes": 52,
+          "of_which_bought": 9,
+          "precision": 0.1731,
+          "recall": 0.0542,
+          "lift": 1.9038,
+          "f1": 0.0826,
+          "unexplained_buys": 0.9458
+        },
+        "recovered_holdout": {
+          "says_yes": 17,
+          "of_which_bought": 1,
+          "precision": 0.0588,
+          "recall": 0.0196,
+          "lift": 0.6471,
+          "f1": 0.0294,
+          "unexplained_buys": 0.9804
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent",
+        "stamp": "20261102-040428",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.46,
+          "recall": 0.5227
+        },
+        "holdout": {
+          "says_yes": 268,
+          "of_which_bought": 192,
+          "precision": 0.7164,
+          "recall": 0.4764,
+          "lift": 7.8806,
+          "f1": 0.5723,
+          "unexplained_buys": 0.5236
+        },
+        "recovered": {
+          "says_yes": 46,
+          "of_which_bought": 22,
+          "precision": 0.4783,
+          "recall": 0.1325,
+          "lift": 5.2609,
+          "f1": 0.2075,
+          "unexplained_buys": 0.8675
+        },
+        "recovered_holdout": {
+          "says_yes": 16,
+          "of_which_bought": 8,
+          "precision": 0.5,
+          "recall": 0.1569,
+          "lift": 5.5,
+          "f1": 0.2388,
+          "unexplained_buys": 0.8431
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent-no-offchain",
+        "stamp": "20261102-040714",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.3974,
+          "recall": 0.6108
+        },
+        "holdout": {
+          "says_yes": 372,
+          "of_which_bought": 233,
+          "precision": 0.6263,
+          "recall": 0.5782,
+          "lift": 6.8898,
+          "f1": 0.6013,
+          "unexplained_buys": 0.4218
+        },
+        "recovered": {
+          "says_yes": 114,
+          "of_which_bought": 47,
+          "precision": 0.4123,
+          "recall": 0.2831,
+          "lift": 4.5351,
+          "f1": 0.3357,
+          "unexplained_buys": 0.7169
+        },
+        "recovered_holdout": {
+          "says_yes": 38,
+          "of_which_bought": 18,
+          "precision": 0.4737,
+          "recall": 0.3529,
+          "lift": 5.2105,
+          "f1": 0.4045,
+          "unexplained_buys": 0.6471
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent-no-copytrading",
+        "stamp": "20261102-041054",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.3736,
+          "recall": 0.6761
+        },
+        "holdout": {
+          "says_yes": 436,
+          "of_which_bought": 259,
+          "precision": 0.594,
+          "recall": 0.6427,
+          "lift": 6.5344,
+          "f1": 0.6174,
+          "unexplained_buys": 0.3573
+        },
+        "recovered": {
+          "says_yes": 154,
+          "of_which_bought": 61,
+          "precision": 0.3961,
+          "recall": 0.3675,
+          "lift": 4.3571,
+          "f1": 0.3813,
+          "unexplained_buys": 0.6325
+        },
+        "recovered_holdout": {
+          "says_yes": 47,
+          "of_which_bought": 21,
+          "precision": 0.4468,
+          "recall": 0.4118,
+          "lift": 4.9149,
+          "f1": 0.4286,
+          "unexplained_buys": 0.5882
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent",
+        "stamp": "20261102-041350",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.4711,
+          "recall": 0.5085
+        },
+        "holdout": {
+          "says_yes": 258,
+          "of_which_bought": 188,
+          "precision": 0.7287,
+          "recall": 0.4665,
+          "lift": 8.0155,
+          "f1": 0.5688,
+          "unexplained_buys": 0.5335
+        },
+        "recovered": {
+          "says_yes": 52,
+          "of_which_bought": 22,
+          "precision": 0.4231,
+          "recall": 0.1325,
+          "lift": 4.6538,
+          "f1": 0.2018,
+          "unexplained_buys": 0.8675
+        },
+        "recovered_holdout": {
+          "says_yes": 17,
+          "of_which_bought": 9,
+          "precision": 0.5294,
+          "recall": 0.1765,
+          "lift": 5.8235,
+          "f1": 0.2647,
+          "unexplained_buys": 0.8235
+        },
+        "problems": {}
+      }
+    ],
+    "baseline": {
+      "holdout": {
+        "auc": 0.9531,
+        "average_precision": 0.7485,
+        "picks_bought_coin": 0.7568,
+        "moments": 403,
+        "shuffled": {
+          "auc": 0.3859,
+          "average_precision": 0.0757,
+          "picks_bought_coin": 0.062,
+          "moments": 403
+        },
+        "precision_at_agent_recall": 0.837
+      },
+      "recovered_holdout": {
+        "auc": 0.8935,
+        "average_precision": 0.5858,
+        "picks_bought_coin": 0.6275,
+        "moments": 51,
+        "shuffled": {
+          "auc": 0.4277,
+          "average_precision": 0.0919,
+          "picks_bought_coin": 0.0784,
+          "moments": 51
+        }
+      }
+    },
+    "study": {
+      "set_aside": 516,
+      "moments_in_file": 1421,
+      "holdout_buys": 352,
+      "picks": 0.6307,
+      "shuffled_picks": 0.0938,
+      "holdout_groups": [
+        "2026-09-28/2026-10-04",
+        "2026-10-05/2026-10-11"
+      ]
+    },
+    "wider": {
+      "set_aside": 350,
+      "moments_in_file": 1421,
+      "holdout_groups": [
+        "2026-09-28/2026-10-04",
+        "2026-10-05/2026-10-11"
+      ],
+      "holdout_buys": 403,
+      "recovered_buys": 166,
+      "recovered_holdout_buys": 51,
+      "skipped_beyond_study": 0.6735
+    }
+  },
+  {
+    "wallet": "pxgq",
+    "runs": [
+      {
+        "condition": "agent",
+        "stamp": "20261102-044758",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.2962,
+          "recall": 0.3484
+        },
+        "holdout": {
+          "says_yes": 1002,
+          "of_which_bought": 418,
+          "precision": 0.4172,
+          "recall": 0.3271,
+          "lift": 4.5888,
+          "f1": 0.3667,
+          "unexplained_buys": 0.6729
+        },
+        "recovered": {
+          "says_yes": 91,
+          "of_which_bought": 26,
+          "precision": 0.2857,
+          "recall": 0.0815,
+          "lift": 3.1429,
+          "f1": 0.1268,
+          "unexplained_buys": 0.9185
+        },
+        "recovered_holdout": {
+          "says_yes": 29,
+          "of_which_bought": 3,
+          "precision": 0.1034,
+          "recall": 0.0345,
+          "lift": 1.1379,
+          "f1": 0.0517,
+          "unexplained_buys": 0.9655
+        },
+        "problems": {}
+      },
+      {
+        "condition": "single-prompt",
+        "stamp": "20261102-045100",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.4062,
+          "recall": 0.1763
+        },
+        "holdout": {
+          "says_yes": 404,
+          "of_which_bought": 212,
+          "precision": 0.5248,
+          "recall": 0.1659,
+          "lift": 5.7723,
+          "f1": 0.2521,
+          "unexplained_buys": 0.8341
+        },
+        "recovered": {
+          "says_yes": 56,
+          "of_which_bought": 26,
+          "precision": 0.4643,
+          "recall": 0.0815,
+          "lift": 5.1071,
+          "f1": 0.1387,
+          "unexplained_buys": 0.9185
+        },
+        "recovered_holdout": {
+          "says_yes": 15,
+          "of_which_bought": 2,
+          "precision": 0.1333,
+          "recall": 0.023,
+          "lift": 1.4667,
+          "f1": 0.0392,
+          "unexplained_buys": 0.977
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent-no-offchain",
+        "stamp": "20261102-045207",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.3112,
+          "recall": 0.4568
+        },
+        "holdout": {
+          "says_yes": 1230,
+          "of_which_bought": 548,
+          "precision": 0.4455,
+          "recall": 0.4288,
+          "lift": 4.9008,
+          "f1": 0.437,
+          "unexplained_buys": 0.5712
+        },
+        "recovered": {
+          "says_yes": 133,
+          "of_which_bought": 41,
+          "precision": 0.3083,
+          "recall": 0.1285,
+          "lift": 3.391,
+          "f1": 0.1814,
+          "unexplained_buys": 0.8715
+        },
+        "recovered_holdout": {
+          "says_yes": 45,
+          "of_which_bought": 4,
+          "precision": 0.0889,
+          "recall": 0.046,
+          "lift": 0.9778,
+          "f1": 0.0606,
+          "unexplained_buys": 0.954
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent-no-copytrading",
+        "stamp": "20261102-045524",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.2563,
+          "recall": 0.4341
+        },
+        "holdout": {
+          "says_yes": 1557,
+          "of_which_bought": 532,
+          "precision": 0.3417,
+          "recall": 0.4163,
+          "lift": 3.7585,
+          "f1": 0.3753,
+          "unexplained_buys": 0.5837
+        },
+        "recovered": {
+          "says_yes": 239,
+          "of_which_bought": 79,
+          "precision": 0.3305,
+          "recall": 0.2476,
+          "lift": 3.636,
+          "f1": 0.2831,
+          "unexplained_buys": 0.7524
+        },
+        "recovered_holdout": {
+          "says_yes": 75,
+          "of_which_bought": 15,
+          "precision": 0.2,
+          "recall": 0.1724,
+          "lift": 2.2,
+          "f1": 0.1852,
+          "unexplained_buys": 0.8276
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent",
+        "stamp": "20261102-045817",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.3049,
+          "recall": 0.3778
+        },
+        "holdout": {
+          "says_yes": 1096,
+          "of_which_bought": 458,
+          "precision": 0.4179,
+          "recall": 0.3584,
+          "lift": 4.5967,
+          "f1": 0.3859,
+          "unexplained_buys": 0.6416
+        },
+        "recovered": {
+          "says_yes": 164,
+          "of_which_bought": 56,
+          "precision": 0.3415,
+          "recall": 0.1755,
+          "lift": 3.7561,
+          "f1": 0.2319,
+          "unexplained_buys": 0.8245
+        },
+        "recovered_holdout": {
+          "says_yes": 53,
+          "of_which_bought": 8,
+          "precision": 0.1509,
+          "recall": 0.092,
+          "lift": 1.6604,
+          "f1": 0.1143,
+          "unexplained_buys": 0.908
+        },
+        "problems": {}
+      }
+    ],
+    "baseline": {
+      "holdout": {
+        "auc": 0.913,
+        "average_precision": 0.5918,
+        "picks_bought_coin": 0.608,
+        "moments": 1278,
+        "shuffled": {
+          "auc": 0.4742,
+          "average_precision": 0.086,
+          "picks_bought_coin": 0.0829,
+          "moments": 1278
+        },
+        "precision_at_agent_recall": 0.7244
+      },
+      "recovered_holdout": {
+        "auc": 0.7711,
+        "average_precision": 0.2715,
+        "picks_bought_coin": 0.2529,
+        "moments": 87,
+        "shuffled": {
+          "auc": 0.5353,
+          "average_precision": 0.1027,
+          "picks_bought_coin": 0.1034,
+          "moments": 87
+        }
+      }
+    },
+    "study": {
+      "set_aside": 2165,
+      "moments_in_file": 5839,
+      "holdout_buys": 1191,
+      "picks": 0.5424,
+      "shuffled_picks": 0.0688,
+      "holdout_groups": [
+        "2026-09-28/2026-10-04",
+        "2026-10-05/2026-10-11"
+      ]
+    },
+    "wider": {
+      "set_aside": 1846,
+      "moments_in_file": 5839,
+      "holdout_groups": [
+        "2026-09-28/2026-10-04",
+        "2026-10-05/2026-10-11"
+      ],
+      "holdout_buys": 1278,
+      "recovered_buys": 319,
+      "recovered_holdout_buys": 87,
+      "skipped_beyond_study": 0.4751
+    }
+  },
+  {
+    "wallet": "tried",
+    "runs": [
+      {
+        "condition": "single-prompt",
+        "stamp": "20261102-154628",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.6875,
+          "recall": 0.5366
+        },
+        "holdout": {
+          "says_yes": 27,
+          "of_which_bought": 22,
+          "precision": 0.8148,
+          "recall": 0.4681,
+          "lift": 8.963,
+          "f1": 0.5946,
+          "unexplained_buys": 0.5319
+        },
+        "recovered": {
+          "says_yes": 0,
+          "of_which_bought": 0,
+          "precision": null,
+          "recall": 0.0,
+          "lift": null,
+          "f1": 0.0,
+          "unexplained_buys": 1.0
+        },
+        "recovered_holdout": {
+          "says_yes": 0,
+          "of_which_bought": 0,
+          "precision": null,
+          "recall": 0.0,
+          "lift": null,
+          "f1": 0.0,
+          "unexplained_buys": 1.0
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent",
+        "stamp": "20261102-164300",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.6829,
+          "recall": 0.6829
+        },
+        "holdout": {
+          "says_yes": 35,
+          "of_which_bought": 29,
+          "precision": 0.8286,
+          "recall": 0.617,
+          "lift": 9.1143,
+          "f1": 0.7073,
+          "unexplained_buys": 0.383
+        },
+        "recovered": {
+          "says_yes": 1,
+          "of_which_bought": 1,
+          "precision": 1.0,
+          "recall": 0.1667,
+          "lift": 11.0,
+          "f1": 0.2858,
+          "unexplained_buys": 0.8333
+        },
+        "recovered_holdout": {
+          "says_yes": 1,
+          "of_which_bought": 1,
+          "precision": 1.0,
+          "recall": 0.1667,
+          "lift": 11.0,
+          "f1": 0.2858,
+          "unexplained_buys": 0.8333
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent-no-offchain",
+        "stamp": "20261102-164534",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.5833,
+          "recall": 0.6829
+        },
+        "holdout": {
+          "says_yes": 38,
+          "of_which_bought": 29,
+          "precision": 0.7632,
+          "recall": 0.617,
+          "lift": 8.3947,
+          "f1": 0.6824,
+          "unexplained_buys": 0.383
+        },
+        "recovered": {
+          "says_yes": 1,
+          "of_which_bought": 1,
+          "precision": 1.0,
+          "recall": 0.1667,
+          "lift": 11.0,
+          "f1": 0.2858,
+          "unexplained_buys": 0.8333
+        },
+        "recovered_holdout": {
+          "says_yes": 1,
+          "of_which_bought": 1,
+          "precision": 1.0,
+          "recall": 0.1667,
+          "lift": 11.0,
+          "f1": 0.2858,
+          "unexplained_buys": 0.8333
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent-no-copytrading",
+        "stamp": "20261102-164817",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.8214,
+          "recall": 0.561
+        },
+        "holdout": {
+          "says_yes": 26,
+          "of_which_bought": 23,
+          "precision": 0.8846,
+          "recall": 0.4894,
+          "lift": 9.7308,
+          "f1": 0.6302,
+          "unexplained_buys": 0.5106
+        },
+        "recovered": {
+          "says_yes": 0,
+          "of_which_bought": 0,
+          "precision": null,
+          "recall": 0.0,
+          "lift": null,
+          "f1": 0.0,
+          "unexplained_buys": 1.0
+        },
+        "recovered_holdout": {
+          "says_yes": 0,
+          "of_which_bought": 0,
+          "precision": null,
+          "recall": 0.0,
+          "lift": null,
+          "f1": 0.0,
+          "unexplained_buys": 1.0
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent",
+        "stamp": "20261102-165030",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.6944,
+          "recall": 0.6098
+        },
+        "holdout": {
+          "says_yes": 31,
+          "of_which_bought": 25,
+          "precision": 0.8065,
+          "recall": 0.5319,
+          "lift": 8.871,
+          "f1": 0.641,
+          "unexplained_buys": 0.4681
+        },
+        "recovered": {
+          "says_yes": 0,
+          "of_which_bought": 0,
+          "precision": null,
+          "recall": 0.0,
+          "lift": null,
+          "f1": 0.0,
+          "unexplained_buys": 1.0
+        },
+        "recovered_holdout": {
+          "says_yes": 0,
+          "of_which_bought": 0,
+          "precision": null,
+          "recall": 0.0,
+          "lift": null,
+          "f1": 0.0,
+          "unexplained_buys": 1.0
+        },
+        "problems": {}
+      }
+    ],
+    "baseline": {
+      "holdout": {
+        "auc": 0.9813,
+        "average_precision": 0.8895,
+        "picks_bought_coin": 0.9149,
+        "moments": 47,
+        "shuffled": {
+          "auc": 0.5392,
+          "average_precision": 0.1179,
+          "picks_bought_coin": 0.1489,
+          "moments": 47
+        },
+        "precision_at_agent_recall": 0.931
+      },
+      "recovered_holdout": {
+        "auc": 0.8778,
+        "average_precision": 0.5241,
+        "picks_bought_coin": 0.6667,
+        "moments": 6,
+        "shuffled": {
+          "auc": 0.4056,
+          "average_precision": 0.0841,
+          "picks_bought_coin": 0.0,
+          "moments": 6
+        }
+      }
+    },
+    "study": {
+      "set_aside": 57,
+      "moments_in_file": 199,
+      "holdout_buys": 41,
+      "picks": 0.9268,
+      "shuffled_picks": 0.0488,
+      "holdout_groups": [
+        "2026-09-07/2026-09-13",
+        "2026-10-19/2026-10-25"
+      ]
+    },
+    "wider": {
+      "set_aside": 51,
+      "moments_in_file": 199,
+      "holdout_groups": [
+        "2026-09-07/2026-09-13",
+        "2026-10-19/2026-10-25"
+      ],
+      "holdout_buys": 47,
+      "recovered_buys": 6,
+      "recovered_holdout_buys": 6,
+      "skipped_beyond_study": 0.4909
+    }
+  },
+  {
+    "wallet": "sneakky",
+    "runs": [
+      {
+        "condition": "single-prompt",
+        "stamp": "20261102-155654",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.7347,
+          "recall": 0.6207
+        },
+        "holdout": {
+          "says_yes": 42,
+          "of_which_bought": 39,
+          "precision": 0.9286,
+          "recall": 0.6094,
+          "lift": 10.2143,
+          "f1": 0.7359,
+          "unexplained_buys": 0.3906
+        },
+        "recovered": {
+          "says_yes": 10,
+          "of_which_bought": 8,
+          "precision": 0.8,
+          "recall": 0.381,
+          "lift": 8.8,
+          "f1": 0.5162,
+          "unexplained_buys": 0.619
+        },
+        "recovered_holdout": {
+          "says_yes": 4,
+          "of_which_bought": 3,
+          "precision": 0.75,
+          "recall": 0.5,
+          "lift": 8.25,
+          "f1": 0.6,
+          "unexplained_buys": 0.5
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent",
+        "stamp": "20261102-165334",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.5921,
+          "recall": 0.7759
+        },
+        "holdout": {
+          "says_yes": 62,
+          "of_which_bought": 49,
+          "precision": 0.7903,
+          "recall": 0.7656,
+          "lift": 8.6935,
+          "f1": 0.7778,
+          "unexplained_buys": 0.2344
+        },
+        "recovered": {
+          "says_yes": 21,
+          "of_which_bought": 13,
+          "precision": 0.619,
+          "recall": 0.619,
+          "lift": 6.8095,
+          "f1": 0.619,
+          "unexplained_buys": 0.381
+        },
+        "recovered_holdout": {
+          "says_yes": 7,
+          "of_which_bought": 4,
+          "precision": 0.5714,
+          "recall": 0.6667,
+          "lift": 6.2857,
+          "f1": 0.6154,
+          "unexplained_buys": 0.3333
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent-no-offchain",
+        "stamp": "20261102-165627",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.6949,
+          "recall": 0.7069
+        },
+        "holdout": {
+          "says_yes": 50,
+          "of_which_bought": 44,
+          "precision": 0.88,
+          "recall": 0.6875,
+          "lift": 9.68,
+          "f1": 0.7719,
+          "unexplained_buys": 0.3125
+        },
+        "recovered": {
+          "says_yes": 11,
+          "of_which_bought": 8,
+          "precision": 0.7273,
+          "recall": 0.381,
+          "lift": 8.0,
+          "f1": 0.5,
+          "unexplained_buys": 0.619
+        },
+        "recovered_holdout": {
+          "says_yes": 4,
+          "of_which_bought": 3,
+          "precision": 0.75,
+          "recall": 0.5,
+          "lift": 8.25,
+          "f1": 0.6,
+          "unexplained_buys": 0.5
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent-no-copytrading",
+        "stamp": "20261102-165926",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.5875,
+          "recall": 0.8103
+        },
+        "holdout": {
+          "says_yes": 65,
+          "of_which_bought": 52,
+          "precision": 0.8,
+          "recall": 0.8125,
+          "lift": 8.8,
+          "f1": 0.8062,
+          "unexplained_buys": 0.1875
+        },
+        "recovered": {
+          "says_yes": 21,
+          "of_which_bought": 13,
+          "precision": 0.619,
+          "recall": 0.619,
+          "lift": 6.8095,
+          "f1": 0.619,
+          "unexplained_buys": 0.381
+        },
+        "recovered_holdout": {
+          "says_yes": 8,
+          "of_which_bought": 5,
+          "precision": 0.625,
+          "recall": 0.8333,
+          "lift": 6.875,
+          "f1": 0.7143,
+          "unexplained_buys": 0.1667
+        },
+        "problems": {}
+      },
+      {
+        "condition": "agent",
+        "stamp": "20261102-170126",
+        "seed": 0,
+        "study_holdout": {
+          "precision": 0.6049,
+          "recall": 0.8448
+        },
+        "holdout": {
+          "says_yes": 64,
+          "of_which_bought": 52,
+          "precision": 0.8125,
+          "recall": 0.8125,
+          "lift": 8.9375,
+          "f1": 0.8125,
+          "unexplained_buys": 0.1875
+        },
+        "recovered": {
+          "says_yes": 19,
+          "of_which_bought": 8,
+          "precision": 0.4211,
+          "recall": 0.381,
+          "lift": 4.6316,
+          "f1": 0.4,
+          "unexplained_buys": 0.619
+        },
+        "recovered_holdout": {
+          "says_yes": 5,
+          "of_which_bought": 3,
+          "precision": 0.6,
+          "recall": 0.5,
+          "lift": 6.6,
+          "f1": 0.5455,
+          "unexplained_buys": 0.5
+        },
+        "problems": {}
+      }
+    ],
+    "baseline": {
+      "holdout": {
+        "auc": 0.9936,
+        "average_precision": 0.9352,
+        "picks_bought_coin": 0.9531,
+        "moments": 64,
+        "shuffled": {
+          "auc": 0.4994,
+          "average_precision": 0.0873,
+          "picks_bought_coin": 0.0781,
+          "moments": 64
+        },
+        "precision_at_agent_recall": 0.9107
+      },
+      "recovered_holdout": {
+        "auc": 0.9833,
+        "average_precision": 0.8,
+        "picks_bought_coin": 0.8333,
+        "moments": 6,
+        "shuffled": {
+          "auc": 0.3583,
+          "average_precision": 0.0797,
+          "picks_bought_coin": 0.0,
+          "moments": 6
+        }
+      }
+    },
+    "study": {
+      "set_aside": 105,
+      "moments_in_file": 359,
+      "holdout_buys": 58,
+      "picks": 0.8448,
+      "shuffled_picks": 0.0345,
+      "holdout_groups": [
+        "2026-09-28/2026-10-04",
+        "2026-10-05/2026-10-11"
+      ]
+    },
+    "wider": {
+      "set_aside": 84,
+      "moments_in_file": 359,
+      "holdout_groups": [
+        "2026-09-28/2026-10-04",
+        "2026-10-05/2026-10-11"
+      ],
+      "holdout_buys": 64,
+      "recovered_buys": 21,
+      "recovered_holdout_buys": 6,
+      "skipped_beyond_study": 0.7156
+    }
+  }
+]

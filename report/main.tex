@@ -175,7 +175,8 @@ skipped coins come only from the launch list and must have traded in the last mi
 older than every skipped coin, with no launch on record, with no trade before the buy, or quiet for
 longer than any skipped coin is told apart by construction. Such moments are dropped from training and
 scoring and reported (Table~\ref{tab:wallets}): 5--8\% for most wallets, but 29--37\% for the slower
-traders (5yrg, pxgq, tried, sneakky), which buy older coins than this design compares.
+traders (5yrg, pxgq, tried, sneakky), which buy older coins than this design compares. A wider pool of
+skipped coins brings back only part of them (Sec.~\ref{sec:followup}).
 
 \subsection{Audit}
 Before any study run, an automated audit checks each wallet's file: Dune's coverage of the wallet's
@@ -466,6 +467,20 @@ that were weak in training (56\% precision, 64\% recall) or keeping only coins b
 then'', the question XGBoost's picks answer, and it compares a coin only with the study's sample of about
 ten comparable coins, not with everything the trader could see.
 
+\textbf{A wider comparison set for the slow traders.} We collected the four slow traders' weeks again with
+skipped coins up to three days old (the study: one) and quiet up to 15 minutes (the study: 60~s), 1,684 Dune
+credits. The share of buys set aside falls only from 29--37\% to 23--32\% (5yrg: 36\% to 25\%). What
+remains is mostly not about the window: coins with no launch on record (8--12\% of every wallet's buys),
+buys before any recorded trade (13\% of pxgq's) and coins older than three days (7--13\% for 5yrg, sneakky
+and tried). Scored as submitted, the playbooks' held-out precision rises (5yrg 47\% to 72\%, pxgq 30\% to
+42\%, tried 69\% to 82\%, sneakky 60\% to 80\%), and XGBoost refitted on the new set rises too (5yrg 63\% to
+76\% picks). Neither explains more. The bought coins are the same, but 48--72\% of the new skipped coins are
+older or quieter than any the study compared with, and such coins are easy to reject. The buys the study
+had set aside are mostly missed: the playbooks catch 13\% of them for 5yrg and pxgq (50\% for sneakky),
+so they are a separate habit the rules do not describe. A score depends on what it is compared with; for
+these traders a fair set would draw skipped coins to match the bought coins' age and activity rather
+than widen the pool, and the coins without a launch on record need launch lists from more sources.
+
 \section{Limitations}
 \emph{Coverage.} Dune does not decode a newer Solana transaction format, so up to 7.5\% of a wallet's first
 buys are missing; missing buys almost never appear as skipped coins, but the playbooks are learned
@@ -474,7 +489,8 @@ is gone: for about a quarter of skipped coins and a fifth to over half of bought
 tools the wallets favour delete old files; a link checked on 479 coins was never newer than the launch file, but this is not
 proof for all. Holders are counted from trades, missing transfers between wallets. \emph{Design.} Age
 matching is one-sided, so for slow traders coin age and what goes with it separate bought from skipped
-partly by construction; a per-wallet alive window would help them. At the other end, a launch snipe's
+partly by construction; widening the pool of skipped coins recovers few of their buys and makes the
+comparison easier (Sec.~\ref{sec:followup}). At the other end, a launch snipe's
 skipped coins are almost never in their own launch block, so ``bought in the launch block'' scores well
 for the sniper bot partly by construction (the agent flagged this itself, Sec.~\ref{sec:cases}). \emph{Evaluation.} Two held-out
 weeks per wallet, one split seed, two runs of the full agent and one of each other condition, one model;
@@ -496,8 +512,9 @@ largest remaining gaps are in the data rather than the agent: short rules sit at
 further sources of public information (the image and tweet the proposal listed as extensions among them)
 add nothing, and the human buys left unexplained are where reasons outside the chain would have to come
 from. Choosing one coin per moment raises human precision to 69\% without another run. Next steps, in order:
-the agent without its \texttt{evaluate} tool, to test whether testing rules is what lifts recall; a
-per-wallet comparison set for slow traders; cheaper models, for the trade-off between quality and cost;
+the agent without its \texttt{evaluate} tool, to test whether testing rules is what lifts recall;
+for slow traders, skipped coins drawn to match the bought coins' age and activity, and launch lists from
+more sources; cheaper models, for the trade-off between quality and cost;
 more runs per condition to separate ablation effects from run variance; and a small study with traders on
 whether the playbooks change their decisions.
 

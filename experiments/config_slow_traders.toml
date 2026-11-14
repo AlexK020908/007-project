@@ -1,0 +1,95 @@
+# The four slow traders (5yrg, pxgq, tried, sneakky) with a comparison set built for them, the report's
+# second next step. In the study a third of their buys were set aside: skipped coins were at most a day
+# old (the skip window's cap) and must have traded in the last 60 s, while these wallets often buy older
+# or quieter coins. Here each wallet's skipped coins may be up to 3 days old (skip_window_seconds) and
+# quiet up to 15 minutes (alive_seconds, a wallet's own value over [sampling]'s). Everything else is as in
+# experiments/config.toml (every setting is explained there). Collect into a folder of its own:
+#   TRADER_CONFIG=experiments/config_slow_traders.toml TRADER_DATA_DIR=<another folder> python -m collect.run --steps rows,details,codex,build
+# with the study's launches, trades and leaders files in that folder (they are the same).
+
+[window]
+start = "2026-08-24"
+end = "2026-10-21"
+
+[sampling]
+skipped_per_buy = 10
+alive_seconds = 60
+match_age = true
+seed = "e6998"
+
+[history]
+coin_hours = 24
+launches_days = 30
+exit_hours = 24
+
+[dune]
+performance = "medium"
+max_credits_per_run = 2800
+max_credits_per_wallet = 1200
+curve_projects = ["pumpdotfun"]
+amm_projects = ["pumpswap"]
+waiters = true
+
+[copytrading]
+min_leader_sol = 0.5
+follow_slots = 1
+
+[similarity]
+url = "https://openrouter.ai/api/v1/embeddings"
+model = "openai/text-embedding-3-small"
+dims = 256
+meta_threshold = 0.75
+vamp_threshold = 0.85
+qdrant_url = "http://127.0.0.1:6333"
+qdrant_collection = "launches"
+
+[verify]
+sample_days = 90
+
+[[wallets]]
+name = "5yrg"
+kind = "human"
+address = "5YRgrP3mjGzrzirYYN5HAQH19cTYREYwGxW6XRJQUzij"
+skip_window_seconds = 259200
+alive_seconds = 900
+
+[[wallets]]
+name = "pxgq"
+kind = "human"
+address = "pXGQ6J2ziRCvmYSLTT55FASf2jSHeCD6gju5xka31yV"
+skip_window_seconds = 259200
+alive_seconds = 900
+
+[[wallets]]
+name = "tried"
+kind = "human"
+address = "4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS"
+skip_window_seconds = 259200
+alive_seconds = 900
+
+[[wallets]]
+name = "sneakky"
+kind = "human"
+address = "FfztZq1outrYfyYbKw5P4LGo4xUc4XYEdf7o91UdS7qu"
+skip_window_seconds = 259200
+alive_seconds = 900
+
+[[known]]
+name = "decu"
+address = "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9"
+
+[[known]]
+name = "truno"
+address = "ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT"
+
+[[known]]
+name = "cented"
+address = "CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o"
+
+[[known]]
+name = "fhbh_copybot"
+address = "Fhbh1DTUDKt6qu9zVg8Q5VgnZa1WWWbxBxG6pCoJoggA"
+
+[[known]]
+name = "9qz7"
+address = "9qz7cWBqYBP2TnGfzMmxX64G4PQip7HtogjPBBnMhWpw"

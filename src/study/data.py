@@ -68,11 +68,12 @@ def comparable(df):
     return keep.to_numpy(), len(drop), int(bought.sum()), float(cap) if pd.notna(cap) else None
 
 
-def prepare(wallet, seed=0):
+def prepare(wallet, seed=0, path=None):
     """The wallet's rows, its training and held-out masks, and the columns the study adds from training
     time only. Returns (df, train, holdout, unit, held groups). Moments no skipped coin could match are
-    set aside first (see comparable); df.attrs says how many."""
-    df = load(path_for(wallet))
+    set aside first (see comparable); df.attrs says how many. path: another table of the wallet's (a
+    later collection's), else its file in DATA_DIR."""
+    df = load(path or path_for(wallet))
     keep, outside, moments, cap = comparable(df)
     df = df[keep].reset_index(drop=True).copy()  # one block per type, so adding columns stays fast
     df.attrs.update({"moments_set_aside": outside, "moments_in_file": moments, "oldest_skipped_s": cap})

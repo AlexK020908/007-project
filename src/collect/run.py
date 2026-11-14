@@ -164,11 +164,12 @@ def sql_text(value):
     return f"'{value}'" if value and ADDRESS.match(value) else "''"
 
 
-def pairs_sql(cfg, c0, c1, firsts):
-    """firsts: one batch of (coin, ord, epoch, window)."""
+def pairs_sql(cfg, c0, c1, firsts, alive=None):
+    """firsts: one batch of (coin, ord, epoch, window). alive: a wallet's own alive_seconds, else [sampling]'s."""
     h, s, d = cfg["history"], cfg["sampling"], cfg["dune"]
+    alive = alive or s["alive_seconds"]
     longest = max((f[3] for f in firsts), default=60)
-    scan0 = c0 - timedelta(seconds=s["alive_seconds"] + 60)
+    scan0 = c0 - timedelta(seconds=alive + 60)
     launches0 = min(c0 - timedelta(days=h["launches_days"]), c0 - timedelta(seconds=longest + 60))
     return render("pairs.sql", {
         "FIRSTS": ", ".join(f"({sql_text(c)}, {o}, {e}, {w})" for c, o, e, w in firsts) or "('', 0, 0, 60)",
@@ -176,7 +177,7 @@ def pairs_sql(cfg, c0, c1, firsts):
         "MONTH0": month(scan0), "MONTH1": month(c1), "DATE0": day(scan0), "DATE1": day(c1),
         "PROJECTS": quoted(d["curve_projects"] + d["amm_projects"]),
         "OVERSAMPLE": 3 * s["skipped_per_buy"],
-        "ALIVE": s["alive_seconds"],
+        "ALIVE": int(alive),
         "SEED": s["seed"],
     })
 
@@ -392,7 +393,8 @@ def rows_step(runner, cfg, wallet, c0, c1, skip_window, own, folder, rows_path):
     pairs = []
     for part, k in enumerate(range(0, max(1, len(firsts)), PAIRS_BATCH), 1):
         path = os.path.join(folder, f"pairs_{tag}_{part}.csv")
-        runner.query(f"pairs {span[0]} to {span[1]} part {part}", pairs_sql(cfg, c0, c1, firsts[k:k + PAIRS_BATCH]),
+        runner.query(f"pairs {span[0]} to {span[1]} part {part}",
+                     pairs_sql(cfg, c0, c1, firsts[k:k + PAIRS_BATCH], wallet.get("alive_seconds")),
                      path, wallet["name"], span)
         if show:
             break

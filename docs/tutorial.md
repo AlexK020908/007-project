@@ -23,7 +23,7 @@ cd trader-strategy-agent
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .          # makes src/ importable: python -m study..., python -m collect...
-.venv\Scripts\python -m pytest                    # 37 tests, about 25 s; all should pass
+.venv\Scripts\python -m pytest                    # 38 tests, about 25 s; all should pass
 ```
 
 The tests use made-up data and the shipped sample wallet only: no keys, no network. One of them

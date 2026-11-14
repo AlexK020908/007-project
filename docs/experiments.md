@@ -139,7 +139,30 @@ which here are the study's sample of about ten comparable coins, not everything 
 Not run: letting the agent compare coins within a moment while it writes rules, so it chooses its own
 tie-break (about $6 for one run per human wallet).
 
-### 7. Earlier, on decu only (before the main study; notes in the original working folder)
+### 7. A wider comparison set for the slow traders: few buys back, and an easier comparison (1,684 Dune credits)
+`experiments/config_slow_traders.toml`, then `python -m study.rescore wider --data <folder>` → `results/wider_set.md`
+
+The four slow traders' study weeks collected again with skipped coins up to 3 days old (study: 1 day) and
+quiet up to 15 minutes (study: 60 s); the bought coins are the same. Playbooks scored as submitted;
+XGBoost refitted.
+
+| Wallet | Set aside | New skipped coins older or quieter than any in the study | Agent P | R | Recovered buys the playbooks catch | XGBoost picks |
+|---|---|---|---|---|---|---|
+| 5yrg | 36% → 25% | 67% | 47% → 72% | 52% → 47% | 13% of 166 | 63% → 76% |
+| pxgq | 37% → 32% | 48% | 30% → 42% | 36% → 34% | 13% of 319 | 54% → 61% |
+| tried | 29% → 26% | 49% | 69% → 82% | 65% → 57% | 8% of 6 | 93% → 91% |
+| sneakky | 29% → 23% | 72% | 60% → 80% | 81% → 79% | 50% of 21 | 84% → 95% |
+
+- Few buys come back. What stays set aside is mostly not about the window: coins with no launch on record
+  (8–12% of every wallet's buys), buys before any recorded trade (13% of pxgq's), coins older than 3 days
+  (7–13% for 5yrg, sneakky, tried).
+- Precision rises, but not because the playbooks explain more: about half to two thirds of the skipped
+  coins are now older or quieter than anything the study compared with, and those are easy to reject.
+- The recovered buys are a separate habit: the playbooks, written without them, catch 13% for 5yrg and pxgq.
+- Not run: the agent on this set (~$5). Its precision would be on an easier comparison and not comparable
+  with the study's. A fair set would draw skipped coins to match the bought coins' age and activity.
+
+### Earlier, on decu only (before the main study; notes in the original working folder)
 - Social features (tweet text, author activity) added nothing to the model; the tweet's age and whether
   the wallet had bought from the tweet's author before did help the rules.
 - "Model picks, rules explain": XGBoost as the picker reached 78% precision at 82% recall on decu, better
@@ -163,7 +186,7 @@ Rank weighs what each would show for the report and presentation against its cos
 | 2 | **Would following a playbook make money?** | The `after_` columns (price 5 min and 1 h later) are already collected; never computed for the final playbooks | free | Practical impact: whether the rules pick coins that go up, against all skipped coins and against the wallet's own picks |
 | 3 | **Cheaper models (Sonnet 5.5, Haiku 5.5)** | Cost per run is $0.61 on Opus 5.5; the course grades resource efficiency | ~$3–8 | The quality/cost trade-off: can a smaller model write rules as good? |
 | 4 | **Precision-first playbooks: done (analysis 6)** | Broad catch-all rules lower precision (3vun 43%) | free | Dropping weak rules does not help (56% / 64%); one pick per moment does: humans 55% → 69% precision, recall 68% → 57% |
-| 5 | **Fairer comparison for slow traders (5yrg, pxgq)** | 36–37% of their buys set aside; even XGBoost is weak on them (63%, 54%); skipped coins are matched by age on one side only and must have traded in the last 60 s | Dune ~300–600 credits + ~$6 of reruns | Whether these two wallets are hard or just badly compared |
+| 5 | **Fairer comparison for slow traders: done (analysis 7)** | 36–37% of their buys set aside; even XGBoost is weak on them (63%, 54%); skipped coins are matched by age on one side only and must have traded in the last 60 s | 1,684 Dune credits | A wider pool brings back few buys (36% → 25% set aside at best) and makes the comparison easier; matching skipped coins to the bought coins' age and activity is the next try |
 | 6 | **Candidate features, one at a time** | The human gap (about 30% of buys unexplained even by XGBoost) may be information we have not collected; 17 candidates below | from free to heavy Dune; each tested with XGBoost first | Which information, if any, explains more of human buying |
 | 7 | **Stability over time** | Strategies drift; we hold out random weeks | free for XGBoost; ~$ for the agent | Train on early weeks, test on late weeks; how fast a playbook goes stale |
 | 8 | **More runs and split seeds** | Two runs differ by up to 14 points of precision; some ablation effects are that size | ~$20–40 | Firm ablation conclusions for 3pwx, fhbh, tried |

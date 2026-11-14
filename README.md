@@ -50,13 +50,16 @@ src/
   study/                the study: data split, the agent's 7 MCP tools, sandbox, agent loop, judge, XGBoost,
                         run_all, evaluation, uncertainty, figures, report tables, demo steps, the buys behind
                         a playbook (examples); the follow-ups
-                        rules_vs_model, distill_test, feature_test and playbook_variants
+                        rules_vs_model, distill_test, feature_test, playbook_variants, and rescore (the
+                        finished playbooks on later weeks and on the slow traders' wider comparison set)
   project_paths.py      every path (config, .env, data, results)
 demo/
   app.py                the demo: an address in, a playbook out (CLI)
   sample_inputs.json    the study's wallets; 'tried' ships with its data
 experiments/
   config.toml           the experiment settings: wallets and their kinds, window, sampling, Dune credit caps
+  config_after_window.toml, config_slow_traders.toml
+                        the two later collections: the weeks after the window; a wider comparison set
   run_study.py          every condition for every wallet (baselines, agent x2, single prompt, ablations)
   evaluate.py           rebuilds every result: table, 95% ranges and tests, figures, report tables
 results/                every run: playbooks, transcripts, tool calls, costs; evaluation.md, uncertainty.md, figures/
@@ -72,8 +75,8 @@ docs/
   experiments.md        follow-up analyses (what we tried, what it showed) and what to explore next
 report/                 the final report (IEEE LaTeX; compile main.tex on Overleaf)
 slides/
-  presentation.pdf      the presentation slides (15 slides)
-tests/                  37 tests: collector, audit, study harness, and a demo smoke test
+  presentation.pdf      the presentation slides (16 slides)
+tests/                  38 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
   sample/               one complete wallet (tried), so the demo and tests run without data keys
@@ -85,7 +88,7 @@ data/
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .
-.venv\Scripts\python -m pytest                      # 37 tests, ~25 s
+.venv\Scripts\python -m pytest                      # 38 tests, ~25 s
 .venv\Scripts\python demo/app.py --sample --fake    # the demo, no key and no cost (~25 s)
 ```
 

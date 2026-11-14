@@ -1,0 +1,129 @@
+# The weeks after the study window (2026-10-21 onward), for scoring the study's finished playbooks on time
+# that came after everything they were written and tested on. Same wallets and settings as
+# experiments/config.toml (every setting is explained there); only the dates and the credit caps differ.
+# Collect into a folder of its own, so the study's data is never touched:
+#   TRADER_CONFIG=experiments/config_after_window.toml TRADER_DATA_DIR=<another folder> python -m collect.run
+# To extend it later, move [window] end (a Monday) and run again: finished weeks are reused.
+
+[window]
+start = "2026-10-21"
+end = "2026-11-09"
+
+[sampling]
+skipped_per_buy = 10
+alive_seconds = 60
+match_age = true
+seed = "e6998"
+
+[history]
+coin_hours = 24
+launches_days = 30
+exit_hours = 24
+
+[dune]
+performance = "medium"
+max_credits_per_run = 5000
+max_credits_per_wallet = 1500
+curve_projects = ["pumpdotfun"]
+amm_projects = ["pumpswap"]
+waiters = true
+
+[copytrading]
+min_leader_sol = 0.5
+follow_slots = 1
+
+[similarity]
+url = "https://openrouter.ai/api/v1/embeddings"
+model = "openai/text-embedding-3-small"
+dims = 256
+meta_threshold = 0.75
+vamp_threshold = 0.85
+qdrant_url = "http://127.0.0.1:6333"
+qdrant_collection = "launches"
+
+[verify]
+sample_days = 90
+
+[[wallets]]
+name = "decu"
+kind = "human"
+address = "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9"
+
+[[wallets]]
+name = "5yrg"
+kind = "human"
+address = "5YRgrP3mjGzrzirYYN5HAQH19cTYREYwGxW6XRJQUzij"
+
+[[wallets]]
+name = "3pwx"
+kind = "human"
+address = "3PwXa9BRA2sUdjtcGxs4bVLBau2dHTuZwtb6CbpTpdvA"
+
+[[wallets]]
+name = "3vun"
+kind = "human"
+address = "3VUNtVtjjx5ckUojT7UocJ5fbuAJRsNUXNfTBnPte9vC"
+
+[[wallets]]
+name = "pxgq"
+kind = "human"
+address = "pXGQ6J2ziRCvmYSLTT55FASf2jSHeCD6gju5xka31yV"
+
+[[wallets]]
+name = "truno"
+kind = "human"
+address = "ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT"
+
+[[wallets]]
+name = "buek"
+kind = "copytrader"
+address = "BuekUk3YMmm7Agnb4ni1qMCmShVpeBTdQZYNyihyzr7u"
+
+[[wallets]]
+name = "cented"
+kind = "human"
+address = "CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o"
+
+[[wallets]]
+name = "fhbh"
+kind = "copytrader"
+address = "Fhbh1DTUDKt6qu9zVg8Q5VgnZa1WWWbxBxG6pCoJoggA"
+start = "2026-10-26"
+end = "2026-11-02"
+
+[[wallets]]
+name = "9qz7"
+kind = "bot"
+address = "9qz7cWBqYBP2TnGfzMmxX64G4PQip7HtogjPBBnMhWpw"
+start = "2026-10-26"
+end = "2026-10-30"
+
+[[wallets]]
+name = "tried"
+kind = "human"
+address = "4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS"
+
+[[wallets]]
+name = "sneakky"
+kind = "human"
+address = "FfztZq1outrYfyYbKw5P4LGo4xUc4XYEdf7o91UdS7qu"
+
+[[known]]
+name = "decu"
+address = "4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9"
+
+[[known]]
+name = "truno"
+address = "ardinRsN1mNYVeoJWTBsWeYeXvuR9UUDGMsCDKpb6AT"
+
+[[known]]
+name = "cented"
+address = "CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o"
+
+[[known]]
+name = "fhbh_copybot"
+address = "Fhbh1DTUDKt6qu9zVg8Q5VgnZa1WWWbxBxG6pCoJoggA"
+
+[[known]]
+name = "9qz7"
+address = "9qz7cWBqYBP2TnGfzMmxX64G4PQip7HtogjPBBnMhWpw"

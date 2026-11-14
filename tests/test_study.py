@@ -139,3 +139,41 @@ def test_agent_runs_wait_while_the_launch_index_is_down_and_baselines_still_run(
     modules = [a[a.index("-m") + 1] for a in ran]
     assert "study.baseline" in modules and "study.agent" not in modules
     assert "launch index" in (tmp_path / "run_all.log").read_text(encoding="utf-8")
+
+
+def test_finished_playbooks_score_on_later_weeks_with_leader_counts_from_training_weeks_only(monkeypatch, tmp_path):
+    from study import rescore
+
+    def table(days, start, repeat=None):
+        """One moment a day: a buy right behind wallet L (x=1) and two skipped coins (x=0)."""
+        rows = []
+        for d in range(days):
+            t = (pd.Timestamp(start) + pd.Timedelta(days=d, hours=12)).strftime("%Y-%m-%d %H:%M:%S UTC")
+            coin = repeat if repeat and d == 0 else f"{start}-{d}"
+            for k, label in enumerate((1, 0, 0)):
+                rows.append({"decision_id": coin, "label": label, "coin": coin if label else f"{coin}-s{k}", "t": t,
+                             "coin_age_s": 60 + k, "tape_trades": 5, "tape_secs_since_last_trade": 1, "x": float(label),
+                             "lead_prev_wallet": "L" if label else None, "lead_prev_slots_before": 0 if label else None,
+                             "lead_big_wallet": None, "lead_big_slots_before": None})
+        return pd.DataFrame(rows)
+
+    for folder, df in (("study", table(70, "2026-08-03")), ("later", table(14, "2026-10-12", repeat="2026-08-03-5"))):
+        (tmp_path / folder / "final").mkdir(parents=True)
+        df.to_csv(tmp_path / folder / "final" / "w.csv", index=False)
+    monkeypatch.setattr(data, "FINAL", str(tmp_path / "study" / "final"))
+    study, _, _ = rescore.kept(data.load(data.path_for("w")))
+    train, _, _, _ = data.split(study, 0)
+    followed_in_training = int(((study["label"] == 1).to_numpy() & train).sum())
+    playbook = {"features": [], "rules": [
+        {"name": "x", "code": "def rule(row):\n    return (row.get('x') or 0) > 0.5"},
+        # Counted on training weeks only: held-out and later buys behind L would make it larger.
+        {"name": "follows_L", "code": f"def rule(row):\n    return row.get('lead_prev_wallet_followed') == {followed_in_training}"}]}
+    monkeypatch.setattr(rescore, "runs", lambda wallet: [("agent", "s1", playbook, 0, ())])
+
+    out = rescore.later("w", str(tmp_path / "later"))
+    assert out["later"]["already_bought_in_study"] == 1 and out["later"]["buys"] == 13  # the repeat coin is left out
+    run = out["runs"][0]
+    assert run["later_rules"]["x"]["precision"] == 1.0 and run["later_rules"]["x"]["recall"] == 1.0
+    assert run["later_rules"]["follows_L"]["recall"] == 1.0
+    assert run["matches_stored"] and not run["problems"]
+    assert out["baseline"]["later"]["moments"] == 13
