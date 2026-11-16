@@ -519,8 +519,19 @@ more runs per condition to separate ablation effects from run variance; and a sm
 whether the playbooks change their decisions.
 
 \section*{TA Feedback}
-\TODO{Summarize the TA feedback received after the proposal and what changed because of it. If no meeting
-took place, say so and name the changes made on our own (the set-aside rule, the audit, chain checks).}
+We missed the TA discussion week (October 16--23) because of midterms and asked the TAs to reschedule, as
+the proposal states; at the time of writing we have not received TA feedback. The changes since the
+proposal were therefore our own, each made in response to a problem found in the data or the first runs.
+We wrote our own agent loop on the Claude API instead of using the Agent SDK, whose file and shell access
+would have exposed the held-out rows. We added three tools (\texttt{compare}, \texttt{leaders},
+\texttt{similar\_launches}) when the agent lacked a direct way to compare bought and skipped coins or to
+find whom a wallet copies. We introduced the set-aside rule (Sec.~\ref{sec:setaside}) after a first run
+scored a rule ``older than a day'' at 100\% by construction, and an automated audit with checks against the
+chain after finding that Dune misses a newer transaction format. Because two runs of the same agent differ
+by up to 14 points of precision, we ran the full agent twice per wallet and added block-bootstrap ranges and
+paired tests. After the main study we tested the image, website and tweet features the proposal listed as
+extensions, and re-scored the finished playbooks on a wider comparison set for the slow traders
+(Sec.~\ref{sec:followup}).
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
