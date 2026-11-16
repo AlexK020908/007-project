@@ -273,7 +273,9 @@ agent. The full agent runs twice per wallet; each other condition once.
 \subsection{Metrics and uncertainty}
 A playbook predicts a buy when any of its rules fires. \emph{Precision} is the share of predicted buys the
 wallet bought, \emph{recall} the share of its buys predicted, and \emph{unexplained} $=1-$recall. With
-ten skipped coins per buy, a playbook that fires at random has precision about 9\%. Rows of one day share
+ten skipped coins per buy, a playbook that fires at random has precision about 9\%. This is a strict
+baseline: the skipped coins are the plausible alternatives at that moment (recent and still trading), not
+every launch of the day, among which a wallet buys far fewer than one in eleven. Rows of one day share
 that day's market, so we resample whole held-out days (hours for the bot) 2{,}000 times~\cite{kunsch1989bootstrap,efron1993bootstrap}
 and report the 2.5th and 97.5th percentiles; the same resamples score every playbook of a wallet, so the
 gap between two conditions has its own range. These ranges cover which days were held out, not the
