@@ -662,8 +662,9 @@ of its price, and pump.fun's front-page board.
 it.
 \item \textbf{Who is buying:} 185 influencer wallets, the 500 most profitable pump.fun wallets,
 brand-new wallets, launch buyers funded by one wallet, snipers still holding, and the creator's sells.
-\item \textbf{The coin's content:} themes in its name, its image (and whether the image was reused), the
-kind of website and the age of its domain, and paid listings on DexScreener, a price-chart site.
+\item \textbf{The coin's content:} themes in its name, its image (its size and colours, and whether an
+earlier coin used the same image), the kind of website and the age of its domain, and paid listings on
+DexScreener, a price-chart site.
 \end{itemize}
 We gave each set to XGBoost and read its precision where it finds about two thirds of each trader's
 buys. None raises that precision by a point on the humans, alone or together (all sets that cover the
@@ -783,8 +784,10 @@ than a day'' at 100\% by construction, and \textbf{an automated audit} against t
 that Dune misses a newer transaction format.
 \item \textbf{Two runs of the agent per wallet, with ranges and tests across wallets}, because two runs
 of the same agent can differ by several points (Sec.~\ref{sec:spread}).
-\item \textbf{The proposal's extensions, tested as feature sets.} We tested the image, website and tweet
-features, and re-scored the playbooks on a wider comparison set for the slow traders
+\item \textbf{The proposal's extensions, tested as simpler feature sets.} In place of image embeddings
+and website and tweet text, we tested whether a coin's image was reused, the kind of website and the
+age of its domain, and the tweet author's reach and the post's engagement. Only coin names are
+embedded. We also re-scored the playbooks on a wider comparison set for the slow traders
 (Sec.~\ref{sec:followup}).
 \end{itemize}
 
