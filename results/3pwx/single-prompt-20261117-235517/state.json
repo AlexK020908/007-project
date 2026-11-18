@@ -1,0 +1,142 @@
+{
+  "wallet": "3pwx",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Busy crowd, not graduated",
+      "description": "At least 100 distinct buyers so far and the bonding curve is still below 80% (not graduated, not about to be).",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    c = row.get('tape_curve_progress')\n    c = 1.0 if c is None else c\n    return b >= 100 and c < 0.8",
+      "points": 3
+    },
+    {
+      "name": "Real holder base at a live market cap",
+      "description": "At least 25 buyers and 8 holders, market cap 30 to 150 SOL, curve below 80%.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    h = row.get('holders') or 0\n    m = row.get('tape_mcap_sol') or 0\n    c = row.get('tape_curve_progress')\n    c = 1.0 if c is None else c\n    return b >= 25 and h >= 8 and 30 <= m <= 150 and c < 0.8",
+      "points": 2
+    },
+    {
+      "name": "Young coin with a fast inflow",
+      "description": "Under 60 seconds old, at least 5 SOL bought in the last 30 seconds by at least 7 buyers, curve below 50%.",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    a = 9999 if a is None else a\n    s = row.get('tape_sol_in_30s') or 0\n    b = row.get('tape_buyers') or 0\n    c = row.get('tape_curve_progress')\n    c = 1.0 if c is None else c\n    return a <= 60 and s >= 5 and b >= 7 and c < 0.5",
+      "points": 2
+    },
+    {
+      "name": "Not mayhem mode",
+      "description": "The coin was not launched in mayhem mode; the wallet never buys mayhem coins.",
+      "code": "def rule(row):\n    v = row.get('coin_mayhem')\n    return not (v is True or str(v).lower() == 'true')",
+      "points": 1
+    },
+    {
+      "name": "Links a specific tweet",
+      "description": "The coin's Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return (row.get('info_twitter_kind') or '') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "Recent buying",
+      "description": "At least 2 SOL bought in the last 30 seconds.",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0) >= 2",
+      "points": 1
+    },
+    {
+      "name": "Strong launch",
+      "description": "The creator bought at least 2 SOL in its own launch block, or at least 2 snipers bought at launch.",
+      "code": "def rule(row):\n    d = row.get('launch_dev_buy_sol') or 0\n    s = row.get('launch_snipers') or 0\n    return d >= 2 or s >= 2",
+      "points": 1
+    },
+    {
+      "name": "Third-party launch tool",
+      "description": "Launched through a third-party tool such as j7tracker, uxento, rapidlaunch, vortexdeployer, usepaid or googleapis, not pump.fun's own site.",
+      "code": "def rule(row):\n    h = (row.get('coin_launch_host') or '').lower()\n    keys = ['j7tracker', 'uxento', 'rapidlaunch', 'vortexdeployer', 'googleapis', 'usepaid', 'extraction']\n    return any(k in h for k in keys)",
+      "points": 1
+    },
+    {
+      "name": "Creator with past hits",
+      "description": "At least 10 of the creator's earlier coins had reached 2x by the moment.",
+      "code": "def rule(row):\n    return (row.get('creator_prior_hit_2x') or 0) >= 10",
+      "points": 1
+    },
+    {
+      "name": "Bots waiting on it",
+      "description": "At least 100 failed transactions, meaning many bots were trying to get in.",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_txs') or 0) >= 100",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Busy crowd, not graduated",
+      "description": "At least 100 distinct buyers so far and the bonding curve is still below 80% (not graduated, not about to be).",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    c = row.get('tape_curve_progress')\n    c = 1.0 if c is None else c\n    return b >= 100 and c < 0.8",
+      "points": 3
+    },
+    {
+      "name": "Real holder base at a live market cap",
+      "description": "At least 25 buyers and 8 holders, market cap 30 to 150 SOL, curve below 80%.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    h = row.get('holders') or 0\n    m = row.get('tape_mcap_sol') or 0\n    c = row.get('tape_curve_progress')\n    c = 1.0 if c is None else c\n    return b >= 25 and h >= 8 and 30 <= m <= 150 and c < 0.8",
+      "points": 2
+    },
+    {
+      "name": "Young coin with a fast inflow",
+      "description": "Under 60 seconds old, at least 5 SOL bought in the last 30 seconds by at least 7 buyers, curve below 50%.",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    a = 9999 if a is None else a\n    s = row.get('tape_sol_in_30s') or 0\n    b = row.get('tape_buyers') or 0\n    c = row.get('tape_curve_progress')\n    c = 1.0 if c is None else c\n    return a <= 60 and s >= 5 and b >= 7 and c < 0.5",
+      "points": 2
+    },
+    {
+      "name": "Not mayhem mode",
+      "description": "The coin was not launched in mayhem mode; the wallet never buys mayhem coins.",
+      "code": "def rule(row):\n    v = row.get('coin_mayhem')\n    return not (v is True or str(v).lower() == 'true')",
+      "points": 1
+    },
+    {
+      "name": "Links a specific tweet",
+      "description": "The coin's Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return (row.get('info_twitter_kind') or '') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "Recent buying",
+      "description": "At least 2 SOL bought in the last 30 seconds.",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0) >= 2",
+      "points": 1
+    },
+    {
+      "name": "Strong launch",
+      "description": "The creator bought at least 2 SOL in its own launch block, or at least 2 snipers bought at launch.",
+      "code": "def rule(row):\n    d = row.get('launch_dev_buy_sol') or 0\n    s = row.get('launch_snipers') or 0\n    return d >= 2 or s >= 2",
+      "points": 1
+    },
+    {
+      "name": "Third-party launch tool",
+      "description": "Launched through a third-party tool such as j7tracker, uxento, rapidlaunch, vortexdeployer, usepaid or googleapis, not pump.fun's own site.",
+      "code": "def rule(row):\n    h = (row.get('coin_launch_host') or '').lower()\n    keys = ['j7tracker', 'uxento', 'rapidlaunch', 'vortexdeployer', 'googleapis', 'usepaid', 'extraction']\n    return any(k in h for k in keys)",
+      "points": 1
+    },
+    {
+      "name": "Creator with past hits",
+      "description": "At least 10 of the creator's earlier coins had reached 2x by the moment.",
+      "code": "def rule(row):\n    return (row.get('creator_prior_hit_2x') or 0) >= 10",
+      "points": 1
+    },
+    {
+      "name": "Bots waiting on it",
+      "description": "At least 100 failed transactions, meaning many bots were trying to get in.",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_txs') or 0) >= 100",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 9.0,
+    "pick_at": 4.0,
+    "tie": "tape_trades"
+  },
+  "final_thresholds": {
+    "buy_at": 9.0,
+    "pick_at": 4.0,
+    "tie": "tape_trades"
+  },
+  "dropped_signs": {}
+}

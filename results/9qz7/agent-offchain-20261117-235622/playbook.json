@@ -1,0 +1,220 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 6.0,
+    "pick_at": 4.0,
+    "tie": "lead_same_block_sol"
+  },
+  "features": [
+    {
+      "name": "lead_is_creator",
+      "code": "def feature(row):\n    w = row.get('lead_big_wallet') or row.get('lead_prev_wallet')\n    return bool(w) and w == row.get('coin_creator')",
+      "description": ""
+    },
+    {
+      "name": "launch_block",
+      "code": "def feature(row):\n    a = row.get('coin_age_slots')\n    return a is not None and a <= 1",
+      "description": ""
+    },
+    {
+      "name": "big_recent",
+      "code": "def feature(row):\n    s = row.get('lead_big_slots_before'); v = row.get('lead_big_sol') or 0\n    return s is not None and s <= 1 and v >= 0.5",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "any_buy_now",
+      "description": "another buy landed in the same or previous block",
+      "code": "def rule(row):\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=1",
+      "points": 3
+    },
+    {
+      "name": "followed_leader",
+      "description": "biggest recent buyer or last buyer is a wallet it has followed before",
+      "code": "def rule(row):\n    return (row.get('lead_big_wallet_followed') or 0)>=1 or (row.get('lead_prev_wallet_followed') or 0)>=3",
+      "points": 2
+    },
+    {
+      "name": "launch_block",
+      "description": "coin is 0-1 blocks old",
+      "code": "def rule(row):\n    a=row.get('coin_age_slots')\n    return a is not None and a<=1",
+      "points": 2
+    },
+    {
+      "name": "not_mayhem",
+      "description": "not mayhem mode",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem')",
+      "points": 1
+    },
+    {
+      "name": "big_last_buy",
+      "description": "the last buy before it was 0.5+ SOL and within 1 block",
+      "code": "def rule(row):\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=1 and (row.get('lead_prev_sol') or 0)>=0.5",
+      "points": 1
+    },
+    {
+      "name": "same_block_burst",
+      "description": "2+ buys in the same block just ahead of it",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_buys') or 0)>=2",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "hour",
+    "holdout_groups": [
+      "2026-10-15 01:00",
+      "2026-10-15 03:00",
+      "2026-10-15 06:00",
+      "2026-10-15 15:00",
+      "2026-10-15 21:00",
+      "2026-10-16 01:00",
+      "2026-10-16 16:00",
+      "2026-10-16 21:00",
+      "2026-10-17 02:00",
+      "2026-10-17 03:00",
+      "2026-10-17 05:00",
+      "2026-10-17 07:00",
+      "2026-10-17 09:00",
+      "2026-10-17 11:00",
+      "2026-10-17 18:00",
+      "2026-10-17 19:00",
+      "2026-10-17 22:00",
+      "2026-10-18 09:00",
+      "2026-10-18 17:00"
+    ],
+    "train": {
+      "rules": {
+        "any_buy_now": {
+          "says_yes": 5813,
+          "of_which_bought": 3080,
+          "precision": 0.5298,
+          "recall": 0.9981,
+          "lift": 5.6037
+        },
+        "followed_leader": {
+          "says_yes": 2817,
+          "of_which_bought": 2406,
+          "precision": 0.8541,
+          "recall": 0.7797,
+          "lift": 9.0331
+        },
+        "launch_block": {
+          "says_yes": 2097,
+          "of_which_bought": 2068,
+          "precision": 0.9862,
+          "recall": 0.6701,
+          "lift": 10.4299
+        },
+        "not_mayhem": {
+          "says_yes": 22657,
+          "of_which_bought": 3081,
+          "precision": 0.136,
+          "recall": 0.9984,
+          "lift": 1.4382
+        },
+        "big_last_buy": {
+          "says_yes": 3032,
+          "of_which_bought": 2708,
+          "precision": 0.8931,
+          "recall": 0.8775,
+          "lift": 9.446
+        },
+        "same_block_burst": {
+          "says_yes": 1824,
+          "of_which_bought": 1644,
+          "precision": 0.9013,
+          "recall": 0.5327,
+          "lift": 9.5325
+        }
+      },
+      "playbook": {
+        "says_yes": 3171,
+        "of_which_bought": 3040,
+        "precision": 0.9587,
+        "recall": 0.9851,
+        "lift": 10.1392,
+        "f1": 0.9717,
+        "unexplained_buys": 0.0149
+      },
+      "rows": 32638,
+      "buys": 3086,
+      "one_pick": {
+        "says_yes": 3083,
+        "of_which_bought": 3061,
+        "precision": 0.9929,
+        "recall": 0.9919,
+        "lift": 10.5007,
+        "f1": 0.9924,
+        "unexplained_buys": 0.0081
+      }
+    },
+    "holdout": {
+      "rules": {
+        "any_buy_now": {
+          "says_yes": 1419,
+          "of_which_bought": 743,
+          "precision": 0.5236,
+          "recall": 0.9987,
+          "lift": 5.545
+        },
+        "followed_leader": {
+          "says_yes": 685,
+          "of_which_bought": 578,
+          "precision": 0.8438,
+          "recall": 0.7769,
+          "lift": 8.9358
+        },
+        "launch_block": {
+          "says_yes": 477,
+          "of_which_bought": 466,
+          "precision": 0.9769,
+          "recall": 0.6263,
+          "lift": 10.3458
+        },
+        "not_mayhem": {
+          "says_yes": 5587,
+          "of_which_bought": 744,
+          "precision": 0.1332,
+          "recall": 1.0,
+          "lift": 1.4102
+        },
+        "big_last_buy": {
+          "says_yes": 772,
+          "of_which_bought": 668,
+          "precision": 0.8653,
+          "recall": 0.8978,
+          "lift": 9.1634
+        },
+        "same_block_burst": {
+          "says_yes": 466,
+          "of_which_bought": 415,
+          "precision": 0.8906,
+          "recall": 0.5578,
+          "lift": 9.4311
+        }
+      },
+      "playbook": {
+        "says_yes": 777,
+        "of_which_bought": 729,
+        "precision": 0.9382,
+        "recall": 0.9798,
+        "lift": 9.9358,
+        "f1": 0.9585,
+        "unexplained_buys": 0.0202
+      },
+      "rows": 7879,
+      "buys": 744,
+      "one_pick": {
+        "says_yes": 749,
+        "of_which_bought": 738,
+        "precision": 0.9853,
+        "recall": 0.9919,
+        "lift": 10.4345,
+        "f1": 0.9886,
+        "unexplained_buys": 0.0081
+      }
+    },
+    "problems": {}
+  }
+}

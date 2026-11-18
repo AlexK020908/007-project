@@ -1,0 +1,256 @@
+{
+  "wallet": "9qz7",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "big_is_creator",
+      "code": "def feature(row):\n    w = row.get('lead_big_wallet'); c = row.get('coin_creator')\n    if not w: return None\n    return w == c",
+      "description": ""
+    },
+    {
+      "name": "big_buy_recent",
+      "code": "def feature(row):\n    s = row.get('lead_big_slots_before'); v = row.get('lead_big_sol')\n    if s is None or v is None: return 0\n    return 1 if (s <= 1 and v >= 0.5) else 0",
+      "description": ""
+    },
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h = row.get('coin_launch_host') or ''\n    return h in ('metadata.j7tracker.io','meta.uxento.io','m.rapidlaunch.io','ipfs2.extraction.live','chubby-amethyst-finch.myfilebase.com')",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "big_buy_same_block",
+      "description": "a buy of 0.5+ SOL landed in the same block just ahead (same-block signal)",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before'); v=row.get('lead_big_sol')\n    return s is not None and v is not None and s==0 and v>=0.5",
+      "points": 3
+    },
+    {
+      "name": "big_buy_prev_block",
+      "description": "a buy of 0.5+ SOL landed in the previous block",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before'); v=row.get('lead_big_sol')\n    return s is not None and v is not None and s==1 and v>=0.5",
+      "points": 2
+    },
+    {
+      "name": "followed_big_buyer",
+      "description": "the biggest buyer of the last 2 s is a wallet it followed before",
+      "code": "def rule(row):\n    a=row.get('lead_big_wallet_followed') or 0\n    return a>=1",
+      "points": 2
+    },
+    {
+      "name": "launch_block",
+      "description": "coin is under 1 s old (bought in its launch block)",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<1",
+      "points": 3
+    },
+    {
+      "name": "prev_buy_1_block",
+      "description": "the last buy before it was in the same or previous block",
+      "code": "def rule(row):\n    v=row.get('lead_prev_slots_before')\n    return v is not None and v<=1",
+      "points": 1
+    },
+    {
+      "name": "followed_last_buyer",
+      "description": "the last buyer before it is a wallet it followed before",
+      "code": "def rule(row):\n    b=row.get('lead_prev_wallet_followed') or 0\n    return b>=1",
+      "points": 1
+    },
+    {
+      "name": "tweet_link",
+      "description": "twitter link points at a specific tweet",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet'",
+      "points": 1
+    },
+    {
+      "name": "big_buyer_is_creator",
+      "description": "the big buy is the creator's own launch buy",
+      "code": "def rule(row):\n    return row.get('big_is_creator')==True",
+      "points": 1
+    },
+    {
+      "name": "young",
+      "description": "coin under 10 s old",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<10",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "big_buy_same_block",
+      "description": "a buy of 0.5+ SOL landed in the same block just ahead (same-block signal)",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before'); v=row.get('lead_big_sol')\n    return s is not None and v is not None and s==0 and v>=0.5",
+      "points": 3
+    },
+    {
+      "name": "big_buy_prev_block",
+      "description": "a buy of 0.5+ SOL landed in the previous block",
+      "code": "def rule(row):\n    s=row.get('lead_big_slots_before'); v=row.get('lead_big_sol')\n    return s is not None and v is not None and s==1 and v>=0.5",
+      "points": 2
+    },
+    {
+      "name": "followed_big_buyer",
+      "description": "the biggest buyer of the last 2 s is a wallet it followed before",
+      "code": "def rule(row):\n    a=row.get('lead_big_wallet_followed') or 0\n    return a>=1",
+      "points": 2
+    },
+    {
+      "name": "launch_block",
+      "description": "coin is under 1 s old (bought in its launch block)",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<1",
+      "points": 3
+    },
+    {
+      "name": "prev_buy_1_block",
+      "description": "the last buy before it was in the same or previous block",
+      "code": "def rule(row):\n    v=row.get('lead_prev_slots_before')\n    return v is not None and v<=1",
+      "points": 1
+    },
+    {
+      "name": "followed_last_buyer",
+      "description": "the last buyer before it is a wallet it followed before",
+      "code": "def rule(row):\n    b=row.get('lead_prev_wallet_followed') or 0\n    return b>=1",
+      "points": 1
+    },
+    {
+      "name": "tweet_link",
+      "description": "twitter link points at a specific tweet",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet'",
+      "points": 1
+    },
+    {
+      "name": "big_buyer_is_creator",
+      "description": "the big buy is the creator's own launch buy",
+      "code": "def rule(row):\n    return row.get('big_is_creator')==True",
+      "points": 1
+    },
+    {
+      "name": "young",
+      "description": "coin under 10 s old",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<10",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 6.0,
+    "pick_at": 2.0,
+    "tie": "tape_mcap_sol"
+  },
+  "final_thresholds": {
+    "buy_at": 6.0,
+    "pick_at": 2.0,
+    "tie": "tape_mcap_sol"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.9282,
+      "one_pick_f1": 0.986
+    },
+    {
+      "each_coin_alone_f1": 0.9502,
+      "one_pick_f1": 0.9946
+    },
+    {
+      "each_coin_alone_f1": 0.9596,
+      "one_pick_f1": 0.9924
+    },
+    {
+      "each_coin_alone_f1": 0.9539,
+      "one_pick_f1": 0.9924
+    },
+    {
+      "each_coin_alone_f1": 0.9637,
+      "one_pick_f1": 0.9967
+    },
+    {
+      "each_coin_alone_f1": 0.969,
+      "one_pick_f1": 0.9967
+    },
+    {
+      "each_coin_alone_f1": 0.9501,
+      "one_pick_f1": 0.9914
+    },
+    {
+      "each_coin_alone_f1": 0.969,
+      "one_pick_f1": 0.9967
+    },
+    {
+      "each_coin_alone_f1": 0.969,
+      "one_pick_f1": 0.9967
+    },
+    {
+      "each_coin_alone_f1": 0.9697,
+      "one_pick_f1": 0.9978
+    },
+    {
+      "each_coin_alone_f1": 0.9687,
+      "one_pick_f1": 0.9978
+    },
+    {
+      "each_coin_alone_f1": 0.9697,
+      "one_pick_f1": 0.9978
+    }
+  ],
+  "suggested": {
+    "signs": [
+      {
+        "name": "big_buy_recent_ge_1p0",
+        "description": "big_buy_recent >= 1",
+        "code": "def rule(row):\n    v = row.get('big_buy_recent')\n    return v is not None and v >= 1.0",
+        "points": 1
+      },
+      {
+        "name": "lead_big_places_before_lt_610p0",
+        "description": "lead_big_places_before < 610",
+        "code": "def rule(row):\n    v = row.get('lead_big_places_before')\n    return v is not None and v < 610.0",
+        "points": 1
+      },
+      {
+        "name": "coin_age_s_lt_2p0",
+        "description": "coin_age_s < 2",
+        "code": "def rule(row):\n    v = row.get('coin_age_s')\n    return v is not None and v < 2.0",
+        "points": 1
+      },
+      {
+        "name": "lead_prev_wallet_followed_ge_1p0",
+        "description": "lead_prev_wallet_followed >= 1",
+        "code": "def rule(row):\n    v = row.get('lead_prev_wallet_followed')\n    return v is not None and v >= 1.0",
+        "points": 1
+      },
+      {
+        "name": "lead_prev_slots_before_lt_2p0",
+        "description": "lead_prev_slots_before < 2",
+        "code": "def rule(row):\n    v = row.get('lead_prev_slots_before')\n    return v is not None and v < 2.0",
+        "points": 1
+      },
+      {
+        "name": "coin_mayhem_lt_1p0",
+        "description": "coin_mayhem < 1",
+        "code": "def rule(row):\n    v = row.get('coin_mayhem')\n    return v is not None and v < 1.0",
+        "points": 1
+      },
+      {
+        "name": "lead_big_wallet_followed_ge_4p0",
+        "description": "lead_big_wallet_followed >= 4",
+        "code": "def rule(row):\n    v = row.get('lead_big_wallet_followed')\n    return v is not None and v >= 4.0",
+        "points": 1
+      },
+      {
+        "name": "big_is_creator_ge_0p0",
+        "description": "big_is_creator >= 0",
+        "code": "def rule(row):\n    v = row.get('big_is_creator')\n    return v is not None and v >= 0.0",
+        "points": 1
+      }
+    ],
+    "thresholds": {
+      "buy_at": 5.0,
+      "pick_at": 2.0,
+      "tie": "tape_change_30s"
+    },
+    "validation": {
+      "each_coin_alone_f1": 0.9604,
+      "one_pick_f1": 0.9946
+    }
+  }
+}

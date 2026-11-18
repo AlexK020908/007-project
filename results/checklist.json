@@ -1,0 +1,1559 @@
+[
+  {
+    "wallet": "decu",
+    "signs": [
+      {
+        "column": "tape_sol_in_5s",
+        "op": ">=",
+        "value": 0.94,
+        "share_of_buys": 0.8734525447042641,
+        "share_of_skipped": 0.13205763688760808
+      },
+      {
+        "column": "creator_coins_bought_before",
+        "op": ">=",
+        "value": 2.0,
+        "share_of_buys": 0.6114167812929848,
+        "share_of_skipped": 0.10554466858789625
+      },
+      {
+        "column": "holders",
+        "op": ">=",
+        "value": 9.0,
+        "share_of_buys": 0.8702430077945896,
+        "share_of_skipped": 0.13929682997118156
+      },
+      {
+        "column": "waiters_failed_txs",
+        "op": ">=",
+        "value": 19.0,
+        "share_of_buys": 0.8846859238881247,
+        "share_of_skipped": 0.29676080691642653
+      },
+      {
+        "column": "lead_big_slots_before",
+        "op": ">=",
+        "value": 0.0,
+        "share_of_buys": 0.8420449335167355,
+        "share_of_skipped": 0.21544668587896254
+      },
+      {
+        "column": "tape_mcap_sol",
+        "op": ">=",
+        "value": 41.0,
+        "share_of_buys": 0.8768913342503438,
+        "share_of_skipped": 0.18388472622478386
+      },
+      {
+        "column": "tape_sol_out_30s",
+        "op": ">=",
+        "value": 2.9,
+        "share_of_buys": 0.9193030719853278,
+        "share_of_skipped": 0.23601152737752162
+      },
+      {
+        "column": "coin_age_slots",
+        "op": "<",
+        "value": 47.0,
+        "share_of_buys": 0.5045850527281064,
+        "share_of_skipped": 0.22436887608069164
+      },
+      {
+        "column": "holders_60s_ago",
+        "op": ">=",
+        "value": 12.0,
+        "share_of_buys": 0.19830353049060065,
+        "share_of_skipped": 0.03658789625360231
+      },
+      {
+        "column": "tape_sol_out",
+        "op": ">=",
+        "value": 7.1,
+        "share_of_buys": 0.8512150389729481,
+        "share_of_skipped": 0.2445878962536023
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 3.0,
+      "tie": "tape_sol_in_5s"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 5337,
+        "of_which_bought": 3485,
+        "precision": 0.653,
+        "recall": 0.7989,
+        "lift": 7.1462,
+        "f1": 0.7186,
+        "unexplained_buys": 0.2011
+      },
+      "one_pick": {
+        "says_yes": 4372,
+        "of_which_bought": 3489,
+        "precision": 0.798,
+        "recall": 0.7999,
+        "lift": 8.7335,
+        "f1": 0.7989,
+        "unexplained_buys": 0.2001
+      },
+      "rows": 47737,
+      "buys": 4362
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 1632,
+        "of_which_bought": 1089,
+        "precision": 0.6673,
+        "recall": 0.7903,
+        "lift": 7.3314,
+        "f1": 0.7236,
+        "unexplained_buys": 0.2097
+      },
+      "one_pick": {
+        "says_yes": 1381,
+        "of_which_bought": 1142,
+        "precision": 0.8269,
+        "recall": 0.8287,
+        "lift": 9.0855,
+        "f1": 0.8278,
+        "unexplained_buys": 0.1713
+      },
+      "rows": 15140,
+      "buys": 1378
+    },
+    "kind": "human"
+  },
+  {
+    "wallet": "5yrg",
+    "signs": [
+      {
+        "column": "holders",
+        "op": ">=",
+        "value": 24.0,
+        "share_of_buys": 0.8354430379746836,
+        "share_of_skipped": 0.2513562386980108
+      },
+      {
+        "column": "tape_sol_out_30s",
+        "op": ">=",
+        "value": 1.7,
+        "share_of_buys": 0.6907775768535263,
+        "share_of_skipped": 0.20741410488245932
+      },
+      {
+        "column": "waiters_secs_since_first_fail",
+        "op": ">=",
+        "value": 200.0,
+        "share_of_buys": 0.7667269439421338,
+        "share_of_skipped": 0.32965641952983726
+      },
+      {
+        "column": "waiters_failed_txs",
+        "op": ">=",
+        "value": 7.0,
+        "share_of_buys": 0.8209764918625678,
+        "share_of_skipped": 0.41952983725135623
+      },
+      {
+        "column": "tape_buys_30s",
+        "op": ">=",
+        "value": 11.0,
+        "share_of_buys": 0.6473779385171791,
+        "share_of_skipped": 0.2108499095840868
+      },
+      {
+        "column": "holders_top10_share",
+        "op": ">=",
+        "value": 0.14,
+        "share_of_buys": 0.8788426763110307,
+        "share_of_skipped": 0.3569620253164557
+      },
+      {
+        "column": "creator_prior_coins",
+        "op": ">=",
+        "value": 26.0,
+        "share_of_buys": 0.5641952983725136,
+        "share_of_skipped": 0.4421338155515371
+      },
+      {
+        "column": "tape_secs_since_first_trade",
+        "op": ">=",
+        "value": 340.0,
+        "share_of_buys": 0.7540687160940326,
+        "share_of_skipped": 0.3670886075949367
+      },
+      {
+        "column": "lead_big_sol",
+        "op": ">=",
+        "value": 0.034,
+        "share_of_buys": 0.47739602169981915,
+        "share_of_skipped": 0.11844484629294756
+      },
+      {
+        "column": "vamp_best_similarity",
+        "op": "<",
+        "value": 0.68,
+        "share_of_buys": 0.6292947558770343,
+        "share_of_skipped": 0.5124773960216998
+      }
+    ],
+    "thresholds": {
+      "buy_at": 8.0,
+      "pick_at": 6.0,
+      "tie": "holders"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 468,
+        "of_which_bought": 281,
+        "precision": 0.6004,
+        "recall": 0.5081,
+        "lift": 6.6047,
+        "f1": 0.5504,
+        "unexplained_buys": 0.4919
+      },
+      "one_pick": {
+        "says_yes": 515,
+        "of_which_bought": 327,
+        "precision": 0.635,
+        "recall": 0.5913,
+        "lift": 6.9845,
+        "f1": 0.6124,
+        "unexplained_buys": 0.4087
+      },
+      "rows": 6083,
+      "buys": 553
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 224,
+        "of_which_bought": 140,
+        "precision": 0.625,
+        "recall": 0.3977,
+        "lift": 6.875,
+        "f1": 0.4861,
+        "unexplained_buys": 0.6023
+      },
+      "one_pick": {
+        "says_yes": 319,
+        "of_which_bought": 213,
+        "precision": 0.6677,
+        "recall": 0.6051,
+        "lift": 7.3448,
+        "f1": 0.6349,
+        "unexplained_buys": 0.3949
+      },
+      "rows": 3872,
+      "buys": 352
+    },
+    "kind": "human"
+  },
+  {
+    "wallet": "3pwx",
+    "signs": [
+      {
+        "column": "lead_same_block_sol",
+        "op": ">=",
+        "value": 0.043,
+        "share_of_buys": 0.3597455176402545,
+        "share_of_skipped": 0.01892488099384651
+      },
+      {
+        "column": "tape_buyers",
+        "op": ">=",
+        "value": 27.0,
+        "share_of_buys": 0.8392134181607865,
+        "share_of_skipped": 0.19546035063276443
+      },
+      {
+        "column": "creator_coins_bought_before",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.6176980913823019,
+        "share_of_skipped": 0.11285266457680251
+      },
+      {
+        "column": "lead_big_places_before",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.33140543666859457,
+        "share_of_skipped": 0.014687100893997445
+      },
+      {
+        "column": "holders",
+        "op": ">=",
+        "value": 8.0,
+        "share_of_buys": 0.8606130711393869,
+        "share_of_skipped": 0.1996981307326135
+      },
+      {
+        "column": "info_tweet_age_s",
+        "op": "<",
+        "value": 310.0,
+        "share_of_buys": 0.8796992481203008,
+        "share_of_skipped": 0.27934517589690006
+      },
+      {
+        "column": "tape_drawdown_from_max",
+        "op": "<",
+        "value": -0.061,
+        "share_of_buys": 0.8906882591093117,
+        "share_of_skipped": 0.5712875885289679
+      },
+      {
+        "column": "tape_secs_since_last_trade",
+        "op": "<",
+        "value": 5.0,
+        "share_of_buys": 0.843262001156738,
+        "share_of_skipped": 0.3890049924532683
+      },
+      {
+        "column": "lead_prev_sol",
+        "op": ">=",
+        "value": 0.097,
+        "share_of_buys": 0.7096587622903412,
+        "share_of_skipped": 0.36862881690467897
+      },
+      {
+        "column": "vamp_rising_similar",
+        "op": "<",
+        "value": 2.0,
+        "share_of_buys": 0.9086176980913823,
+        "share_of_skipped": 0.8009404388714734
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 4.0,
+      "tie": "tape_trades"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 1872,
+        "of_which_bought": 1157,
+        "precision": 0.6181,
+        "recall": 0.6692,
+        "lift": 6.7757,
+        "f1": 0.6426,
+        "unexplained_buys": 0.3308
+      },
+      "one_pick": {
+        "says_yes": 1729,
+        "of_which_bought": 1269,
+        "precision": 0.734,
+        "recall": 0.734,
+        "lift": 8.0463,
+        "f1": 0.734,
+        "unexplained_buys": 0.266
+      },
+      "rows": 18955,
+      "buys": 1729
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 625,
+        "of_which_bought": 364,
+        "precision": 0.5824,
+        "recall": 0.5433,
+        "lift": 6.4021,
+        "f1": 0.5622,
+        "unexplained_buys": 0.4567
+      },
+      "one_pick": {
+        "says_yes": 668,
+        "of_which_bought": 430,
+        "precision": 0.6437,
+        "recall": 0.6418,
+        "lift": 7.076,
+        "f1": 0.6427,
+        "unexplained_buys": 0.3582
+      },
+      "rows": 7365,
+      "buys": 670
+    },
+    "kind": "human"
+  },
+  {
+    "wallet": "3vun",
+    "signs": [
+      {
+        "column": "holders",
+        "op": ">=",
+        "value": 10.0,
+        "share_of_buys": 0.8757094211123723,
+        "share_of_skipped": 0.2437709291106192
+      },
+      {
+        "column": "tape_change_30s",
+        "op": ">=",
+        "value": 0.02,
+        "share_of_buys": 0.5454029511918275,
+        "share_of_skipped": 0.1299733242522277
+      },
+      {
+        "column": "creator_coins_bought_before",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.44154370034052215,
+        "share_of_skipped": 0.12214087065100176
+      },
+      {
+        "column": "tape_mcap_sol",
+        "op": ">=",
+        "value": 40.0,
+        "share_of_buys": 0.8410896708286039,
+        "share_of_skipped": 0.24093308360292864
+      },
+      {
+        "column": "vamp_best_similarity",
+        "op": "<",
+        "value": 0.92,
+        "share_of_buys": 0.8461975028376845,
+        "share_of_skipped": 0.7142289573755605
+      },
+      {
+        "column": "tape_buyers_30s",
+        "op": ">=",
+        "value": 4.0,
+        "share_of_buys": 0.811577752553916,
+        "share_of_skipped": 0.26284125092229976
+      },
+      {
+        "column": "waiters_secs_since_first_fail",
+        "op": ">=",
+        "value": 33.0,
+        "share_of_buys": 0.8723041997729852,
+        "share_of_skipped": 0.4354390147000397
+      },
+      {
+        "column": "creator_launches_7d",
+        "op": "<",
+        "value": 220.0,
+        "share_of_buys": 0.9069239500567536,
+        "share_of_skipped": 0.8438617401668653
+      },
+      {
+        "column": "waiters_failed_wallets",
+        "op": ">=",
+        "value": 5.0,
+        "share_of_buys": 0.7707150964812712,
+        "share_of_skipped": 0.27073046143367957
+      },
+      {
+        "column": "tape_drawdown_from_max",
+        "op": ">=",
+        "value": -0.66,
+        "share_of_buys": 0.9511918274687855,
+        "share_of_skipped": 0.7834156308530563
+      }
+    ],
+    "thresholds": {
+      "buy_at": 8.0,
+      "pick_at": 6.0,
+      "tie": "tape_trades"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 2401,
+        "of_which_bought": 1208,
+        "precision": 0.5031,
+        "recall": 0.6856,
+        "lift": 5.5341,
+        "f1": 0.5803,
+        "unexplained_buys": 0.3144
+      },
+      "one_pick": {
+        "says_yes": 1724,
+        "of_which_bought": 1086,
+        "precision": 0.6299,
+        "recall": 0.6163,
+        "lift": 6.9289,
+        "f1": 0.623,
+        "unexplained_buys": 0.3837
+      },
+      "rows": 19381,
+      "buys": 1762
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 1842,
+        "of_which_bought": 901,
+        "precision": 0.4891,
+        "recall": 0.6553,
+        "lift": 5.3806,
+        "f1": 0.5601,
+        "unexplained_buys": 0.3447
+      },
+      "one_pick": {
+        "says_yes": 1343,
+        "of_which_bought": 810,
+        "precision": 0.6031,
+        "recall": 0.5891,
+        "lift": 6.6344,
+        "f1": 0.596,
+        "unexplained_buys": 0.4109
+      },
+      "rows": 15125,
+      "buys": 1375
+    },
+    "kind": "human"
+  },
+  {
+    "wallet": "pxgq",
+    "signs": [
+      {
+        "column": "holders",
+        "op": ">=",
+        "value": 6.0,
+        "share_of_buys": 0.8320579943616593,
+        "share_of_skipped": 0.31797847902309273
+      },
+      {
+        "column": "tape_change_30s",
+        "op": ">=",
+        "value": 0.013,
+        "share_of_buys": 0.45831655255739023,
+        "share_of_skipped": 0.13295449965743764
+      },
+      {
+        "column": "creator_coins_bought_before",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.4301248489730165,
+        "share_of_skipped": 0.13206786765002215
+      },
+      {
+        "column": "tape_change_since_first",
+        "op": ">=",
+        "value": 0.051,
+        "share_of_buys": 0.8417237213048732,
+        "share_of_skipped": 0.3558215451577802
+      },
+      {
+        "column": "waiters_secs_since_first_fail",
+        "op": ">=",
+        "value": 20.0,
+        "share_of_buys": 0.8356826419653645,
+        "share_of_skipped": 0.4506508684963527
+      },
+      {
+        "column": "meta_best_similarity_6h",
+        "op": "<",
+        "value": 0.96,
+        "share_of_buys": 0.5879983890455095,
+        "share_of_skipped": 0.4688671261032523
+      },
+      {
+        "column": "tape_buyers_30s",
+        "op": ">=",
+        "value": 4.0,
+        "share_of_buys": 0.7060008054772453,
+        "share_of_skipped": 0.26981824043847985
+      },
+      {
+        "column": "tape_secs_since_first_trade",
+        "op": ">=",
+        "value": 99.0,
+        "share_of_buys": 0.6459927507047926,
+        "share_of_skipped": 0.4325555152541007
+      },
+      {
+        "column": "tape_sol_out_30s",
+        "op": ">=",
+        "value": 0.54,
+        "share_of_buys": 0.720499395892066,
+        "share_of_skipped": 0.31310200298230767
+      },
+      {
+        "column": "vamp_best_similarity",
+        "op": "<",
+        "value": 0.89,
+        "share_of_buys": 0.8316552557390253,
+        "share_of_skipped": 0.7130536412364487
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 5.0,
+      "tie": "tape_change_30s"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 4227,
+        "of_which_bought": 1647,
+        "precision": 0.3896,
+        "recall": 0.6633,
+        "lift": 4.2834,
+        "f1": 0.4909,
+        "unexplained_buys": 0.3367
+      },
+      "one_pick": {
+        "says_yes": 2487,
+        "of_which_bought": 1283,
+        "precision": 0.5159,
+        "recall": 0.5167,
+        "lift": 5.6712,
+        "f1": 0.5163,
+        "unexplained_buys": 0.4833
+      },
+      "rows": 27296,
+      "buys": 2483
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 1678,
+        "of_which_bought": 497,
+        "precision": 0.2962,
+        "recall": 0.4173,
+        "lift": 3.258,
+        "f1": 0.3465,
+        "unexplained_buys": 0.5827
+      },
+      "one_pick": {
+        "says_yes": 1170,
+        "of_which_bought": 380,
+        "precision": 0.3248,
+        "recall": 0.3191,
+        "lift": 3.5726,
+        "f1": 0.3219,
+        "unexplained_buys": 0.6809
+      },
+      "rows": 13101,
+      "buys": 1191
+    },
+    "kind": "human"
+  },
+  {
+    "wallet": "truno",
+    "signs": [
+      {
+        "column": "holders",
+        "op": ">=",
+        "value": 10.0,
+        "share_of_buys": 0.9195781147000659,
+        "share_of_skipped": 0.13005754561270463
+      },
+      {
+        "column": "creator_coins_bought_before",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.7369808833223468,
+        "share_of_skipped": 0.13065976714100905
+      },
+      {
+        "column": "tape_buys_5s",
+        "op": ">=",
+        "value": 3.0,
+        "share_of_buys": 0.9011206328279499,
+        "share_of_skipped": 0.21427934157112905
+      },
+      {
+        "column": "tape_sol_out_30s",
+        "op": ">=",
+        "value": 3.9,
+        "share_of_buys": 0.9244122170951439,
+        "share_of_skipped": 0.18222777356470535
+      },
+      {
+        "column": "tape_mcap_sol",
+        "op": ">=",
+        "value": 41.0,
+        "share_of_buys": 0.92529114480334,
+        "share_of_skipped": 0.18051032698398536
+      },
+      {
+        "column": "info_tweet_age_s",
+        "op": "<",
+        "value": 190.0,
+        "share_of_buys": 0.8890353768402549,
+        "share_of_skipped": 0.26584734799482534
+      },
+      {
+        "column": "coin_age_slots",
+        "op": "<",
+        "value": 62.0,
+        "share_of_buys": 0.5273566249176005,
+        "share_of_skipped": 0.27512602043092294
+      },
+      {
+        "column": "holders_60s_ago",
+        "op": ">=",
+        "value": 14.0,
+        "share_of_buys": 0.2069874752801582,
+        "share_of_skipped": 0.03452736762278628
+      },
+      {
+        "column": "who_secs_since_known_buy",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.1984179301252472,
+        "share_of_skipped": 0.013025828612213944
+      },
+      {
+        "column": "waiters_failed_wallets",
+        "op": ">=",
+        "value": 4.0,
+        "share_of_buys": 0.8747528015820699,
+        "share_of_skipped": 0.19971450238658162
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 1.0,
+      "tie": "tape_mcap_sol"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 4588,
+        "of_which_bought": 3413,
+        "precision": 0.7439,
+        "recall": 0.7499,
+        "lift": 8.0724,
+        "f1": 0.7469,
+        "unexplained_buys": 0.2501
+      },
+      "one_pick": {
+        "says_yes": 4551,
+        "of_which_bought": 3825,
+        "precision": 0.8405,
+        "recall": 0.8405,
+        "lift": 9.1204,
+        "f1": 0.8405,
+        "unexplained_buys": 0.1595
+      },
+      "rows": 49385,
+      "buys": 4551
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 1201,
+        "of_which_bought": 890,
+        "precision": 0.741,
+        "recall": 0.7126,
+        "lift": 8.1409,
+        "f1": 0.7265,
+        "unexplained_buys": 0.2874
+      },
+      "one_pick": {
+        "says_yes": 1249,
+        "of_which_bought": 1028,
+        "precision": 0.8231,
+        "recall": 0.8231,
+        "lift": 9.0418,
+        "f1": 0.8231,
+        "unexplained_buys": 0.1769
+      },
+      "rows": 13721,
+      "buys": 1249
+    },
+    "kind": "human"
+  },
+  {
+    "wallet": "buek",
+    "signs": [
+      {
+        "column": "lead_same_block_sol",
+        "op": ">=",
+        "value": 0.036,
+        "share_of_buys": 0.8562859884836852,
+        "share_of_skipped": 0.0230941813393162
+      },
+      {
+        "column": "lead_prev_wallet_followed",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.8848368522072937,
+        "share_of_skipped": 0.0356045456762425
+      },
+      {
+        "column": "lead_big_sol",
+        "op": ">=",
+        "value": 0.78,
+        "share_of_buys": 0.9661708253358925,
+        "share_of_skipped": 0.043066868263181
+      },
+      {
+        "column": "lead_big_wallet_followed",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.8440499040307101,
+        "share_of_skipped": 0.07423303906745354
+      },
+      {
+        "column": "coin_mayhem",
+        "op": "<",
+        "value": 1.0,
+        "share_of_buys": 0.9976007677543186,
+        "share_of_skipped": 0.7202116763400478
+      },
+      {
+        "column": "lead_prev_slots_before",
+        "op": "<",
+        "value": 2.0,
+        "share_of_buys": 0.9942418426103646,
+        "share_of_skipped": 0.09008437789591767
+      },
+      {
+        "column": "tape_curve_tokens_out",
+        "op": ">=",
+        "value": 130000000.0,
+        "share_of_buys": 0.949616122840691,
+        "share_of_skipped": 0.1804126225430425
+      }
+    ],
+    "thresholds": {
+      "buy_at": 6.0,
+      "pick_at": 1.0,
+      "tie": "tape_largest_buy_sol"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 3829,
+        "of_which_bought": 3774,
+        "precision": 0.9856,
+        "recall": 0.9055,
+        "lift": 10.6826,
+        "f1": 0.9439,
+        "unexplained_buys": 0.0945
+      },
+      "one_pick": {
+        "says_yes": 4169,
+        "of_which_bought": 4128,
+        "precision": 0.9902,
+        "recall": 0.9904,
+        "lift": 10.7317,
+        "f1": 0.9903,
+        "unexplained_buys": 0.0096
+      },
+      "rows": 45174,
+      "buys": 4168
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 2636,
+        "of_which_bought": 2612,
+        "precision": 0.9909,
+        "recall": 0.8798,
+        "lift": 10.8668,
+        "f1": 0.9321,
+        "unexplained_buys": 0.1202
+      },
+      "one_pick": {
+        "says_yes": 2970,
+        "of_which_bought": 2939,
+        "precision": 0.9896,
+        "recall": 0.9899,
+        "lift": 10.8522,
+        "f1": 0.9897,
+        "unexplained_buys": 0.0101
+      },
+      "rows": 32560,
+      "buys": 2969
+    },
+    "kind": "copytrader"
+  },
+  {
+    "wallet": "cented",
+    "signs": [
+      {
+        "column": "tape_sol_in_5s",
+        "op": ">=",
+        "value": 1.6,
+        "share_of_buys": 0.8511161558834658,
+        "share_of_skipped": 0.13284584904576865
+      },
+      {
+        "column": "creator_coins_bought_before",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.6872871736662883,
+        "share_of_skipped": 0.19318160065848664
+      },
+      {
+        "column": "tape_secs_since_first_trade",
+        "op": "<",
+        "value": 11.0,
+        "share_of_buys": 0.7608777903897087,
+        "share_of_skipped": 0.2304128940870198
+      },
+      {
+        "column": "holders",
+        "op": ">=",
+        "value": 4.0,
+        "share_of_buys": 0.8314415437003405,
+        "share_of_skipped": 0.28165617044084146
+      },
+      {
+        "column": "tape_mcap_sol",
+        "op": ">=",
+        "value": 34.0,
+        "share_of_buys": 0.8772228528187666,
+        "share_of_skipped": 0.2899638215194962
+      },
+      {
+        "column": "lead_big_wallet_followed",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.19371925841846388,
+        "share_of_skipped": 0.09213070193908998
+      },
+      {
+        "column": "coin_mayhem",
+        "op": "<",
+        "value": 1.0,
+        "share_of_buys": 0.9998108210367007,
+        "share_of_skipped": 0.7432859248482993
+      },
+      {
+        "column": "coin_age_slots",
+        "op": "<",
+        "value": 39.0,
+        "share_of_buys": 0.7673098751418842,
+        "share_of_skipped": 0.2483298558603396
+      },
+      {
+        "column": "tape_price_30s_ago_sol",
+        "op": ">=",
+        "value": 6.8e-08,
+        "share_of_buys": 0.09477866061293984,
+        "share_of_skipped": 0.023812714151719913
+      },
+      {
+        "column": "info_tweet_author_bought_before",
+        "op": ">=",
+        "value": 0.0,
+        "share_of_buys": 0.8441165342413923,
+        "share_of_skipped": 0.4262743821902337
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 3.0,
+      "tie": "tape_sol_in_5s"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 5973,
+        "of_which_bought": 3501,
+        "precision": 0.5861,
+        "recall": 0.6623,
+        "lift": 6.3789,
+        "f1": 0.6219,
+        "unexplained_buys": 0.3377
+      },
+      "one_pick": {
+        "says_yes": 5305,
+        "of_which_bought": 3811,
+        "precision": 0.7184,
+        "recall": 0.721,
+        "lift": 7.818,
+        "f1": 0.7197,
+        "unexplained_buys": 0.279
+      },
+      "rows": 57527,
+      "buys": 5286
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 1178,
+        "of_which_bought": 740,
+        "precision": 0.6282,
+        "recall": 0.5845,
+        "lift": 6.8912,
+        "f1": 0.6056,
+        "unexplained_buys": 0.4155
+      },
+      "one_pick": {
+        "says_yes": 1269,
+        "of_which_bought": 920,
+        "precision": 0.725,
+        "recall": 0.7267,
+        "lift": 7.953,
+        "f1": 0.7258,
+        "unexplained_buys": 0.2733
+      },
+      "rows": 13888,
+      "buys": 1266
+    },
+    "kind": "human"
+  },
+  {
+    "wallet": "fhbh",
+    "signs": [
+      {
+        "column": "lead_same_block_sol",
+        "op": ">=",
+        "value": 0.00091,
+        "share_of_buys": 0.7660703754668764,
+        "share_of_skipped": 0.03230701649295156
+      },
+      {
+        "column": "lead_big_sol",
+        "op": ">=",
+        "value": 0.22,
+        "share_of_buys": 0.9445645763711421,
+        "share_of_skipped": 0.07887065213050597
+      },
+      {
+        "column": "lead_prev_wallet_followed",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.5624139964615688,
+        "share_of_skipped": 0.06774889181741943
+      },
+      {
+        "column": "lead_prev_slots_before",
+        "op": "<",
+        "value": 2.0,
+        "share_of_buys": 0.9534106546097897,
+        "share_of_skipped": 0.08869454095283735
+      },
+      {
+        "column": "coin_quote_to_sol",
+        "op": "<",
+        "value": 1.0,
+        "share_of_buys": 0.48908983683900137,
+        "share_of_skipped": 0.09752006708997245
+      },
+      {
+        "column": "lead_prev_sol",
+        "op": ">=",
+        "value": 0.36,
+        "share_of_buys": 0.854727737369766,
+        "share_of_skipped": 0.24322111736751728
+      },
+      {
+        "column": "tape_secs_since_last_trade",
+        "op": "<",
+        "value": 1.0,
+        "share_of_buys": 0.9526243365441321,
+        "share_of_skipped": 0.17018090331855756
+      },
+      {
+        "column": "waiters_failed_txs",
+        "op": "<",
+        "value": 42.0,
+        "share_of_buys": 0.909180263416552,
+        "share_of_skipped": 0.8438161415278943
+      },
+      {
+        "column": "coin_mayhem",
+        "op": "<",
+        "value": 1.0,
+        "share_of_buys": 1.0,
+        "share_of_skipped": 0.7063415997763668
+      },
+      {
+        "column": "tape_buys_5s",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.9984273638686849,
+        "share_of_skipped": 0.4300946447825566
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 1.0,
+      "tie": "tape_largest_buy_sol"
+    },
+    "holdout_unit": "day",
+    "holdout_groups": [
+      "2026-10-12",
+      "2026-10-13",
+      "2026-10-15"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 5586,
+        "of_which_bought": 4692,
+        "precision": 0.84,
+        "recall": 0.9224,
+        "lift": 9.1094,
+        "f1": 0.8793,
+        "unexplained_buys": 0.0776
+      },
+      "one_pick": {
+        "says_yes": 5087,
+        "of_which_bought": 4848,
+        "precision": 0.953,
+        "recall": 0.953,
+        "lift": 10.3356,
+        "f1": 0.953,
+        "unexplained_buys": 0.047
+      },
+      "rows": 55169,
+      "buys": 5087
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 2030,
+        "of_which_bought": 1715,
+        "precision": 0.8448,
+        "recall": 0.9372,
+        "lift": 9.1338,
+        "f1": 0.8886,
+        "unexplained_buys": 0.0628
+      },
+      "one_pick": {
+        "says_yes": 1830,
+        "of_which_bought": 1755,
+        "precision": 0.959,
+        "recall": 0.959,
+        "lift": 10.3684,
+        "f1": 0.959,
+        "unexplained_buys": 0.041
+      },
+      "rows": 19785,
+      "buys": 1830
+    },
+    "kind": "copytrader"
+  },
+  {
+    "wallet": "9qz7",
+    "signs": [
+      {
+        "column": "lead_big_places_before",
+        "op": "<",
+        "value": 620.0,
+        "share_of_buys": 0.7420609202851588,
+        "share_of_skipped": 0.01600568489442339
+      },
+      {
+        "column": "lead_big_sol",
+        "op": ">=",
+        "value": 0.49,
+        "share_of_buys": 0.9335709656513286,
+        "share_of_skipped": 0.05431104493773687
+      },
+      {
+        "column": "lead_prev_wallet_followed",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.7323395981853532,
+        "share_of_skipped": 0.04547915538711424
+      },
+      {
+        "column": "lead_big_slots_before",
+        "op": "<",
+        "value": 2.0,
+        "share_of_buys": 0.9747245625405055,
+        "share_of_skipped": 0.0587777476989713
+      },
+      {
+        "column": "coin_age_s",
+        "op": "<",
+        "value": 2.0,
+        "share_of_buys": 0.6788723266364226,
+        "share_of_skipped": 0.027240119112073632
+      },
+      {
+        "column": "lead_prev_slots_before",
+        "op": "<",
+        "value": 2.0,
+        "share_of_buys": 0.9980557355800389,
+        "share_of_skipped": 0.09248105035192204
+      },
+      {
+        "column": "coin_mayhem",
+        "op": "<",
+        "value": 1.0,
+        "share_of_buys": 0.9983797796500324,
+        "share_of_skipped": 0.6624255549539795
+      },
+      {
+        "column": "lead_big_wallet_followed",
+        "op": ">=",
+        "value": 4.0,
+        "share_of_buys": 0.5382372002592353,
+        "share_of_skipped": 0.002030319436924743
+      },
+      {
+        "column": "holders_60s_ago",
+        "op": ">=",
+        "value": 4.0,
+        "share_of_buys": 0.10563836681788723,
+        "share_of_skipped": 0.04564834867352464
+      },
+      {
+        "column": "tape_trades",
+        "op": "<",
+        "value": 6.0,
+        "share_of_buys": 0.6241088788075179,
+        "share_of_skipped": 0.39753654574986463
+      }
+    ],
+    "thresholds": {
+      "buy_at": 5.0,
+      "pick_at": 1.0,
+      "tie": "tape_buys_5s"
+    },
+    "holdout_unit": "hour",
+    "holdout_groups": [
+      "2026-10-15 01:00",
+      "2026-10-15 03:00",
+      "2026-10-15 06:00",
+      "2026-10-15 15:00",
+      "2026-10-15 21:00",
+      "2026-10-16 01:00",
+      "2026-10-16 16:00",
+      "2026-10-16 21:00",
+      "2026-10-17 02:00",
+      "2026-10-17 03:00",
+      "2026-10-17 05:00",
+      "2026-10-17 07:00",
+      "2026-10-17 09:00",
+      "2026-10-17 11:00",
+      "2026-10-17 18:00",
+      "2026-10-17 19:00",
+      "2026-10-17 22:00",
+      "2026-10-18 09:00",
+      "2026-10-18 17:00"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 3248,
+        "of_which_bought": 3008,
+        "precision": 0.9261,
+        "recall": 0.9747,
+        "lift": 9.7947,
+        "f1": 0.9498,
+        "unexplained_buys": 0.0253
+      },
+      "one_pick": {
+        "says_yes": 3089,
+        "of_which_bought": 3061,
+        "precision": 0.9909,
+        "recall": 0.9919,
+        "lift": 10.4803,
+        "f1": 0.9914,
+        "unexplained_buys": 0.0081
+      },
+      "rows": 32638,
+      "buys": 3086
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 805,
+        "of_which_bought": 722,
+        "precision": 0.8969,
+        "recall": 0.9704,
+        "lift": 9.4982,
+        "f1": 0.9322,
+        "unexplained_buys": 0.0296
+      },
+      "one_pick": {
+        "says_yes": 744,
+        "of_which_bought": 733,
+        "precision": 0.9852,
+        "recall": 0.9852,
+        "lift": 10.4335,
+        "f1": 0.9852,
+        "unexplained_buys": 0.0148
+      },
+      "rows": 7879,
+      "buys": 744
+    },
+    "kind": "bot"
+  },
+  {
+    "wallet": "tried",
+    "signs": [
+      {
+        "column": "lead_big_sol",
+        "op": ">=",
+        "value": 0.25,
+        "share_of_buys": 0.8118811881188119,
+        "share_of_skipped": 0.05847373637264618
+      },
+      {
+        "column": "waiters_failed_wallets",
+        "op": ">=",
+        "value": 8.0,
+        "share_of_buys": 0.9405940594059405,
+        "share_of_skipped": 0.25074331020812685
+      },
+      {
+        "column": "tape_sol_in_30s",
+        "op": ">=",
+        "value": 6.6,
+        "share_of_buys": 0.8910891089108911,
+        "share_of_skipped": 0.13280475718533202
+      },
+      {
+        "column": "tape_sol_in",
+        "op": ">=",
+        "value": 72.0,
+        "share_of_buys": 0.8811881188118812,
+        "share_of_skipped": 0.18731417244796827
+      },
+      {
+        "column": "creator_prior_completed",
+        "op": ">=",
+        "value": 3.0,
+        "share_of_buys": 0.7623762376237624,
+        "share_of_skipped": 0.26957383548067393
+      },
+      {
+        "column": "tape_change_30s",
+        "op": ">=",
+        "value": 0.013,
+        "share_of_buys": 0.5544554455445545,
+        "share_of_skipped": 0.11298315163528246
+      },
+      {
+        "column": "tape_sol_in_5s",
+        "op": ">=",
+        "value": 0.44,
+        "share_of_buys": 0.9108910891089109,
+        "share_of_skipped": 0.13082259663032705
+      },
+      {
+        "column": "creator_coins_bought_before",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.297029702970297,
+        "share_of_skipped": 0.05946481665014866
+      },
+      {
+        "column": "tape_change_since_first",
+        "op": ">=",
+        "value": 0.66,
+        "share_of_buys": 0.9306930693069307,
+        "share_of_skipped": 0.18136769078295342
+      },
+      {
+        "column": "tape_drawdown_from_max",
+        "op": "<",
+        "value": -0.02,
+        "share_of_buys": 0.9504950495049505,
+        "share_of_skipped": 0.6739345887016849
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 6.0,
+      "tie": "tape_sol_in_5s"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-07/2026-09-13",
+      "2026-10-19/2026-10-25"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 109,
+        "of_which_bought": 89,
+        "precision": 0.8165,
+        "recall": 0.8812,
+        "lift": 8.9736,
+        "f1": 0.8476,
+        "unexplained_buys": 0.1188
+      },
+      "one_pick": {
+        "says_yes": 95,
+        "of_which_bought": 90,
+        "precision": 0.9474,
+        "recall": 0.8911,
+        "lift": 10.4117,
+        "f1": 0.9184,
+        "unexplained_buys": 0.1089
+      },
+      "rows": 1110,
+      "buys": 101
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 36,
+        "of_which_bought": 26,
+        "precision": 0.7222,
+        "recall": 0.6341,
+        "lift": 7.9444,
+        "f1": 0.6753,
+        "unexplained_buys": 0.3659
+      },
+      "one_pick": {
+        "says_yes": 36,
+        "of_which_bought": 32,
+        "precision": 0.8889,
+        "recall": 0.7805,
+        "lift": 9.7778,
+        "f1": 0.8312,
+        "unexplained_buys": 0.2195
+      },
+      "rows": 451,
+      "buys": 41
+    },
+    "kind": "human"
+  },
+  {
+    "wallet": "sneakky",
+    "signs": [
+      {
+        "column": "tape_sol_out_30s",
+        "op": ">=",
+        "value": 3.5,
+        "share_of_buys": 0.826530612244898,
+        "share_of_skipped": 0.13673469387755102
+      },
+      {
+        "column": "tape_curve_progress",
+        "op": ">=",
+        "value": 0.58,
+        "share_of_buys": 0.9387755102040817,
+        "share_of_skipped": 0.23622448979591837
+      },
+      {
+        "column": "waiters_failed_wallets",
+        "op": ">=",
+        "value": 14.0,
+        "share_of_buys": 0.826530612244898,
+        "share_of_skipped": 0.20357142857142857
+      },
+      {
+        "column": "tape_change_30s",
+        "op": ">=",
+        "value": 0.016,
+        "share_of_buys": 0.6224489795918368,
+        "share_of_skipped": 0.1346938775510204
+      },
+      {
+        "column": "lead_big_sol",
+        "op": ">=",
+        "value": 0.013,
+        "share_of_buys": 0.7448979591836735,
+        "share_of_skipped": 0.14081632653061224
+      },
+      {
+        "column": "tape_price_30s_ago_sol",
+        "op": ">=",
+        "value": 9.3e-08,
+        "share_of_buys": 0.9030612244897959,
+        "share_of_skipped": 0.2045918367346939
+      },
+      {
+        "column": "holders_top10_share",
+        "op": ">=",
+        "value": 0.18,
+        "share_of_buys": 0.9591836734693877,
+        "share_of_skipped": 0.33724489795918366
+      },
+      {
+        "column": "waiters_failed_txs",
+        "op": ">=",
+        "value": 10.0,
+        "share_of_buys": 0.9183673469387755,
+        "share_of_skipped": 0.4627551020408163
+      },
+      {
+        "column": "tape_on_amm",
+        "op": ">=",
+        "value": 1.0,
+        "share_of_buys": 0.7091836734693877,
+        "share_of_skipped": 0.1760204081632653
+      },
+      {
+        "column": "vamp_rising_similar",
+        "op": "<",
+        "value": 2.0,
+        "share_of_buys": 0.8673469387755102,
+        "share_of_skipped": 0.7892857142857143
+      }
+    ],
+    "thresholds": {
+      "buy_at": 8.0,
+      "pick_at": 4.0,
+      "tie": "tape_trades"
+    },
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "playbook": {
+        "says_yes": 209,
+        "of_which_bought": 143,
+        "precision": 0.6842,
+        "recall": 0.7296,
+        "lift": 7.5263,
+        "f1": 0.7062,
+        "unexplained_buys": 0.2704
+      },
+      "one_pick": {
+        "says_yes": 193,
+        "of_which_bought": 161,
+        "precision": 0.8342,
+        "recall": 0.8214,
+        "lift": 9.1762,
+        "f1": 0.8278,
+        "unexplained_buys": 0.1786
+      },
+      "rows": 2156,
+      "buys": 196
+    },
+    "holdout": {
+      "playbook": {
+        "says_yes": 62,
+        "of_which_bought": 43,
+        "precision": 0.6935,
+        "recall": 0.7414,
+        "lift": 7.629,
+        "f1": 0.7167,
+        "unexplained_buys": 0.2586
+      },
+      "one_pick": {
+        "says_yes": 58,
+        "of_which_bought": 48,
+        "precision": 0.8276,
+        "recall": 0.8276,
+        "lift": 9.1034,
+        "f1": 0.8276,
+        "unexplained_buys": 0.1724
+      },
+      "rows": 638,
+      "buys": 58
+    },
+    "kind": "human"
+  }
+]

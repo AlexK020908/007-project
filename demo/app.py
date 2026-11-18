@@ -6,11 +6,12 @@
                                            # (DUNE_API_KEY and CODEX_API_KEY; takes hours for a busy wallet)
 
 Steps: the wallet's data (the sample, data already collected, or a fresh collection), the XGBoost
-baseline, the agent (Claude Opus 5.5 with the study's seven tools), then the playbook: each rule in plain
-words with its precision and recall on held-out weeks the agent never saw, and the share of the
-wallet's buys no rule explains. Last, the buys behind the rules: real held-out buys each rule caught,
-with the wallet it followed or the known traders already in when the rule looks at that, and buys no
-rule caught, each with a Solscan link (src/study/examples.py; also written to examples.md in the run's
+baseline, the agent (Claude Opus 5.5 with the study's eight tools), then the playbook: each sign in plain
+words with its points and its precision and recall on held-out weeks the agent never saw, the playbook's
+two scores (each coin judged alone; one pick per moment), and the share of the wallet's buys it leaves
+unexplained. Last, the buys behind the signs: real held-out buys showing each sign, with the wallet it
+followed or the known traders already in when the sign looks at that, and buys the playbook says no to,
+each with a Solscan link (src/study/examples.py; also written to examples.md in the run's
 folder). It uses the same code as the experiments (src/study/demo.py).
 """
 import argparse, json, os, shutil, sys, time
@@ -54,29 +55,35 @@ def show(folder, playbook):
     if "## In one sentence" in summary:
         print("\n" + summary.split("## In one sentence", 1)[1].strip().split("\n")[0])
     print(f"\nThe playbook, scored on {held['buys']} buys in held-out time the agent never saw:")
-    width = max(len(r["name"]) for r in playbook["rules"]) if playbook["rules"] else 4
-    print(f"  {'rule'.ljust(width)}  precision  recall  what it says")
+    th, one = playbook.get("thresholds") or {}, held.get("one_pick")
+    whole = f"a score of {th['buy_at']:g} or more" if th else "any rule"
+    width = max([len(r["name"]) for r in playbook["rules"]] + [len(whole), 20])
+    share = lambda x: f"{x * 100:.0f}%" if x is not None else "--"
+    print(f"  {'sign'.ljust(width)}  points  precision  recall  what it says")
     for r in playbook["rules"]:
         s = held["rules"].get(r["name"], {})
-        pr = f"{s['precision'] * 100:.0f}%" if s.get("precision") is not None else "--"
-        rc = f"{s['recall'] * 100:.0f}%" if s.get("recall") is not None else "--"
-        print(f"  {r['name'].ljust(width)}  {pr:>9}  {rc:>6}  {r.get('description', '')[:90]}")
-    print(f"  {'any rule'.ljust(width)}  {p['precision'] * 100:>8.0f}%  {p['recall'] * 100:>5.0f}%  "
-          f"({p['unexplained_buys'] * 100:.0f}% of its buys unexplained; chance precision is about 9%)")
+        print(f"  {r['name'].ljust(width)}  {r.get('points', 1):>6}  {share(s.get('precision')):>9}  {share(s.get('recall')):>6}  "
+              f"{r.get('description', '')[:90]}")
+    print(f"  {whole.ljust(width)}  {'':>6}  {share(p['precision']):>9}  {share(p['recall']):>6}  "
+          f"each coin judged alone ({share(p['unexplained_buys'])} of its buys unexplained; chance precision is about 9%)")
+    if one:
+        tie = f", ties to the higher {th['tie']}" if th.get("tie") else ""
+        print(f"  {'one pick per moment'.ljust(width)}  {'':>6}  {share(one['precision']):>9}  {share(one['recall']):>6}  "
+              f"the top-scoring coin of each moment, if it scores {th['pick_at']:g} or more{tie}")
     print(f"\nFull playbook: {os.path.join(folder, 'playbook.md')}")
     if run.get("cost_usd") is not None:
         print(f"Agent: {run.get('turns')} turns, ${run['cost_usd']:.2f}, {run.get('seconds', 0):.0f} s")
 
 
 def show_examples(name, folder, playbook):
-    """Real held-out buys each rule caught. The scored playbook above is the result; these are extra, so a
+    """Real held-out buys showing each sign. The scored playbook above is the result; these are extra, so a
     failure here prints why instead of ending the demo."""
     try:
         found = examples.for_run(name, folder, playbook)
         print("\n".join(examples.text_lines(found)))
         print(f"\nThe same buys, every coin, block and wallet linked: {examples.write(folder, name, found)}")
     except Exception as e:  # noqa: BLE001
-        print(f"\n(the buys behind the rules could not be listed: {type(e).__name__}: {e})")
+        print(f"\n(the buys behind the signs could not be listed: {type(e).__name__}: {e})")
 
 
 def main():
@@ -91,7 +98,9 @@ def main():
     ap.add_argument("--kind", default="unknown", choices=["human", "bot", "copytrader", "unknown"])
     ap.add_argument("--name", help="a short name for its files")
     ap.add_argument("--fake", action="store_true", help="a scripted stand-in for Claude: no key, no cost")
-    ap.add_argument("--budget-usd", type=float, default=2.0, help="the agent's spending cap (a run costs about $0.60)")
+    ap.add_argument("--budget-usd", type=float, default=3.0, help="the agent's spending cap (a run costs about $1.20)")
+    ap.add_argument("--max-turns", type=int, default=40,
+                    help="the agent's turn limit; lower it (say 20) for a shorter live run")
     a = ap.parse_args()
 
     samples = json.load(open(SAMPLES, encoding="utf-8"))["wallets"]
@@ -127,9 +136,10 @@ def main():
         raise SystemExit("the baseline failed; see above")
     done(t)
 
-    t = step(f"3. The agent ({'scripted stand-in, no API calls' if a.fake else 'Claude Opus 5.5 with seven tools'})")
+    t = step(f"3. The agent ({'scripted stand-in, no API calls' if a.fake else 'Claude Opus 5.5 with eight tools'})")
     mode = "fake" if a.fake else "agent"
-    if demo.run(["-m", "study.agent", "--wallet", name, "--budget-usd", str(a.budget_usd), "--mode", mode]):
+    if demo.run(["-m", "study.agent", "--wallet", name, "--budget-usd", str(a.budget_usd), "--max-turns", str(a.max_turns),
+                 "--mode", mode]):
         raise SystemExit("the agent failed; see above")
     done(t)
 

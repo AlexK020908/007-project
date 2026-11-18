@@ -1,0 +1,267 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 10.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "features": [],
+  "rules": [
+    {
+      "name": "Mid bonding curve",
+      "description": "The coin is part-way up its bonding curve: progress between 25% and 95% (not dead, not already graduated).",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    return p is not None and 0.25 <= p <= 0.95",
+      "points": 3
+    },
+    {
+      "name": "Heavy buying in last 30s",
+      "description": "At least 15 SOL of buys landed in the last 30 seconds.",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 15",
+      "points": 2
+    },
+    {
+      "name": "Very heavy buying in last 30s",
+      "description": "At least 40 SOL of buys landed in the last 30 seconds.",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 40",
+      "points": 1
+    },
+    {
+      "name": "Real holder base",
+      "description": "At least 10 wallets already hold the coin.",
+      "code": "def rule(row):\n    h = row.get('holders')\n    return h is not None and h >= 10",
+      "points": 2
+    },
+    {
+      "name": "Crowd of buyers",
+      "description": "At least 30 distinct wallets have bought it so far.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers')\n    return b is not None and b >= 30",
+      "points": 1
+    },
+    {
+      "name": "Healthy market cap",
+      "description": "Market cap between 40 and 250 SOL: pumped off the launch floor but not graduated.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    return m is not None and 40 <= m <= 250",
+      "points": 1
+    },
+    {
+      "name": "Not a mayhem coin",
+      "description": "Launched without mayhem mode.",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem')",
+      "points": 1
+    },
+    {
+      "name": "Third-party launch tool",
+      "description": "Launched through a third-party tool (j7tracker, uxento, rapidlaunch and similar), not pump.fun's own site (ipfs.io).",
+      "code": "def rule(row):\n    h = row.get('coin_launch_host')\n    return h is not None and h != '' and h != 'ipfs.io'",
+      "points": 1
+    },
+    {
+      "name": "Links a tweet",
+      "description": "Its Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "Known wallet already in",
+      "description": "A wallet from the known list (cented, decu, 9qz7, fhbh_copybot and others) bought before the moment.",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    return n is not None and str(n).strip() != ''",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Mid bonding curve": {
+          "says_yes": 8204,
+          "of_which_bought": 4053,
+          "precision": 0.494,
+          "recall": 0.8906,
+          "lift": 5.3609
+        },
+        "Heavy buying in last 30s": {
+          "says_yes": 7490,
+          "of_which_bought": 3624,
+          "precision": 0.4838,
+          "recall": 0.7963,
+          "lift": 5.2504
+        },
+        "Very heavy buying in last 30s": {
+          "says_yes": 2903,
+          "of_which_bought": 1596,
+          "precision": 0.5498,
+          "recall": 0.3507,
+          "lift": 5.9659
+        },
+        "Real holder base": {
+          "says_yes": 10016,
+          "of_which_bought": 4185,
+          "precision": 0.4178,
+          "recall": 0.9196,
+          "lift": 4.5341
+        },
+        "Crowd of buyers": {
+          "says_yes": 8745,
+          "of_which_bought": 3563,
+          "precision": 0.4074,
+          "recall": 0.7829,
+          "lift": 4.4212
+        },
+        "Healthy market cap": {
+          "says_yes": 11657,
+          "of_which_bought": 4225,
+          "precision": 0.3624,
+          "recall": 0.9284,
+          "lift": 3.933
+        },
+        "Not a mayhem coin": {
+          "says_yes": 35904,
+          "of_which_bought": 4551,
+          "precision": 0.1268,
+          "recall": 1.0,
+          "lift": 1.3755
+        },
+        "Third-party launch tool": {
+          "says_yes": 17585,
+          "of_which_bought": 3660,
+          "precision": 0.2081,
+          "recall": 0.8042,
+          "lift": 2.2585
+        },
+        "Links a tweet": {
+          "says_yes": 21502,
+          "of_which_bought": 4279,
+          "precision": 0.199,
+          "recall": 0.9402,
+          "lift": 2.1595
+        },
+        "Known wallet already in": {
+          "says_yes": 1522,
+          "of_which_bought": 929,
+          "precision": 0.6104,
+          "recall": 0.2041,
+          "lift": 6.6235
+        }
+      },
+      "playbook": {
+        "says_yes": 5938,
+        "of_which_bought": 3787,
+        "precision": 0.6378,
+        "recall": 0.8321,
+        "lift": 6.9206,
+        "f1": 0.7221,
+        "unexplained_buys": 0.1679
+      },
+      "rows": 49385,
+      "buys": 4551,
+      "one_pick": {
+        "says_yes": 4567,
+        "of_which_bought": 3557,
+        "precision": 0.7788,
+        "recall": 0.7816,
+        "lift": 8.4516,
+        "f1": 0.7802,
+        "unexplained_buys": 0.2184
+      }
+    },
+    "holdout": {
+      "rules": {
+        "Mid bonding curve": {
+          "says_yes": 2347,
+          "of_which_bought": 1110,
+          "precision": 0.4729,
+          "recall": 0.8887,
+          "lift": 5.1956
+        },
+        "Heavy buying in last 30s": {
+          "says_yes": 2060,
+          "of_which_bought": 984,
+          "precision": 0.4777,
+          "recall": 0.7878,
+          "lift": 5.2475
+        },
+        "Very heavy buying in last 30s": {
+          "says_yes": 787,
+          "of_which_bought": 424,
+          "precision": 0.5388,
+          "recall": 0.3395,
+          "lift": 5.9185
+        },
+        "Real holder base": {
+          "says_yes": 2790,
+          "of_which_bought": 1116,
+          "precision": 0.4,
+          "recall": 0.8935,
+          "lift": 4.3942
+        },
+        "Crowd of buyers": {
+          "says_yes": 2433,
+          "of_which_bought": 944,
+          "precision": 0.388,
+          "recall": 0.7558,
+          "lift": 4.2624
+        },
+        "Healthy market cap": {
+          "says_yes": 3081,
+          "of_which_bought": 1146,
+          "precision": 0.372,
+          "recall": 0.9175,
+          "lift": 4.0862
+        },
+        "Not a mayhem coin": {
+          "says_yes": 10171,
+          "of_which_bought": 1249,
+          "precision": 0.1228,
+          "recall": 1.0,
+          "lift": 1.349
+        },
+        "Third-party launch tool": {
+          "says_yes": 4490,
+          "of_which_bought": 993,
+          "precision": 0.2212,
+          "recall": 0.795,
+          "lift": 2.4296
+        },
+        "Links a tweet": {
+          "says_yes": 5423,
+          "of_which_bought": 1144,
+          "precision": 0.211,
+          "recall": 0.9159,
+          "lift": 2.3174
+        },
+        "Known wallet already in": {
+          "says_yes": 651,
+          "of_which_bought": 345,
+          "precision": 0.53,
+          "recall": 0.2762,
+          "lift": 5.8219
+        }
+      },
+      "playbook": {
+        "says_yes": 1673,
+        "of_which_bought": 1014,
+        "precision": 0.6061,
+        "recall": 0.8118,
+        "lift": 6.6583,
+        "f1": 0.694,
+        "unexplained_buys": 0.1882
+      },
+      "rows": 13721,
+      "buys": 1249,
+      "one_pick": {
+        "says_yes": 1251,
+        "of_which_bought": 968,
+        "precision": 0.7738,
+        "recall": 0.775,
+        "lift": 8.5004,
+        "f1": 0.7744,
+        "unexplained_buys": 0.225
+      }
+    },
+    "problems": {}
+  }
+}

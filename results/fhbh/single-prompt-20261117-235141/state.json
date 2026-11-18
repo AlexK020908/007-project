@@ -1,0 +1,142 @@
+{
+  "wallet": "fhbh",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "priced_in_other_token",
+      "description": "The coin is priced in a token other than SOL (a pump/SPCX/Xs-style quote token). Nearly all of its buys have this, while most skipped coins are priced in SOL.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    return q is not None and str(q).strip() != '' and str(q).upper() != 'SOL'",
+      "points": 3
+    },
+    {
+      "name": "curve_filling",
+      "description": "The bonding curve is already at least 15% filled, meaning real money came in fast.",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    return p is not None and p >= 0.15",
+      "points": 2
+    },
+    {
+      "name": "very_young",
+      "description": "The coin is 10 seconds old or younger at the moment of the buy.",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    return a is not None and a <= 10",
+      "points": 1
+    },
+    {
+      "name": "brand_new",
+      "description": "The coin is 3 seconds old or younger, so it is bought right at launch.",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    return a is not None and a <= 3",
+      "points": 1
+    },
+    {
+      "name": "tweet_link",
+      "description": "The coin's Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "not_mayhem",
+      "description": "The coin was not launched in mayhem mode.",
+      "code": "def rule(row):\n    m = row.get('coin_mayhem')\n    return m is not None and str(m).lower() in ('false', '0')",
+      "points": 1
+    },
+    {
+      "name": "sniped_launch",
+      "description": "At least one wallet other than the creator bought in the launch block.",
+      "code": "def rule(row):\n    s = row.get('launch_snipers')\n    return s is not None and s >= 1",
+      "points": 1
+    },
+    {
+      "name": "heavy_recent_buying",
+      "description": "At least 5 SOL of buys came in over the last 30 seconds.",
+      "code": "def rule(row):\n    s = row.get('tape_sol_in_30s')\n    return s is not None and s >= 5",
+      "points": 1
+    },
+    {
+      "name": "other_token_and_fresh",
+      "description": "The coin is priced in a non-SOL token and is 5 seconds old or younger: a fresh pair it hits right at launch.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    a = row.get('coin_age_s')\n    return q is not None and str(q).upper() != 'SOL' and a is not None and a <= 5",
+      "points": 2
+    },
+    {
+      "name": "dev_bought_meaningfully",
+      "description": "The creator spent at least 1 SOL buying in its own launch block.",
+      "code": "def rule(row):\n    d = row.get('launch_dev_buy_sol')\n    return d is not None and d >= 1",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "priced_in_other_token",
+      "description": "The coin is priced in a token other than SOL (a pump/SPCX/Xs-style quote token). Nearly all of its buys have this, while most skipped coins are priced in SOL.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    return q is not None and str(q).strip() != '' and str(q).upper() != 'SOL'",
+      "points": 3
+    },
+    {
+      "name": "curve_filling",
+      "description": "The bonding curve is already at least 15% filled, meaning real money came in fast.",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    return p is not None and p >= 0.15",
+      "points": 2
+    },
+    {
+      "name": "very_young",
+      "description": "The coin is 10 seconds old or younger at the moment of the buy.",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    return a is not None and a <= 10",
+      "points": 1
+    },
+    {
+      "name": "brand_new",
+      "description": "The coin is 3 seconds old or younger, so it is bought right at launch.",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    return a is not None and a <= 3",
+      "points": 1
+    },
+    {
+      "name": "tweet_link",
+      "description": "The coin's Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "not_mayhem",
+      "description": "The coin was not launched in mayhem mode.",
+      "code": "def rule(row):\n    m = row.get('coin_mayhem')\n    return m is not None and str(m).lower() in ('false', '0')",
+      "points": 1
+    },
+    {
+      "name": "sniped_launch",
+      "description": "At least one wallet other than the creator bought in the launch block.",
+      "code": "def rule(row):\n    s = row.get('launch_snipers')\n    return s is not None and s >= 1",
+      "points": 1
+    },
+    {
+      "name": "heavy_recent_buying",
+      "description": "At least 5 SOL of buys came in over the last 30 seconds.",
+      "code": "def rule(row):\n    s = row.get('tape_sol_in_30s')\n    return s is not None and s >= 5",
+      "points": 1
+    },
+    {
+      "name": "other_token_and_fresh",
+      "description": "The coin is priced in a non-SOL token and is 5 seconds old or younger: a fresh pair it hits right at launch.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    a = row.get('coin_age_s')\n    return q is not None and str(q).upper() != 'SOL' and a is not None and a <= 5",
+      "points": 2
+    },
+    {
+      "name": "dev_bought_meaningfully",
+      "description": "The creator spent at least 1 SOL buying in its own launch block.",
+      "code": "def rule(row):\n    d = row.get('launch_dev_buy_sol')\n    return d is not None and d >= 1",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 9.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "final_thresholds": {
+    "buy_at": 9.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "dropped_signs": {}
+}

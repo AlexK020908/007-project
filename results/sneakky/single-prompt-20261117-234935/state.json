@@ -1,0 +1,166 @@
+{
+  "wallet": "sneakky",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Real crowd",
+      "description": "At least 100 distinct buyers so far and at least 30 current holders: a coin with real trading, not a dead fresh launch.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    h = row.get('holders') or 0\n    return b >= 100 and h >= 30",
+      "points": 2
+    },
+    {
+      "name": "Far along the curve, genuinely",
+      "description": "Bonding curve at least half filled, top 10 holders own under 80%, and the creator holds under 50%. This leaves out the fake 'graduated' clones where the creator still holds about 79%.",
+      "code": "def rule(row):\n    c = row.get('tape_curve_progress') or 0\n    t = row.get('holders_top10_share')\n    cs = row.get('holders_creator_share') or 0\n    return c >= 0.5 and t is not None and t < 0.8 and cs < 0.5",
+      "points": 2
+    },
+    {
+      "name": "Spread-out holders",
+      "description": "Top 10 holders own under half the supply, with at least 30 holders.",
+      "code": "def rule(row):\n    t = row.get('holders_top10_share')\n    h = row.get('holders') or 0\n    return t is not None and t < 0.5 and h >= 30",
+      "points": 2
+    },
+    {
+      "name": "Sane market cap",
+      "description": "Market cap between 40 and 50,000 SOL: past launch level but not an absurd fake valuation.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol') or 0\n    return 40 <= m <= 50000",
+      "points": 1
+    },
+    {
+      "name": "Money flowing in now",
+      "description": "At least 10 SOL of buys in the last 30 seconds.",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0) >= 10",
+      "points": 2
+    },
+    {
+      "name": "Heavy buying now",
+      "description": "At least 30 SOL of buys in the last 30 seconds, and at least 10 distinct buyers in that window.",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0) >= 30 and (row.get('tape_buyers_30s') or 0) >= 10",
+      "points": 1
+    },
+    {
+      "name": "Price rising",
+      "description": "Price up more than 10% over the last 30 seconds.",
+      "code": "def rule(row):\n    c = row.get('tape_change_30s')\n    return c is not None and c > 0.1",
+      "points": 1
+    },
+    {
+      "name": "Known wallet in",
+      "description": "At least one wallet from the known list (cented, truno, decu, 9qz7 and others) has already bought.",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    k = row.get('who_known_buyers') or 0\n    return bool(n) or k >= 1",
+      "points": 1
+    },
+    {
+      "name": "Bots crowding in",
+      "description": "At least 200 failed transactions on the coin: many bots competing to get in.",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_txs') or 0) >= 200",
+      "points": 1
+    },
+    {
+      "name": "Right behind a followed wallet",
+      "description": "The buy just before it came from a wallet it has followed at least 3 times before, landing within 2 blocks. Same-block cases are only visible to a copy bot.",
+      "code": "def rule(row):\n    f = row.get('lead_prev_wallet_followed') or 0\n    s = row.get('lead_prev_slots_before')\n    return f >= 3 and s is not None and s <= 2",
+      "points": 3
+    },
+    {
+      "name": "Behind a big followed buy",
+      "description": "The biggest buy in the 2 seconds before was at least 1 SOL, from a wallet it has followed at least 2 times before.",
+      "code": "def rule(row):\n    f = row.get('lead_big_wallet_followed') or 0\n    s = row.get('lead_big_sol') or 0\n    return f >= 2 and s >= 1",
+      "points": 2
+    },
+    {
+      "name": "Normal launch",
+      "description": "Not a mayhem-mode coin, and it has a name.",
+      "code": "def rule(row):\n    m = row.get('coin_mayhem')\n    return (m is False or m in (0, 'False', 'false', None)) and bool(row.get('coin_name'))",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Real crowd",
+      "description": "At least 100 distinct buyers so far and at least 30 current holders: a coin with real trading, not a dead fresh launch.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    h = row.get('holders') or 0\n    return b >= 100 and h >= 30",
+      "points": 2
+    },
+    {
+      "name": "Far along the curve, genuinely",
+      "description": "Bonding curve at least half filled, top 10 holders own under 80%, and the creator holds under 50%. This leaves out the fake 'graduated' clones where the creator still holds about 79%.",
+      "code": "def rule(row):\n    c = row.get('tape_curve_progress') or 0\n    t = row.get('holders_top10_share')\n    cs = row.get('holders_creator_share') or 0\n    return c >= 0.5 and t is not None and t < 0.8 and cs < 0.5",
+      "points": 2
+    },
+    {
+      "name": "Spread-out holders",
+      "description": "Top 10 holders own under half the supply, with at least 30 holders.",
+      "code": "def rule(row):\n    t = row.get('holders_top10_share')\n    h = row.get('holders') or 0\n    return t is not None and t < 0.5 and h >= 30",
+      "points": 2
+    },
+    {
+      "name": "Sane market cap",
+      "description": "Market cap between 40 and 50,000 SOL: past launch level but not an absurd fake valuation.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol') or 0\n    return 40 <= m <= 50000",
+      "points": 1
+    },
+    {
+      "name": "Money flowing in now",
+      "description": "At least 10 SOL of buys in the last 30 seconds.",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0) >= 10",
+      "points": 2
+    },
+    {
+      "name": "Heavy buying now",
+      "description": "At least 30 SOL of buys in the last 30 seconds, and at least 10 distinct buyers in that window.",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0) >= 30 and (row.get('tape_buyers_30s') or 0) >= 10",
+      "points": 1
+    },
+    {
+      "name": "Price rising",
+      "description": "Price up more than 10% over the last 30 seconds.",
+      "code": "def rule(row):\n    c = row.get('tape_change_30s')\n    return c is not None and c > 0.1",
+      "points": 1
+    },
+    {
+      "name": "Known wallet in",
+      "description": "At least one wallet from the known list (cented, truno, decu, 9qz7 and others) has already bought.",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    k = row.get('who_known_buyers') or 0\n    return bool(n) or k >= 1",
+      "points": 1
+    },
+    {
+      "name": "Bots crowding in",
+      "description": "At least 200 failed transactions on the coin: many bots competing to get in.",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_txs') or 0) >= 200",
+      "points": 1
+    },
+    {
+      "name": "Right behind a followed wallet",
+      "description": "The buy just before it came from a wallet it has followed at least 3 times before, landing within 2 blocks. Same-block cases are only visible to a copy bot.",
+      "code": "def rule(row):\n    f = row.get('lead_prev_wallet_followed') or 0\n    s = row.get('lead_prev_slots_before')\n    return f >= 3 and s is not None and s <= 2",
+      "points": 3
+    },
+    {
+      "name": "Behind a big followed buy",
+      "description": "The biggest buy in the 2 seconds before was at least 1 SOL, from a wallet it has followed at least 2 times before.",
+      "code": "def rule(row):\n    f = row.get('lead_big_wallet_followed') or 0\n    s = row.get('lead_big_sol') or 0\n    return f >= 2 and s >= 1",
+      "points": 2
+    },
+    {
+      "name": "Normal launch",
+      "description": "Not a mayhem-mode coin, and it has a name.",
+      "code": "def rule(row):\n    m = row.get('coin_mayhem')\n    return (m is False or m in (0, 'False', 'false', None)) and bool(row.get('coin_name'))",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 1.0,
+    "tie": "tape_mcap_sol"
+  },
+  "final_thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 1.0,
+    "tie": "tape_mcap_sol"
+  },
+  "dropped_signs": {}
+}

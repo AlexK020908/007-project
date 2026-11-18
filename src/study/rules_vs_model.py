@@ -42,7 +42,7 @@ def main():
         y = df["label"].to_numpy()
         scores = baseline.fit(X[train], y[train]).predict_proba(X[holdout])[:, 1]
         precision, recall = curve(scores, y[holdout])
-        p, r = agent[name]["precision"], agent[name]["recall"]
+        p, r = agent[name]["alone"]["precision"], agent[name]["alone"]["recall"]
         # How many coins the playbook says yes to: a playbook saying yes to everything has full recall at
         # chance precision, so this shows the recall is not bought that way.
         held = [pb["scores"]["holdout"] for m, h, _, pb, _ in evaluate.runs_of(name) if (m, h) == ("agent", ())]

@@ -1,4 +1,5 @@
-"""The agent's six tools, served over MCP (stdio), for one wallet.
+"""The agent's eight tools, served over MCP (stdio), for one wallet (study.tools2, on top of study.tools).
+With --version 1, the earlier seven (yes/no rules), kept so earlier runs can be reproduced.
 
 The agent starts this itself. To use the same tools from Claude Code, add it as an MCP server:
 
@@ -12,6 +13,7 @@ import argparse
 from mcp.server.mcpserver import MCPServer
 
 from .tools import MAX_COMPARE, MAX_RULES, MAX_SAMPLE, Study
+from .tools2 import MAX_POINTS, Study2
 
 INSTRUCTIONS = (
     "Tools for studying one crypto wallet's buying decisions on pump.fun. Each row is a moment when the "
@@ -79,25 +81,66 @@ def build(study):
     def add_feature(name: str, code: str, description: str = "") -> str:
         return study.call("add_feature", name=name, code=code, description=description)
 
+    if getattr(study, "version", 1) == 1:
+        @server.tool(description=(
+            "Train XGBoost on the training part, cross-validated over separate stretches of time, and return how well it "
+            "predicts the buys (AUC; how often it picks the bought coin among those of its moment) and which columns "
+            "matter most. Use it to find signal and to see how close your rules get to it. `columns` limits the "
+            "columns used (default: all, plus your added features)."
+        ))
+        def train_xgb(columns: list[str] | None = None) -> str:
+            return study.call("train_xgb", columns=columns)
+
+        @server.tool(description=(
+            f"Score a playbook on the training part: a list of up to {MAX_RULES} rules, each "
+            "{name, description, code} where code defines `def rule(row): return True/False`. Returns each rule's "
+            "precision (of the rows it says yes to, the share bought), recall (of the buys, the share it says yes to) "
+            "and lift, and the same for the whole playbook (any rule saying yes), plus the share of buys no rule "
+            "explains. Call it with final=true to submit your finished playbook; it is then scored once on held-out "
+            "time you never see. " + CODE_HELP
+        ))
+        def evaluate(rules: list[dict], final: bool = False) -> str:
+            return study.call("evaluate", rules=rules, final=final)
+
+        return server
+
     @server.tool(description=(
-        "Train XGBoost on the training part, cross-validated over separate stretches of time, and return how well it "
-        "predicts the buys (AUC; how often it picks the bought coin among those of its moment) and which columns "
-        "matter most. Use it to find signal and to see how close your rules get to it. `columns` limits the "
-        "columns used (default: all, plus your added features)."
+        "Train XGBoost on the rows you explore, cross-validated over separate stretches of time. Returns how well it "
+        "predicts the buys (AUC; how often it picks the bought coin among those of its moment) and the columns that "
+        "matter most, each with its typical (median) value for bought and for skipped coins, so you can see which "
+        "way it points. Call it again after adding features: if the scores don't move, the features add nothing the "
+        "columns didn't already say. `columns` limits the columns used (default: all, plus your added features)."
     ))
     def train_xgb(columns: list[str] | None = None) -> str:
         return study.call("train_xgb", columns=columns)
 
     @server.tool(description=(
-        f"Score a playbook on the training part: a list of up to {MAX_RULES} rules, each "
-        "{name, description, code} where code defines `def rule(row): return True/False`. Returns each rule's "
-        "precision (of the rows it says yes to, the share bought), recall (of the buys, the share it says yes to) "
-        "and lift, and the same for the whole playbook (any rule saying yes), plus the share of buys no rule "
-        "explains. Call it with final=true to submit your finished playbook; it is then scored once on held-out "
-        "time you never see. " + CODE_HELP
+        "A first checklist, built by a simple learner with no knowledge of the market: for each column the one "
+        "threshold that best separates bought from skipped coins, then up to `signs` of those added one at a time "
+        "while they help, 1 point each. Returns the signs as ready-to-use rules with their share among buys and "
+        "skipped coins, and the checklist's scores as evaluate would give them. This is the bar to beat on "
+        "validation. Call it again after adding features to let the learner use them."
     ))
-    def evaluate(rules: list[dict], final: bool = False) -> str:
-        return study.call("evaluate", rules=rules, final=final)
+    def suggest_checklist(signs: int = 10) -> str:
+        return study.call("suggest_checklist", signs=signs)
+
+    @server.tool(description=(
+        f"Score a checklist: up to {MAX_RULES} signs, each {{name, description, code, points}} where code defines "
+        f"`def rule(row): return True/False` and points is a whole number from 1 to {MAX_POINTS} (default 1). A coin's "
+        "score is the points of the signs it shows. Fixed code sets two thresholds on the rows you explore: the "
+        "score from which a coin judged alone counts as a buy, and the lowest score at which the top-scoring coin "
+        "of a moment is picked (the wallet buys one coin at a moment; ties go to the higher value of `tie`, a "
+        "column you may name, else one chosen for you). Returns precision, recall and F1 both ways (each coin "
+        "alone; one pick per moment), on the rows you explore (fit) and on validation: training weeks no other "
+        "tool shows. Judge by validation, the two F1s added. Also returns each sign's share among buys and "
+        "skipped coins and what validation would be without it; your best validation so far; and "
+        "where_the_model_disagrees: of the moments where the playbook picked a skipped coin or nothing, how often "
+        "XGBoost picks the bought coin, and which columns separate your wrong picks from your right ones and the "
+        "buys you miss from the buys you catch. Call it with final=true to submit; the playbook is then scored "
+        "once on held-out time you never see. " + CODE_HELP
+    ))
+    def evaluate(rules: list[dict], tie: str | None = None, final: bool = False) -> str:
+        return study.call("evaluate", rules=rules, tie=tie, final=final)
 
     return server
 
@@ -109,8 +152,9 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--state", help="where features and rules are saved")
     parser.add_argument("--log", help="where every tool call is logged")
+    parser.add_argument("--version", type=int, choices=[1, 2], default=2, help="1: the earlier tools (yes/no rules)")
     args = parser.parse_args()
-    study = Study(args.wallet, tuple(h for h in args.hide.split(",") if h), args.seed, args.state, args.log)
+    study = (Study2 if args.version == 2 else Study)(args.wallet, tuple(h for h in args.hide.split(",") if h), args.seed, args.state, args.log)
     build(study).run("stdio")
 
 

@@ -1,21 +1,14 @@
-"""The study's finished playbooks and its XGBoost baseline on data collected after the study, scored by the
-same fixed code as the judge (judge.fire, scorekeeper). No model is called and no playbook is changed.
+"""The study's finished playbooks and its XGBoost baseline on the slow traders' wider comparison set
+(experiments/config_slow_traders.toml): the study's weeks, with skipped coins up to 3 days old and quiet
+up to 15 minutes, so fewer buys are set aside. Scored by the same fixed code as the judge (judge.fire,
+judge.answers). No model is called and no playbook is changed: playbooks are scored as they were submitted,
+on the wider set's held-out weeks and on the buys the study had set aside (which the agent never saw, in
+any week); the baseline is refitted on its training weeks, as on any new data.
 
-- later: the weeks after the study window (experiments/config_after_window.toml). Every finished playbook,
-  as it was submitted, on time after everything it was written and tested on, and the baseline fitted on
-  the same training weeks as in the study. The study held out random weeks inside its window, so this is
-  the test of whether the rules last. Leader-history counts (lead_*_followed) come from the study's
-  training weeks only, as the agent saw them. Moments of coins the wallet had already bought in the study
-  window are left out.
-- wider: the slow traders' wider comparison set (experiments/config_slow_traders.toml): the study's weeks,
-  with skipped coins up to 3 days old and quiet up to 15 minutes, so fewer buys are set aside. Playbooks
-  are scored as they are, on its held-out weeks and on the buys the study had set aside (which the agent
-  never saw, in any week); the baseline is refitted on its training weeks, as on any new data.
+    python -m study.rescore --data <folder> [--wallet 5yrg ...]     # the TRADER_DATA_DIR the collection used
 
-    python -m study.rescore later --data <folder>      # the TRADER_DATA_DIR the collection used
-    python -m study.rescore wider --data <folder> [--wallet 5yrg ...]
-
-Writes results/later_weeks.md and .json, or results/wider_set.md and .json.
+Writes results/wider_set.md and .json. The weeks after the study are scored by study.compare --later,
+which uses this module's `kept` and `table_in`.
 """
 import argparse, json, os
 
@@ -25,7 +18,7 @@ import pandas as pd
 from . import baseline, data, evaluate, judge, rules_vs_model, scorekeeper
 
 RESULTS = evaluate.RESULTS
-CHECK = 0.005  # the held-out score recomputed here may differ from the stored one by rounding only
+WAYS = (("alone", "playbook"), ("pick", "one_pick"))  # (name here, name in a playbook's stored scores)
 
 
 def table_in(folder, wallet):
@@ -39,14 +32,19 @@ def runs(wallet):
 
 
 def stored(playbook):
-    held = ((playbook.get("scores") or {}).get("holdout") or {}).get("playbook") or {}
-    return held.get("precision"), held.get("recall")
+    """The held-out precision and recall kept with the playbook, each coin alone and one pick per moment."""
+    held = (playbook.get("scores") or {}).get("holdout") or {}
+    return {way: {k: (held.get(key) or {}).get(k) for k in ("precision", "recall")} for way, key in WAYS}
 
 
 def score_playbook(frame, parts, labels, playbook, hide):
+    """{part: {"alone": {precision, recall}, "pick": {...}}} for a playbook as it was submitted."""
     fired, problems = judge.fire(frame, parts, hide, playbook.get("features"), playbook.get("rules"))
-    out = {part: scorekeeper.playbook_scores(fired[part], labels[mask]) for part, mask in parts.items()}
-    out["problems"] = problems
+    out = {"problems": problems}
+    for part, mask in parts.items():
+        alone, pick = judge.answers(frame[mask], fired[part], playbook.get("rules") or [], playbook.get("thresholds"))
+        both = {"alone": scorekeeper.rule_scores(alone, labels[mask]), "pick": scorekeeper.rule_scores(pick, labels[mask])}
+        out[part] = {way: {k: s[k] for k in ("precision", "recall")} for way, s in both.items()}
     return out
 
 
@@ -91,54 +89,6 @@ def kept(df):
     return df[keep].reset_index(drop=True), aside, moments
 
 
-def later(wallet, folder):
-    study, _, _ = kept(data.load(data.path_for(wallet)))
-    new, aside, moments = kept(data.load(table_in(folder, wallet)))
-    repeat = new["decision_id"].isin(set(study["decision_id"])).to_numpy()
-    repeat_buys = int((repeat & (new["label"] == 1).to_numpy()).sum())
-    new = new[~repeat].reset_index(drop=True)
-    frame0 = pd.concat([study, new], ignore_index=True)
-    is_later = np.r_[np.zeros(len(study), bool), np.ones(len(new), bool)]
-    labels = frame0["label"].to_numpy()
-    out = {"wallet": wallet, "later": {"from": str(new["t"].min()), "to": str(new["t"].max()),
-                                       "rows": len(new), "buys": int(new["label"].sum()),
-                                       "set_aside": aside, "moments_in_file": moments,
-                                       "already_bought_in_study": repeat_buys},
-           "runs": [], "baseline": {}}
-    frames = {}
-    for condition, stamp, playbook, seed, hide in runs(wallet) + [("baseline", None, None, 0, ())]:
-        if seed not in frames:
-            train_s, hold_s, unit, held = data.split(study, seed)
-            train = np.r_[train_s, np.zeros(len(new), bool)]
-            holdout = np.r_[hold_s, np.zeros(len(new), bool)]
-            frame = frame0.copy()
-            for column, values in data.leader_history(frame, train).items():
-                frame[column] = values
-            frames[seed] = (frame, train, {"holdout": holdout, "later": is_later})
-        frame, train, parts = frames[seed]
-        if condition == "baseline":
-            out["baseline"] = model_scores(frame, train, parts, seed)
-            continue
-        got = score_playbook(frame, parts, labels, playbook, hide)
-        p, r = stored(playbook)
-        again = got["holdout"]["playbook"]
-        out["runs"].append({
-            "condition": condition, "stamp": stamp, "seed": seed, "rules": len(playbook.get("rules") or []),
-            "holdout": again, "later": got["later"]["playbook"], "later_rules": got["later"]["rules"],
-            "later_base_rate": round(got["later"]["buys"] / max(1, got["later"]["rows"]), 4),
-            "matches_stored": p is None or (abs((again["precision"] or 0) - p) <= CHECK and abs((again["recall"] or 0) - r) <= CHECK),
-            "problems": got["problems"],
-        })
-    agent = [x for x in out["runs"] if x["condition"] == "agent"]
-    if agent and out["baseline"].get("later"):
-        recall = np.mean([x["later"]["recall"] or 0 for x in agent])
-        out["baseline"]["later"]["precision_at_agent_recall"] = precision_at(
-            out["baseline"]["later"]["_scores"], labels[is_later], recall)
-    for part in out["baseline"].values():
-        part.pop("_scores", None)
-    return out
-
-
 def wider(wallet, folder, study_runs=None):
     seeds = sorted({seed for *_, seed, _ in (study_runs or runs(wallet))} | {0})
     study_table = kept(data.load(data.path_for(wallet)))[0]
@@ -165,14 +115,12 @@ def wider(wallet, folder, study_runs=None):
     for condition, stamp, playbook, seed, hide in study_runs or runs(wallet):
         df, train, parts = prepared[seed]
         got = score_playbook(df, parts, df["label"].to_numpy(), playbook, hide)
-        p, r = stored(playbook)
-        out["runs"].append({"condition": condition, "stamp": stamp, "seed": seed,
-                            "study_holdout": {"precision": p, "recall": r},
-                            **{part: got[part]["playbook"] for part in parts}, "problems": got["problems"]})
+        out["runs"].append({"condition": condition, "stamp": stamp, "seed": seed, "study_holdout": stored(playbook),
+                            **{part: got[part] for part in parts}, "problems": got["problems"]})
     agent = [x for x in out["runs"] if x["condition"] == "agent"]
     if agent:
         df, _, parts = prepared[0]
-        recall = np.mean([x["holdout"]["recall"] or 0 for x in agent])
+        recall = np.mean([x["holdout"]["alone"]["recall"] or 0 for x in agent])
         out["baseline"]["holdout"]["precision_at_agent_recall"] = precision_at(
             out["baseline"]["holdout"]["_scores"], df.loc[parts["holdout"], "label"].to_numpy(), recall)
     for part in out["baseline"].values():
@@ -189,66 +137,8 @@ def mean(values):
     return sum(values) / len(values) if values else None
 
 
-def mean_of(rows, condition, part, key):
-    return mean([(x[part] or {}).get(key) for x in rows if x["condition"] == condition])
-
-
-def later_markdown(results, kinds):
-    lines = [
-        "# The study's playbooks on the weeks after it",
-        "",
-        "Every playbook as the agent submitted it, scored by the judge's fixed code on weeks collected after the",
-        "study window, which nothing in the study saw. *Held out*: the study's own held-out weeks (random weeks",
-        "inside the window), recomputed here; it matches the stored score unless marked. *Later*: the new weeks.",
-        "XGBoost is fitted on the same training weeks as in the study. Agent numbers are the mean of its runs.",
-        "",
-        "| wallet | kind | later weeks | buys | set aside | agent P held out → later | R held out → later | single prompt P → later | R → later | XGBoost picks held out → later | shuffled later | XGBoost P at agent's later R |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
-    ]
-    for o in results:
-        L, b, rs = o["later"], o["baseline"], o["runs"]
-        flag = "" if all(x["matches_stored"] for x in rs) else " (held out differs from stored)"
-        lines.append(
-            f"| {o['wallet']}{flag} | {kinds.get(o['wallet'], '')} | {L['from'][:10]} to {L['to'][:10]} | {L['buys']} | "
-            f"{pct(L['set_aside'] / L['moments_in_file'] if L['moments_in_file'] else None)} | "
-            f"{pct(mean_of(rs, 'agent', 'holdout', 'precision'))} → {pct(mean_of(rs, 'agent', 'later', 'precision'))} | "
-            f"{pct(mean_of(rs, 'agent', 'holdout', 'recall'))} → {pct(mean_of(rs, 'agent', 'later', 'recall'))} | "
-            f"{pct(mean_of(rs, 'single-prompt', 'holdout', 'precision'))} → {pct(mean_of(rs, 'single-prompt', 'later', 'precision'))} | "
-            f"{pct(mean_of(rs, 'single-prompt', 'holdout', 'recall'))} → {pct(mean_of(rs, 'single-prompt', 'later', 'recall'))} | "
-            f"{pct((b.get('holdout') or {}).get('picks_bought_coin'))} → {pct((b.get('later') or {}).get('picks_bought_coin'))} | "
-            f"{pct(((b.get('later') or {}).get('shuffled') or {}).get('picks_bought_coin'))} | "
-            f"{pct((b.get('later') or {}).get('precision_at_agent_recall'))} |")
-    lines += ["", "## By kind of wallet (mean over wallets)", "",
-              "| kind | wallets | agent P held out → later | R held out → later | XGBoost picks held out → later | XGBoost P at agent's later R |",
-              "|---|---|---|---|---|---|"]
-    for kind in sorted({kinds.get(o["wallet"], "") for o in results}):
-        group = [o for o in results if kinds.get(o["wallet"], "") == kind and o["later"]["buys"] >= MIN_LATER_BUYS]
-        if not group:
-            continue
-        m = lambda f: pct(mean([f(o) for o in group]))
-        lines.append(
-            f"| {kind} | {len(group)} | {m(lambda o: mean_of(o['runs'], 'agent', 'holdout', 'precision'))} → {m(lambda o: mean_of(o['runs'], 'agent', 'later', 'precision'))} | "
-            f"{m(lambda o: mean_of(o['runs'], 'agent', 'holdout', 'recall'))} → {m(lambda o: mean_of(o['runs'], 'agent', 'later', 'recall'))} | "
-            f"{m(lambda o: (o['baseline'].get('holdout') or {}).get('picks_bought_coin'))} → {m(lambda o: (o['baseline'].get('later') or {}).get('picks_bought_coin'))} | "
-            f"{m(lambda o: (o['baseline'].get('later') or {}).get('precision_at_agent_recall'))} |")
-    few = [o["wallet"] for o in results if o["later"]["buys"] < MIN_LATER_BUYS]
-    if few:
-        lines += ["", f"Left out of the means: {', '.join(few)} (under {MIN_LATER_BUYS} buys in the later weeks)."]
-    lines += ["", "## Each rule on the later weeks (the agent's runs)", ""]
-    for o in results:
-        for x in o["runs"]:
-            if x["condition"] != "agent":
-                continue
-            lines.append(f"**{o['wallet']} {x['stamp']}**: " + "; ".join(
-                f"{name} P {pct(s['precision'])} R {pct(s['recall'])}" for name, s in x["later_rules"].items()))
-            lines.append("")
-    problems = [(o["wallet"], x["stamp"], x["problems"]) for o in results for x in o["runs"] if x["problems"]]
-    if problems:
-        lines += ["## Code that failed on the new rows", ""] + [f"- {w} {s}: {p}" for w, s, p in problems]
-    return "\n".join(lines) + "\n"
-
-
-MIN_LATER_BUYS = 30  # as evaluate.FEW_HELD_OUT: fewer, and one buy moves a score by over 3 points
+def mean_of(rows, condition, part, way, key):
+    return mean([((x[part] or {}).get(way) or {}).get(key) for x in rows if x["condition"] == condition])
 
 
 def wider_markdown(results):
@@ -262,17 +152,20 @@ def wider_markdown(results):
         "the study compared with. The bought coins are the same, so a precision that rises with that share says",
         "the comparison got easier, not that the playbook explains more. Agent numbers are the mean of its runs.",
         "",
-        "| wallet | set aside study → wider | skipped beyond the study | held-out buys study → wider | agent P study → wider | R study → wider | agent R on recovered buys (all weeks) | XGBoost picks study → wider | on recovered held-out buys | shuffled wider | XGBoost P at agent's R |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| wallet | set aside study → wider | skipped beyond the study | held-out buys study → wider | agent, each coin alone: P study → wider | R study → wider | agent, one pick: P study → wider | R study → wider | agent R on recovered buys (each coin alone, all weeks) | XGBoost picks study → wider | on recovered held-out buys | shuffled wider | XGBoost P at agent's R (each coin alone) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for o in results:
         s, w, b, rs = o["study"], o["wider"], o["baseline"], o["runs"]
         share = lambda d: d["set_aside"] / d["moments_in_file"] if d.get("set_aside") is not None and d.get("moments_in_file") else None
+        cells = []
+        for way in ("alone", "pick"):
+            for key in ("precision", "recall"):
+                cells.append(f"{pct(mean_of(rs, 'agent', 'study_holdout', way, key))} → {pct(mean_of(rs, 'agent', 'holdout', way, key))}")
         lines.append(
             f"| {o['wallet']} | {pct(share(s))} → {pct(share(w))} | {pct(w.get('skipped_beyond_study'))} | {s['holdout_buys']} → {w['holdout_buys']} | "
-            f"{pct(mean([x['study_holdout']['precision'] for x in rs if x['condition'] == 'agent']))} → {pct(mean_of(rs, 'agent', 'holdout', 'precision'))} | "
-            f"{pct(mean([x['study_holdout']['recall'] for x in rs if x['condition'] == 'agent']))} → {pct(mean_of(rs, 'agent', 'holdout', 'recall'))} | "
-            f"{pct(mean_of(rs, 'agent', 'recovered', 'recall'))} of {w['recovered_buys']} | "
+            + " | ".join(cells) + " | "
+            f"{pct(mean_of(rs, 'agent', 'recovered', 'alone', 'recall'))} of {w['recovered_buys']} | "
             f"{pct(s['picks'])} → {pct((b.get('holdout') or {}).get('picks_bought_coin'))} | "
             f"{pct((b.get('recovered_holdout') or {}).get('picks_bought_coin'))} of {w['recovered_holdout_buys']} | "
             f"{pct(((b.get('holdout') or {}).get('shuffled') or {}).get('picks_bought_coin'))} | "
@@ -284,7 +177,6 @@ def wider_markdown(results):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["later", "wider"])
     ap.add_argument("--data", required=True, help="the folder the collection wrote to (its TRADER_DATA_DIR)")
     ap.add_argument("--wallet", action="append", help="only these wallets (default: every study wallet in the folder)")
     a = ap.parse_args()
@@ -293,12 +185,11 @@ def main():
     results = []
     for w in names:
         print(w, flush=True)
-        results.append(later(w, a.data) if a.what == "later" else wider(w, a.data))
-    stem = {"later": "later_weeks", "wider": "wider_set"}[a.what]
-    with open(os.path.join(RESULTS, stem + ".json"), "w", encoding="utf-8") as f:
+        results.append(wider(w, a.data))
+    with open(os.path.join(RESULTS, "wider_set.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, default=str)
-    text = later_markdown(results, kinds) if a.what == "later" else wider_markdown(results)
-    with open(os.path.join(RESULTS, stem + ".md"), "w", encoding="utf-8") as f:
+    text = wider_markdown(results)
+    with open(os.path.join(RESULTS, "wider_set.md"), "w", encoding="utf-8") as f:
         f.write(text)
     print(text)
 

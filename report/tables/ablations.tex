@@ -1,27 +1,27 @@
 \begin{table*}[t]
 \centering
-\caption{Ablations: points of held-out precision and recall, the agent with a column group hidden (one run) minus the full agent (mean of two runs), with the 95\% range over held-out days. \emph{Spread}: the gap in precision between the full agent's own two runs.}
+\caption{Ablations: points of held-out F1, the agent with a column group hidden (one run) minus the full agent (mean of two runs), with the 95\% range over held-out days, for each way of scoring. \emph{Spread}: the gap in F1 between the full agent's own two runs (each coin alone / one pick).}
 \label{tab:ablations}
 \small
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lllllr}
 \toprule
  & \multicolumn{2}{c}{Without off-chain} & \multicolumn{2}{c}{Without copy-trading} & \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Wallet & $\Delta$P & $\Delta$R & $\Delta$P & $\Delta$R & Spread \\
+Wallet & Each coin alone & One pick & Each coin alone & One pick & Spread \\
 \midrule
-9qz7 & $-1$ \scriptsize[-3,+0] & $+8$ \scriptsize[+7,+10] & $-12$ \scriptsize[-15,-9] & $-13$ \scriptsize[-16,-10] & 1 \\
-buek & $+2$ \scriptsize[+2,+3] & $+1$ \scriptsize[+0,+1] & $-26$ \scriptsize[-26,-25] & $-5$ \scriptsize[-6,-4] & 4 \\
-fhbh & $+5$ \scriptsize[+4,+7] & $-1$ \scriptsize[-1,+1] & $-4$ \scriptsize[-4,-3] & $-1$ \scriptsize[-6,+3] & 13 \\
-decu & $-2$ \scriptsize[-4,-1] & $+7$ \scriptsize[+5,+9] & $-1$ \scriptsize[-1,+0] & $+1$ \scriptsize[-0,+2] & 5 \\
-3pwx & $+2$ \scriptsize[-0,+4] & $-1$ \scriptsize[-5,+1] & $-14$ \scriptsize[-17,-10] & $-1$ \scriptsize[-6,+3] & 14 \\
-3vun & $+9$ \scriptsize[+8,+10] & $-5$ \scriptsize[-8,-3] & $+3$ \scriptsize[+2,+4] & $-10$ \scriptsize[-12,-9] & 9 \\
-5yrg & $-7$ \scriptsize[-10,-4] & $+10$ \scriptsize[+4,+15] & $-9$ \scriptsize[-13,-6] & $+16$ \scriptsize[+10,+23] & 1 \\
-cented & $+4$ \scriptsize[+3,+6] & $-4$ \scriptsize[-5,-2] & $-2$ \scriptsize[-3,-0] & $+0$ \scriptsize[-2,+3] & 1 \\
-pxgq & $+1$ \scriptsize[-0,+2] & $+9$ \scriptsize[+8,+10] & $-4$ \scriptsize[-6,-3] & $+7$ \scriptsize[+5,+9] & 1 \\
-sneakky & $+10$ \scriptsize[+5,+17] & $-10$ \scriptsize[-17,-2] & $-1$ \scriptsize[-7,+5] & $+0$ \scriptsize[-10,+13] & 1 \\
-tried & $-11$ \scriptsize[-18,-4] & $+4$ \scriptsize[+0,+9] & $+13$ \scriptsize[+5,+25] & $-9$ \scriptsize[-15,+0] & 1 \\
-truno & $-2$ \scriptsize[-4,-1] & $+4$ \scriptsize[+2,+6] & $+2$ \scriptsize[+1,+3] & $-4$ \scriptsize[-5,-2] & 3 \\
+9qz7 & $+1$ \scriptsize[+0,+2] & $+0$ \scriptsize[-0,+0] & $-17$ \scriptsize[-19,-14] & $-6$ \scriptsize[-8,-4] & 1 / 0 \\
+buek & $+1$ \scriptsize[+0,+1] & $+0$ \scriptsize[-0,+0] & $-19$ \scriptsize[-22,-17] & $-10$ \scriptsize[-12,-9] & 0 / 0 \\
+fhbh & $+1$ \scriptsize[+0,+1] & $+0$ \scriptsize[-0,+1] & $-4$ \scriptsize[-8,-3] & $-2$ \scriptsize[-3,-1] & 0 / 1 \\
+decu & $+3$ \scriptsize[+1,+5] & $+3$ \scriptsize[+2,+5] & $-1$ \scriptsize[-2,-0] & $-2$ \scriptsize[-3,-0] & 0 / 1 \\
+3pwx & $-7$ \scriptsize[-10,-5] & $-5$ \scriptsize[-8,-2] & $-10$ \scriptsize[-14,-7] & $-11$ \scriptsize[-15,-8] & 5 / 8 \\
+3vun & $-0$ \scriptsize[-2,+1] & $+0$ \scriptsize[-2,+2] & $-0$ \scriptsize[-1,+1] & $+0$ \scriptsize[-1,+2] & 1 / 1 \\
+5yrg & $-3$ \scriptsize[-5,-1] & $-7$ \scriptsize[-11,-3] & $-3$ \scriptsize[-6,-0] & $-2$ \scriptsize[-5,+2] & 0 / 2 \\
+cented & $+0$ \scriptsize[-1,+1] & $+1$ \scriptsize[-0,+3] & $-0$ \scriptsize[-1,+1] & $-1$ \scriptsize[-3,+1] & 2 / 0 \\
+pxgq & $+1$ \scriptsize[-1,+3] & $-1$ \scriptsize[-3,+1] & $+0$ \scriptsize[-2,+3] & $-2$ \scriptsize[-3,+0] & 1 / 3 \\
+sneakky & $-2$ \scriptsize[-6,+2] & $-3$ \scriptsize[-11,+5] & $-3$ \scriptsize[-7,-0] & $-8$ \scriptsize[-22,+0] & 3 / 5 \\
+tried & $+3$ \scriptsize[-2,+8] & $+0$ \scriptsize[-5,+9] & $+5$ \scriptsize[-10,+30] & $-2$ \scriptsize[-12,+6] & 0 / 0 \\
+truno & $+2$ \scriptsize[+1,+3] & $-1$ \scriptsize[-2,+0] & $+1$ \scriptsize[-0,+3] & $+1$ \scriptsize[-0,+2] & 0 / 0 \\
 \bottomrule
 \end{tabular}
 \end{table*}

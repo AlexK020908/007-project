@@ -111,7 +111,7 @@ def main():
             print(f"{name}: {held_buys} held-out buys, under {a.min_buys}; skipped", flush=True)
             continue
         base = [c for c in data.feature_columns(df) if c not in new]
-        r = agent[name]["recall"]
+        r = agent[name]["alone"]["recall"]
         runs = [(xgb(df, train, holdout, base, r, seed=s), xgb(df, train, holdout, base + new, r, seed=s)) for s in range(a.seeds)]
         b_picks, b_p = np.mean([b[0] for b, _ in runs]), np.mean([b[1] for b, _ in runs])
         w_picks, w_p = np.mean([w[0] for _, w in runs]), np.mean([w[1] for _, w in runs])

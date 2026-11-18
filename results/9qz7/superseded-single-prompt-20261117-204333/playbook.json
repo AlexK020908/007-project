@@ -1,0 +1,117 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Fresh launch, same second",
+      "description": "Buy a coin in the same second it launches (age under 1 s), as long as it is not a mayhem-mode coin. Most buys are block-0 launches. These usually come from J7 Tracker, Uxento or pump.fun, carry a tweet or profile link and have a few snipers in the launch block. Skipped coins are almost never this young.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    if age is None:\n        return False\n    m = row.get('coin_mayhem')\n    mayhem = (m is True) or (str(m).lower() == 'true')\n    return age < 1 and not mayhem"
+    },
+    {
+      "name": "Smart-wallet follow",
+      "description": "Buy when one of the tracked wallets cented, decu or truno has already bought the coin, the coin is not mayhem mode, and it is under about 10 minutes old. These named wallets show up in many of the later, non-launch buys.",
+      "code": "def rule(row):\n    names = str(row.get('who_known_names') or '').lower()\n    if not names:\n        return False\n    hit = any(n in names for n in ['cented', 'decu', 'truno'])\n    m = row.get('coin_mayhem')\n    mayhem = (m is True) or (str(m).lower() == 'true')\n    age = row.get('coin_age_s') or 0\n    return hit and not mayhem and age <= 600"
+    },
+    {
+      "name": "Young third-party tweet launch with real holders",
+      "description": "Buy a coin under 20 seconds old that was launched with J7 Tracker or Uxento from a tweet link, is priced in SOL, is not mayhem mode, and already has 10 or more holders.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    if age is None or age > 20:\n        return False\n    host = str(row.get('coin_launch_host') or '')\n    if host not in ('metadata.j7tracker.io', 'meta.uxento.io'):\n        return False\n    if str(row.get('info_twitter_kind') or '') != 'tweet':\n        return False\n    if str(row.get('coin_quote') or '') != 'SOL':\n        return False\n    m = row.get('coin_mayhem')\n    if (m is True) or (str(m).lower() == 'true'):\n        return False\n    return (row.get('holders') or 0) >= 10"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "hour",
+    "holdout_groups": [
+      "2026-10-15 01:00",
+      "2026-10-15 03:00",
+      "2026-10-15 06:00",
+      "2026-10-15 15:00",
+      "2026-10-15 21:00",
+      "2026-10-16 01:00",
+      "2026-10-16 16:00",
+      "2026-10-16 21:00",
+      "2026-10-17 02:00",
+      "2026-10-17 03:00",
+      "2026-10-17 05:00",
+      "2026-10-17 07:00",
+      "2026-10-17 09:00",
+      "2026-10-17 11:00",
+      "2026-10-17 18:00",
+      "2026-10-17 19:00",
+      "2026-10-17 22:00",
+      "2026-10-18 09:00",
+      "2026-10-18 17:00"
+    ],
+    "train": {
+      "rules": {
+        "Fresh launch, same second": {
+          "says_yes": 1954,
+          "of_which_bought": 1954,
+          "precision": 1.0,
+          "recall": 0.6332,
+          "lift": 10.5762
+        },
+        "Smart-wallet follow": {
+          "says_yes": 341,
+          "of_which_bought": 193,
+          "precision": 0.566,
+          "recall": 0.0625,
+          "lift": 5.9859
+        },
+        "Young third-party tweet launch with real holders": {
+          "says_yes": 618,
+          "of_which_bought": 126,
+          "precision": 0.2039,
+          "recall": 0.0408,
+          "lift": 2.1563
+        }
+      },
+      "playbook": {
+        "says_yes": 2856,
+        "of_which_bought": 2251,
+        "precision": 0.7882,
+        "recall": 0.7294,
+        "lift": 8.3358,
+        "f1": 0.7577,
+        "unexplained_buys": 0.2706
+      },
+      "rows": 32638,
+      "buys": 3086
+    },
+    "holdout": {
+      "rules": {
+        "Fresh launch, same second": {
+          "says_yes": 438,
+          "of_which_bought": 438,
+          "precision": 1.0,
+          "recall": 0.5887,
+          "lift": 10.5901
+        },
+        "Smart-wallet follow": {
+          "says_yes": 121,
+          "of_which_bought": 68,
+          "precision": 0.562,
+          "recall": 0.0914,
+          "lift": 5.9514
+        },
+        "Young third-party tweet launch with real holders": {
+          "says_yes": 157,
+          "of_which_bought": 29,
+          "precision": 0.1847,
+          "recall": 0.039,
+          "lift": 1.9561
+        }
+      },
+      "playbook": {
+        "says_yes": 706,
+        "of_which_bought": 529,
+        "precision": 0.7493,
+        "recall": 0.711,
+        "lift": 7.935,
+        "f1": 0.7296,
+        "unexplained_buys": 0.289
+      },
+      "rows": 7879,
+      "buys": 744
+    },
+    "problems": {}
+  }
+}

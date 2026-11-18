@@ -1,0 +1,142 @@
+{
+  "wallet": "pxgq",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "not_mayhem",
+      "description": "Normal launch: mayhem mode is off. None of the buys in the sample were mayhem coins, while many skipped coins were.",
+      "code": "def rule(row):\n    return row.get('coin_mayhem') in (False, 'False', 0, None)",
+      "points": 1
+    },
+    {
+      "name": "real_crowd",
+      "description": "At least 10 distinct wallets have bought and at least 5 wallets hold it.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    h = row.get('holders') or 0\n    return b >= 10 and h >= 5",
+      "points": 2
+    },
+    {
+      "name": "mid_curve",
+      "description": "Bonding curve is between 5% and 95% filled: already moving but not graduated.",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    if p is None:\n        return False\n    return 0.05 <= p < 0.95",
+      "points": 2
+    },
+    {
+      "name": "sane_mcap",
+      "description": "Market cap between 30 and 300 SOL. This rules out dead coins and the fake coins with huge market caps.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    if m is None:\n        return False\n    return 30 <= m <= 300",
+      "points": 1
+    },
+    {
+      "name": "fresh_buying",
+      "description": "At least 1 SOL was bought in the last 30 seconds and the price did not fall over those 30 seconds.",
+      "code": "def rule(row):\n    s = row.get('tape_sol_in_30s') or 0\n    c = row.get('tape_change_30s')\n    return s >= 1 and (c is None or c >= 0)",
+      "points": 2
+    },
+    {
+      "name": "spread_holders",
+      "description": "Top 10 holders own under 40% of supply and the creator owns under 10%.",
+      "code": "def rule(row):\n    t = row.get('holders_top10_share')\n    c = row.get('holders_creator_share')\n    if t is None:\n        return False\n    return 0.01 < t < 0.4 and (c is None or c < 0.1)",
+      "points": 1
+    },
+    {
+      "name": "sol_paired",
+      "description": "Priced in SOL (most of its buys) or in a pump/bonk-style token.",
+      "code": "def rule(row):\n    q = row.get('coin_quote') or 'SOL'\n    return q == 'SOL' or q.endswith('pump') or q.startswith('DezX')",
+      "points": 1
+    },
+    {
+      "name": "young_enough",
+      "description": "Coin is between 15 seconds and 30 minutes old.",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    if a is None:\n        return False\n    return 15 <= a <= 1800",
+      "points": 1
+    },
+    {
+      "name": "no_whale_dev",
+      "description": "Creator's own buy at launch is under 10 SOL. This excludes the 85-SOL fake reserve-style coins.",
+      "code": "def rule(row):\n    d = row.get('launch_dev_buy_sol')\n    return d is None or d < 10",
+      "points": 1
+    },
+    {
+      "name": "real_volume",
+      "description": "At least 5 SOL of total buying so far, and the coin has not graduated to the AMM.",
+      "code": "def rule(row):\n    s = row.get('tape_sol_in') or 0\n    amm = row.get('tape_on_amm')\n    return s >= 5 and amm not in (True, 'True', 1)",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "not_mayhem",
+      "description": "Normal launch: mayhem mode is off. None of the buys in the sample were mayhem coins, while many skipped coins were.",
+      "code": "def rule(row):\n    return row.get('coin_mayhem') in (False, 'False', 0, None)",
+      "points": 1
+    },
+    {
+      "name": "real_crowd",
+      "description": "At least 10 distinct wallets have bought and at least 5 wallets hold it.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    h = row.get('holders') or 0\n    return b >= 10 and h >= 5",
+      "points": 2
+    },
+    {
+      "name": "mid_curve",
+      "description": "Bonding curve is between 5% and 95% filled: already moving but not graduated.",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    if p is None:\n        return False\n    return 0.05 <= p < 0.95",
+      "points": 2
+    },
+    {
+      "name": "sane_mcap",
+      "description": "Market cap between 30 and 300 SOL. This rules out dead coins and the fake coins with huge market caps.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    if m is None:\n        return False\n    return 30 <= m <= 300",
+      "points": 1
+    },
+    {
+      "name": "fresh_buying",
+      "description": "At least 1 SOL was bought in the last 30 seconds and the price did not fall over those 30 seconds.",
+      "code": "def rule(row):\n    s = row.get('tape_sol_in_30s') or 0\n    c = row.get('tape_change_30s')\n    return s >= 1 and (c is None or c >= 0)",
+      "points": 2
+    },
+    {
+      "name": "spread_holders",
+      "description": "Top 10 holders own under 40% of supply and the creator owns under 10%.",
+      "code": "def rule(row):\n    t = row.get('holders_top10_share')\n    c = row.get('holders_creator_share')\n    if t is None:\n        return False\n    return 0.01 < t < 0.4 and (c is None or c < 0.1)",
+      "points": 1
+    },
+    {
+      "name": "sol_paired",
+      "description": "Priced in SOL (most of its buys) or in a pump/bonk-style token.",
+      "code": "def rule(row):\n    q = row.get('coin_quote') or 'SOL'\n    return q == 'SOL' or q.endswith('pump') or q.startswith('DezX')",
+      "points": 1
+    },
+    {
+      "name": "young_enough",
+      "description": "Coin is between 15 seconds and 30 minutes old.",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    if a is None:\n        return False\n    return 15 <= a <= 1800",
+      "points": 1
+    },
+    {
+      "name": "no_whale_dev",
+      "description": "Creator's own buy at launch is under 10 SOL. This excludes the 85-SOL fake reserve-style coins.",
+      "code": "def rule(row):\n    d = row.get('launch_dev_buy_sol')\n    return d is None or d < 10",
+      "points": 1
+    },
+    {
+      "name": "real_volume",
+      "description": "At least 5 SOL of total buying so far, and the coin has not graduated to the AMM.",
+      "code": "def rule(row):\n    s = row.get('tape_sol_in') or 0\n    amm = row.get('tape_on_amm')\n    return s >= 5 and amm not in (True, 'True', 1)",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 1.0,
+    "tie": "tape_change_30s"
+  },
+  "final_thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 1.0,
+    "tie": "tape_change_30s"
+  },
+  "dropped_signs": {}
+}

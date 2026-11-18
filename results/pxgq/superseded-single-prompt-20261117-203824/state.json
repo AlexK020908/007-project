@@ -1,0 +1,30 @@
+{
+  "wallet": "pxgq",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Live runner, not mayhem",
+      "description": "A normal (non-mayhem) coin that is already trading as a real market: market cap 40 to 1000 SOL, at least 15 holders, creator holding under 7%, top 10 holders under 36%, and price not dumping (down less than 20% over the last 30 s, or too young to tell).",
+      "code": "def rule(row):\n    def f(k, d=None):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None and v != '' else d\n        except Exception:\n            return d\n    m = row.get('coin_mayhem')\n    if m is True or str(m).lower() == 'true':\n        return False\n    mcap = f('tape_mcap_sol')\n    holders = f('holders', 0)\n    cs = f('holders_creator_share', 0)\n    top10 = f('holders_top10_share', 1)\n    ch = f('tape_change_30s')\n    if mcap is None:\n        return False\n    if not (40 <= mcap <= 1000):\n        return False\n    if holders < 15 or cs >= 0.07 or top10 >= 0.36:\n        return False\n    if ch is not None and ch <= -0.2:\n        return False\n    return True\n"
+    },
+    {
+      "name": "Early small mover, not mayhem",
+      "description": "A normal (non-mayhem) coin under 10 minutes old that has just started to move: market cap 29 to 40 SOL, so a few SOL have come in above the untouched launch price. It has 2 to 15 holders and the creator holds under 5%.",
+      "code": "def rule(row):\n    def f(k, d=None):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None and v != '' else d\n        except Exception:\n            return d\n    m = row.get('coin_mayhem')\n    if m is True or str(m).lower() == 'true':\n        return False\n    mcap = f('tape_mcap_sol')\n    holders = f('holders', 0)\n    cs = f('holders_creator_share', 0)\n    age = f('coin_age_s', 99999)\n    if mcap is None:\n        return False\n    return (29 <= mcap < 40) and (2 <= holders <= 15) and cs < 0.05 and age < 600\n"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Live runner, not mayhem",
+      "description": "A normal (non-mayhem) coin that is already trading as a real market: market cap 40 to 1000 SOL, at least 15 holders, creator holding under 7%, top 10 holders under 36%, and price not dumping (down less than 20% over the last 30 s, or too young to tell).",
+      "code": "def rule(row):\n    def f(k, d=None):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None and v != '' else d\n        except Exception:\n            return d\n    m = row.get('coin_mayhem')\n    if m is True or str(m).lower() == 'true':\n        return False\n    mcap = f('tape_mcap_sol')\n    holders = f('holders', 0)\n    cs = f('holders_creator_share', 0)\n    top10 = f('holders_top10_share', 1)\n    ch = f('tape_change_30s')\n    if mcap is None:\n        return False\n    if not (40 <= mcap <= 1000):\n        return False\n    if holders < 15 or cs >= 0.07 or top10 >= 0.36:\n        return False\n    if ch is not None and ch <= -0.2:\n        return False\n    return True\n"
+    },
+    {
+      "name": "Early small mover, not mayhem",
+      "description": "A normal (non-mayhem) coin under 10 minutes old that has just started to move: market cap 29 to 40 SOL, so a few SOL have come in above the untouched launch price. It has 2 to 15 holders and the creator holds under 5%.",
+      "code": "def rule(row):\n    def f(k, d=None):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None and v != '' else d\n        except Exception:\n            return d\n    m = row.get('coin_mayhem')\n    if m is True or str(m).lower() == 'true':\n        return False\n    mcap = f('tape_mcap_sol')\n    holders = f('holders', 0)\n    cs = f('holders_creator_share', 0)\n    age = f('coin_age_s', 99999)\n    if mcap is None:\n        return False\n    return (29 <= mcap < 40) and (2 <= holders <= 15) and cs < 0.05 and age < 600\n"
+    }
+  ]
+}

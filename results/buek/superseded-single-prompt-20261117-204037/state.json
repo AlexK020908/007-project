@@ -1,0 +1,40 @@
+{
+  "wallet": "buek",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Instant full-curve launch",
+      "description": "Buy a coin in its first 2 seconds when it is already at or near a full bonding curve (curve progress 0.95 or more), usually from a huge creator buy or a swarm of launch-block snipers, as long as it is not a mayhem-mode coin. In the sample, all 5 such coins aged 2 s or less were bought; the full-curve coins it skipped were 8 s or older.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    curve = row.get('tape_curve_progress')\n    if age is None or curve is None:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return age <= 2 and curve >= 0.95\n"
+    },
+    {
+      "name": "Third-party tweet launch with live momentum",
+      "description": "Buy a coin made with a third-party launch tool (any host other than pump.fun's own ipfs.io, e.g. J7 Tracker, uxento, pinata), priced normally (not mayhem), whose Twitter link is a specific tweet. It must be partway up its curve (0.15 to 0.97 progress) with at least 5 SOL of buying in the last 30 seconds, so the coin is climbing now rather than stalling.",
+      "code": "def rule(row):\n    host = row.get('coin_launch_host')\n    if host == 'ipfs.io':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    curve = row.get('tape_curve_progress')\n    sol30 = row.get('tape_sol_in_30s')\n    if curve is None or sol30 is None:\n        return False\n    return 0.15 <= curve <= 0.97 and sol30 >= 5\n"
+    },
+    {
+      "name": "Fast young third-party coin",
+      "description": "Buy a coin under 15 seconds old, made with a third-party launch tool (not ipfs.io) and linked to a tweet, once 10 SOL or more has come in and the curve is at least 0.2 filled. This catches early pushes before they show up as 30-second momentum.",
+      "code": "def rule(row):\n    host = row.get('coin_launch_host')\n    if host == 'ipfs.io':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    age = row.get('coin_age_s')\n    sol = row.get('tape_sol_in')\n    curve = row.get('tape_curve_progress')\n    if age is None or sol is None or curve is None:\n        return False\n    return age <= 15 and sol >= 10 and curve >= 0.2\n"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Instant full-curve launch",
+      "description": "Buy a coin in its first 2 seconds when it is already at or near a full bonding curve (curve progress 0.95 or more), usually from a huge creator buy or a swarm of launch-block snipers, as long as it is not a mayhem-mode coin. In the sample, all 5 such coins aged 2 s or less were bought; the full-curve coins it skipped were 8 s or older.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    curve = row.get('tape_curve_progress')\n    if age is None or curve is None:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return age <= 2 and curve >= 0.95\n"
+    },
+    {
+      "name": "Third-party tweet launch with live momentum",
+      "description": "Buy a coin made with a third-party launch tool (any host other than pump.fun's own ipfs.io, e.g. J7 Tracker, uxento, pinata), priced normally (not mayhem), whose Twitter link is a specific tweet. It must be partway up its curve (0.15 to 0.97 progress) with at least 5 SOL of buying in the last 30 seconds, so the coin is climbing now rather than stalling.",
+      "code": "def rule(row):\n    host = row.get('coin_launch_host')\n    if host == 'ipfs.io':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    curve = row.get('tape_curve_progress')\n    sol30 = row.get('tape_sol_in_30s')\n    if curve is None or sol30 is None:\n        return False\n    return 0.15 <= curve <= 0.97 and sol30 >= 5\n"
+    },
+    {
+      "name": "Fast young third-party coin",
+      "description": "Buy a coin under 15 seconds old, made with a third-party launch tool (not ipfs.io) and linked to a tweet, once 10 SOL or more has come in and the curve is at least 0.2 filled. This catches early pushes before they show up as 30-second momentum.",
+      "code": "def rule(row):\n    host = row.get('coin_launch_host')\n    if host == 'ipfs.io':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if row.get('info_twitter_kind') != 'tweet':\n        return False\n    age = row.get('coin_age_s')\n    sol = row.get('tape_sol_in')\n    curve = row.get('tape_curve_progress')\n    if age is None or sol is None or curve is None:\n        return False\n    return age <= 15 and sol >= 10 and curve >= 0.2\n"
+    }
+  ]
+}

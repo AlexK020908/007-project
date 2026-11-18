@@ -1,0 +1,142 @@
+{
+  "wallet": "tried",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Heavy buying right now",
+      "description": "At least 30 SOL of buys landed in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s') or 0\n    return v >= 30",
+      "points": 3
+    },
+    {
+      "name": "Some buying right now",
+      "description": "At least 5 SOL of buys in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s') or 0\n    return v >= 5",
+      "points": 1
+    },
+    {
+      "name": "Crowd of buyers",
+      "description": "At least 100 distinct wallets have bought the coin",
+      "code": "def rule(row):\n    v = row.get('tape_buyers') or 0\n    return v >= 100",
+      "points": 2
+    },
+    {
+      "name": "Real market cap, spread holders",
+      "description": "Market cap between 70 and 5000 SOL and the top 10 holders own under 60% of supply (not a dev-held fake graduate)",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol') or 0\n    t = row.get('holders_top10_share')\n    if t is None:\n        t = 1\n    return 70 <= m <= 5000 and t < 0.6",
+      "points": 2
+    },
+    {
+      "name": "Many holders",
+      "description": "At least 50 wallets hold the coin",
+      "code": "def rule(row):\n    v = row.get('holders') or 0\n    return v >= 50",
+      "points": 1
+    },
+    {
+      "name": "Well along the curve",
+      "description": "Bonding curve at least 40% filled (or graduated)",
+      "code": "def rule(row):\n    v = row.get('tape_curve_progress') or 0\n    return v >= 0.4",
+      "points": 1
+    },
+    {
+      "name": "Known traders already in",
+      "description": "At least one wallet from the known list (decu, cented, truno, etc.) has bought",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    return bool(n) and str(n).strip() != ''",
+      "points": 1
+    },
+    {
+      "name": "Bots fighting to get in",
+      "description": "At least 1000 failed transactions from bots waiting on the coin",
+      "code": "def rule(row):\n    v = row.get('waiters_failed_txs') or 0\n    return v >= 1000",
+      "points": 1
+    },
+    {
+      "name": "Normal SOL coin, no mayhem",
+      "description": "Priced in SOL and not a mayhem-mode launch",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    m = row.get('coin_mayhem')\n    return (q is None or q == 'SOL') and not (m is True or str(m) == 'True')",
+      "points": 1
+    },
+    {
+      "name": "Tweet-linked, third-party launch",
+      "description": "Twitter link points to a specific tweet and the coin was made with a third-party launch tool (not ipfs.io)",
+      "code": "def rule(row):\n    k = row.get('info_twitter_kind')\n    h = row.get('coin_launch_host') or ''\n    return k == 'tweet' and h != '' and h != 'ipfs.io'",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Heavy buying right now",
+      "description": "At least 30 SOL of buys landed in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s') or 0\n    return v >= 30",
+      "points": 3
+    },
+    {
+      "name": "Some buying right now",
+      "description": "At least 5 SOL of buys in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s') or 0\n    return v >= 5",
+      "points": 1
+    },
+    {
+      "name": "Crowd of buyers",
+      "description": "At least 100 distinct wallets have bought the coin",
+      "code": "def rule(row):\n    v = row.get('tape_buyers') or 0\n    return v >= 100",
+      "points": 2
+    },
+    {
+      "name": "Real market cap, spread holders",
+      "description": "Market cap between 70 and 5000 SOL and the top 10 holders own under 60% of supply (not a dev-held fake graduate)",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol') or 0\n    t = row.get('holders_top10_share')\n    if t is None:\n        t = 1\n    return 70 <= m <= 5000 and t < 0.6",
+      "points": 2
+    },
+    {
+      "name": "Many holders",
+      "description": "At least 50 wallets hold the coin",
+      "code": "def rule(row):\n    v = row.get('holders') or 0\n    return v >= 50",
+      "points": 1
+    },
+    {
+      "name": "Well along the curve",
+      "description": "Bonding curve at least 40% filled (or graduated)",
+      "code": "def rule(row):\n    v = row.get('tape_curve_progress') or 0\n    return v >= 0.4",
+      "points": 1
+    },
+    {
+      "name": "Known traders already in",
+      "description": "At least one wallet from the known list (decu, cented, truno, etc.) has bought",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    return bool(n) and str(n).strip() != ''",
+      "points": 1
+    },
+    {
+      "name": "Bots fighting to get in",
+      "description": "At least 1000 failed transactions from bots waiting on the coin",
+      "code": "def rule(row):\n    v = row.get('waiters_failed_txs') or 0\n    return v >= 1000",
+      "points": 1
+    },
+    {
+      "name": "Normal SOL coin, no mayhem",
+      "description": "Priced in SOL and not a mayhem-mode launch",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    m = row.get('coin_mayhem')\n    return (q is None or q == 'SOL') and not (m is True or str(m) == 'True')",
+      "points": 1
+    },
+    {
+      "name": "Tweet-linked, third-party launch",
+      "description": "Twitter link points to a specific tweet and the coin was made with a third-party launch tool (not ipfs.io)",
+      "code": "def rule(row):\n    k = row.get('info_twitter_kind')\n    h = row.get('coin_launch_host') or ''\n    return k == 'tweet' and h != '' and h != 'ipfs.io'",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 10.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "final_thresholds": {
+    "buy_at": 10.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "dropped_signs": {}
+}

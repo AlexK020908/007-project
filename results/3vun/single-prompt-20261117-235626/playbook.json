@@ -1,0 +1,267 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 8.0,
+    "pick_at": 1.0,
+    "tie": "tape_change_30s"
+  },
+  "features": [],
+  "rules": [
+    {
+      "name": "Mid-curve",
+      "description": "Bonding curve is between 25% and 90% filled: past the dead-start stage but not yet graduated",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    return p is not None and 0.25 <= p <= 0.9",
+      "points": 2
+    },
+    {
+      "name": "Fresh buying pressure",
+      "description": "At least 1.5 SOL of buys landed in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 1.5",
+      "points": 2
+    },
+    {
+      "name": "Real, spread-out holder base",
+      "description": "At least 20 holders, and the top 10 hold no more than 45% of supply",
+      "code": "def rule(row):\n    h = row.get('holders')\n    t = row.get('holders_top10_share')\n    return h is not None and h >= 20 and t is not None and t <= 0.45",
+      "points": 2
+    },
+    {
+      "name": "Market cap in the sweet spot",
+      "description": "Market cap between 40 and 400 SOL",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    return m is not None and 40 <= m <= 400",
+      "points": 1
+    },
+    {
+      "name": "Plain SOL launch, no mayhem",
+      "description": "Priced in SOL and not a mayhem-mode coin",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    return q == 'SOL' and not row.get('coin_mayhem')",
+      "points": 1
+    },
+    {
+      "name": "Bots are fighting to get in",
+      "description": "100 or more failed transactions on the coin, a sign that many bots are racing for it",
+      "code": "def rule(row):\n    f = row.get('waiters_failed_txs')\n    return f is not None and f >= 100",
+      "points": 1
+    },
+    {
+      "name": "Broad buyer count",
+      "description": "At least 40 distinct wallets have bought so far",
+      "code": "def rule(row):\n    b = row.get('tape_buyers')\n    return b is not None and b >= 40",
+      "points": 1
+    },
+    {
+      "name": "Recurring fast wallets just bought",
+      "description": "One of the wallets seen again and again just before its buys (ssssswdk..., omegoMAe1..., 5veTCy9e..., 64hP97Bw...) is among the last 30 seconds of buyers",
+      "code": "def rule(row):\n    s = row.get('who_buyers_30s') or ''\n    keys = ['ssssswdk4RR8', 'omegoMAe1AMY', '5veTCy9eDaL6', '64hP97Bwr5Pu']\n    return any(k in s for k in keys)",
+      "points": 1
+    },
+    {
+      "name": "Bought right behind a wallet it follows",
+      "description": "The last buy before the moment came from a wallet this trader has followed at least 3 times before",
+      "code": "def rule(row):\n    f = row.get('lead_prev_wallet_followed')\n    return f is not None and f >= 3",
+      "points": 3
+    },
+    {
+      "name": "Creator has sold out",
+      "description": "The creator holds under 5% of supply and the coin is not dev-heavy",
+      "code": "def rule(row):\n    c = row.get('holders_creator_share')\n    return c is not None and c < 0.05 and (row.get('tape_trades') or 0) >= 50",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Mid-curve": {
+          "says_yes": 3492,
+          "of_which_bought": 1325,
+          "precision": 0.3794,
+          "recall": 0.752,
+          "lift": 4.1736
+        },
+        "Fresh buying pressure": {
+          "says_yes": 5467,
+          "of_which_bought": 1406,
+          "precision": 0.2572,
+          "recall": 0.798,
+          "lift": 2.8288
+        },
+        "Real, spread-out holder base": {
+          "says_yes": 3406,
+          "of_which_bought": 1340,
+          "precision": 0.3934,
+          "recall": 0.7605,
+          "lift": 4.3274
+        },
+        "Market cap in the sweet spot": {
+          "says_yes": 4757,
+          "of_which_bought": 1441,
+          "precision": 0.3029,
+          "recall": 0.8178,
+          "lift": 3.332
+        },
+        "Plain SOL launch, no mayhem": {
+          "says_yes": 12451,
+          "of_which_bought": 1398,
+          "precision": 0.1123,
+          "recall": 0.7934,
+          "lift": 1.235
+        },
+        "Bots are fighting to get in": {
+          "says_yes": 5930,
+          "of_which_bought": 1182,
+          "precision": 0.1993,
+          "recall": 0.6708,
+          "lift": 2.1925
+        },
+        "Broad buyer count": {
+          "says_yes": 5561,
+          "of_which_bought": 1425,
+          "precision": 0.2562,
+          "recall": 0.8087,
+          "lift": 2.8186
+        },
+        "Recurring fast wallets just bought": {
+          "says_yes": 971,
+          "of_which_bought": 455,
+          "precision": 0.4686,
+          "recall": 0.2582,
+          "lift": 5.1542
+        },
+        "Bought right behind a wallet it follows": {
+          "says_yes": 99,
+          "of_which_bought": 26,
+          "precision": 0.2626,
+          "recall": 0.0148,
+          "lift": 2.8887
+        },
+        "Creator has sold out": {
+          "says_yes": 7841,
+          "of_which_bought": 1416,
+          "precision": 0.1806,
+          "recall": 0.8036,
+          "lift": 1.9864
+        }
+      },
+      "playbook": {
+        "says_yes": 2882,
+        "of_which_bought": 1284,
+        "precision": 0.4455,
+        "recall": 0.7287,
+        "lift": 4.9005,
+        "f1": 0.5529,
+        "unexplained_buys": 0.2713
+      },
+      "rows": 19381,
+      "buys": 1762,
+      "one_pick": {
+        "says_yes": 1770,
+        "of_which_bought": 1002,
+        "precision": 0.5661,
+        "recall": 0.5687,
+        "lift": 6.2268,
+        "f1": 0.5674,
+        "unexplained_buys": 0.4313
+      }
+    },
+    "holdout": {
+      "rules": {
+        "Mid-curve": {
+          "says_yes": 2587,
+          "of_which_bought": 1016,
+          "precision": 0.3927,
+          "recall": 0.7389,
+          "lift": 4.3201
+        },
+        "Fresh buying pressure": {
+          "says_yes": 4275,
+          "of_which_bought": 1107,
+          "precision": 0.2589,
+          "recall": 0.8051,
+          "lift": 2.8484
+        },
+        "Real, spread-out holder base": {
+          "says_yes": 2569,
+          "of_which_bought": 1016,
+          "precision": 0.3955,
+          "recall": 0.7389,
+          "lift": 4.3503
+        },
+        "Market cap in the sweet spot": {
+          "says_yes": 3483,
+          "of_which_bought": 1090,
+          "precision": 0.3129,
+          "recall": 0.7927,
+          "lift": 3.4424
+        },
+        "Plain SOL launch, no mayhem": {
+          "says_yes": 10157,
+          "of_which_bought": 1159,
+          "precision": 0.1141,
+          "recall": 0.8429,
+          "lift": 1.2552
+        },
+        "Bots are fighting to get in": {
+          "says_yes": 3325,
+          "of_which_bought": 738,
+          "precision": 0.222,
+          "recall": 0.5367,
+          "lift": 2.4415
+        },
+        "Broad buyer count": {
+          "says_yes": 4228,
+          "of_which_bought": 1121,
+          "precision": 0.2651,
+          "recall": 0.8153,
+          "lift": 2.9165
+        },
+        "Recurring fast wallets just bought": {
+          "says_yes": 264,
+          "of_which_bought": 131,
+          "precision": 0.4962,
+          "recall": 0.0953,
+          "lift": 5.4583
+        },
+        "Bought right behind a wallet it follows": {
+          "says_yes": 19,
+          "of_which_bought": 9,
+          "precision": 0.4737,
+          "recall": 0.0065,
+          "lift": 5.2105
+        },
+        "Creator has sold out": {
+          "says_yes": 5757,
+          "of_which_bought": 1112,
+          "precision": 0.1932,
+          "recall": 0.8087,
+          "lift": 2.1247
+        }
+      },
+      "playbook": {
+        "says_yes": 2156,
+        "of_which_bought": 975,
+        "precision": 0.4522,
+        "recall": 0.7091,
+        "lift": 4.9745,
+        "f1": 0.5522,
+        "unexplained_buys": 0.2909
+      },
+      "rows": 15125,
+      "buys": 1375,
+      "one_pick": {
+        "says_yes": 1381,
+        "of_which_bought": 792,
+        "precision": 0.5735,
+        "recall": 0.576,
+        "lift": 6.3085,
+        "f1": 0.5747,
+        "unexplained_buys": 0.424
+      }
+    },
+    "problems": {}
+  }
+}

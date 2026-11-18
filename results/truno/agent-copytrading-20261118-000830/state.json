@@ -1,0 +1,317 @@
+{
+  "wallet": "truno",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "creator_buy_ratio",
+      "code": "def feature(row):\n    b=row.get('creator_coins_bought_before'); p=row.get('creator_prior_coins')\n    if b is None or not p:\n        return 0.0\n    return b/max(p,1)",
+      "description": "share of creator's prior coins this wallet bought"
+    },
+    {
+      "name": "activity_score",
+      "code": "def feature(row):\n    s=0\n    a=row.get('tape_buys_5s') or 0\n    b=row.get('tape_buyers_30s') or 0\n    h=row.get('holders') or 0\n    c=row.get('tape_curve_progress') or 0\n    i=row.get('tape_sol_in_30s') or 0\n    s+= (a>=5)+(a>=15)+(b>=10)+(b>=40)+(h>=10)+(h>=40)+(c>=0.15)+(c>=0.35)+(i>=10)+(i>=30)\n    return s",
+      "description": "graded count of activity thresholds"
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "holders10",
+      "description": ">=10 holders",
+      "code": "def rule(row):\n    v=row.get('holders')\n    return v is not None and v>=10",
+      "points": 1
+    },
+    {
+      "name": "creator_known",
+      "description": "wallet bought this creator's coins before",
+      "code": "def rule(row):\n    v=row.get('creator_coins_bought_before')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "creator_loyal",
+      "description": "wallet bought >=1% of this creator's earlier coins",
+      "code": "def rule(row):\n    b=row.get('creator_coins_bought_before') or 0\n    p=row.get('creator_prior_coins') or 0\n    return b>=1 and b>=0.01*max(p,1)",
+      "points": 1
+    },
+    {
+      "name": "buys5",
+      "description": ">=5 buys in last 5s",
+      "code": "def rule(row):\n    v=row.get('tape_buys_5s')\n    return v is not None and v>=5",
+      "points": 1
+    },
+    {
+      "name": "sells30",
+      "description": ">=4.3 SOL sold in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_out_30s')\n    return v is not None and v>=4.3",
+      "points": 1
+    },
+    {
+      "name": "up30",
+      "description": "price up >=30% since first trade",
+      "code": "def rule(row):\n    v=row.get('tape_change_since_first')\n    return v is not None and v>=0.3",
+      "points": 1
+    },
+    {
+      "name": "tweet_fresh",
+      "description": "tweet < 340s",
+      "code": "def rule(row):\n    v=row.get('info_tweet_age_s')\n    return v is not None and v<340",
+      "points": 1
+    },
+    {
+      "name": "young",
+      "description": "coin age < 20s",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<20",
+      "points": 1
+    },
+    {
+      "name": "runner",
+      "description": ">=13 holders a minute ago",
+      "code": "def rule(row):\n    v=row.get('holders_60s_ago')\n    return v is not None and v>=13",
+      "points": 1
+    },
+    {
+      "name": "live",
+      "description": "last trade < 2s ago",
+      "code": "def rule(row):\n    v=row.get('tape_secs_since_last_trade')\n    return v is not None and v<2",
+      "points": 1
+    },
+    {
+      "name": "sells16",
+      "description": ">=16 sells so far",
+      "code": "def rule(row):\n    v=row.get('tape_sells')\n    return v is not None and v>=16",
+      "points": 1
+    },
+    {
+      "name": "tool_or_author",
+      "description": "third-party launch tool or tweet author it bought before",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host')\n    a=row.get('info_tweet_author_bought_before') or 0\n    return h not in ('ipfs.io','storage.googleapis.com') or a>=1",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "holders10",
+      "description": ">=10 holders",
+      "code": "def rule(row):\n    v=row.get('holders')\n    return v is not None and v>=10",
+      "points": 1
+    },
+    {
+      "name": "creator_known",
+      "description": "wallet bought this creator's coins before",
+      "code": "def rule(row):\n    v=row.get('creator_coins_bought_before')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "creator_loyal",
+      "description": "wallet bought >=1% of this creator's earlier coins",
+      "code": "def rule(row):\n    b=row.get('creator_coins_bought_before') or 0\n    p=row.get('creator_prior_coins') or 0\n    return b>=1 and b>=0.01*max(p,1)",
+      "points": 1
+    },
+    {
+      "name": "buys5",
+      "description": ">=5 buys in last 5s",
+      "code": "def rule(row):\n    v=row.get('tape_buys_5s')\n    return v is not None and v>=5",
+      "points": 1
+    },
+    {
+      "name": "sells30",
+      "description": ">=4.3 SOL sold in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_out_30s')\n    return v is not None and v>=4.3",
+      "points": 1
+    },
+    {
+      "name": "up30",
+      "description": "price up >=30% since first trade",
+      "code": "def rule(row):\n    v=row.get('tape_change_since_first')\n    return v is not None and v>=0.3",
+      "points": 1
+    },
+    {
+      "name": "tweet_fresh",
+      "description": "tweet < 340s",
+      "code": "def rule(row):\n    v=row.get('info_tweet_age_s')\n    return v is not None and v<340",
+      "points": 1
+    },
+    {
+      "name": "young",
+      "description": "coin age < 20s",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<20",
+      "points": 1
+    },
+    {
+      "name": "runner",
+      "description": ">=13 holders a minute ago",
+      "code": "def rule(row):\n    v=row.get('holders_60s_ago')\n    return v is not None and v>=13",
+      "points": 1
+    },
+    {
+      "name": "live",
+      "description": "last trade < 2s ago",
+      "code": "def rule(row):\n    v=row.get('tape_secs_since_last_trade')\n    return v is not None and v<2",
+      "points": 1
+    },
+    {
+      "name": "sells16",
+      "description": ">=16 sells so far",
+      "code": "def rule(row):\n    v=row.get('tape_sells')\n    return v is not None and v>=16",
+      "points": 1
+    },
+    {
+      "name": "tool_or_author",
+      "description": "third-party launch tool or tweet author it bought before",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host')\n    a=row.get('info_tweet_author_bought_before') or 0\n    return h not in ('ipfs.io','storage.googleapis.com') or a>=1",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 8.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "final_thresholds": {
+    "buy_at": 8.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.7034,
+      "one_pick_f1": 0.8036
+    },
+    {
+      "each_coin_alone_f1": 0.7122,
+      "one_pick_f1": 0.7959
+    },
+    {
+      "each_coin_alone_f1": 0.7347,
+      "one_pick_f1": 0.8129
+    },
+    {
+      "each_coin_alone_f1": 0.7358,
+      "one_pick_f1": 0.8173
+    },
+    {
+      "each_coin_alone_f1": 0.7298,
+      "one_pick_f1": 0.8089
+    },
+    {
+      "each_coin_alone_f1": 0.7356,
+      "one_pick_f1": 0.8243
+    },
+    {
+      "each_coin_alone_f1": 0.7286,
+      "one_pick_f1": 0.8251
+    },
+    {
+      "each_coin_alone_f1": 0.7419,
+      "one_pick_f1": 0.8274
+    },
+    {
+      "each_coin_alone_f1": 0.7419,
+      "one_pick_f1": 0.8269
+    },
+    {
+      "each_coin_alone_f1": 0.7325,
+      "one_pick_f1": 0.8249
+    },
+    {
+      "each_coin_alone_f1": 0.7408,
+      "one_pick_f1": 0.8321
+    },
+    {
+      "each_coin_alone_f1": 0.7416,
+      "one_pick_f1": 0.8321
+    },
+    {
+      "each_coin_alone_f1": 0.7427,
+      "one_pick_f1": 0.8265
+    },
+    {
+      "each_coin_alone_f1": 0.7422,
+      "one_pick_f1": 0.8224
+    },
+    {
+      "each_coin_alone_f1": 0.7413,
+      "one_pick_f1": 0.8321
+    },
+    {
+      "each_coin_alone_f1": 0.7416,
+      "one_pick_f1": 0.8321
+    }
+  ],
+  "suggested": {
+    "signs": [
+      {
+        "name": "holders_ge_10p0",
+        "description": "holders >= 10",
+        "code": "def rule(row):\n    v = row.get('holders')\n    return v is not None and v >= 10.0",
+        "points": 1
+      },
+      {
+        "name": "creator_coins_bought_before_ge_1p0",
+        "description": "creator_coins_bought_before >= 1",
+        "code": "def rule(row):\n    v = row.get('creator_coins_bought_before')\n    return v is not None and v >= 1.0",
+        "points": 1
+      },
+      {
+        "name": "tape_buys_5s_ge_5p0",
+        "description": "tape_buys_5s >= 5",
+        "code": "def rule(row):\n    v = row.get('tape_buys_5s')\n    return v is not None and v >= 5.0",
+        "points": 1
+      },
+      {
+        "name": "tape_sol_out_30s_ge_4p3",
+        "description": "tape_sol_out_30s >= 4.3",
+        "code": "def rule(row):\n    v = row.get('tape_sol_out_30s')\n    return v is not None and v >= 4.3",
+        "points": 1
+      },
+      {
+        "name": "tape_change_since_first_ge_0p3",
+        "description": "tape_change_since_first >= 0.3",
+        "code": "def rule(row):\n    v = row.get('tape_change_since_first')\n    return v is not None and v >= 0.3",
+        "points": 1
+      },
+      {
+        "name": "info_tweet_age_s_lt_340p0",
+        "description": "info_tweet_age_s < 340",
+        "code": "def rule(row):\n    v = row.get('info_tweet_age_s')\n    return v is not None and v < 340.0",
+        "points": 1
+      },
+      {
+        "name": "coin_age_slots_lt_63p0",
+        "description": "coin_age_slots < 63",
+        "code": "def rule(row):\n    v = row.get('coin_age_slots')\n    return v is not None and v < 63.0",
+        "points": 1
+      },
+      {
+        "name": "holders_60s_ago_ge_13p0",
+        "description": "holders_60s_ago >= 13",
+        "code": "def rule(row):\n    v = row.get('holders_60s_ago')\n    return v is not None and v >= 13.0",
+        "points": 1
+      },
+      {
+        "name": "tape_secs_since_last_trade_lt_2p0",
+        "description": "tape_secs_since_last_trade < 2",
+        "code": "def rule(row):\n    v = row.get('tape_secs_since_last_trade')\n    return v is not None and v < 2.0",
+        "points": 1
+      },
+      {
+        "name": "tape_sells_ge_16p0",
+        "description": "tape_sells >= 16",
+        "code": "def rule(row):\n    v = row.get('tape_sells')\n    return v is not None and v >= 16.0",
+        "points": 1
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 1.0,
+      "tie": "tape_sol_in_5s"
+    },
+    "validation": {
+      "each_coin_alone_f1": 0.7356,
+      "one_pick_f1": 0.8243
+    }
+  }
+}

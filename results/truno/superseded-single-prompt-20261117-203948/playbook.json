@@ -1,0 +1,119 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Tweet-linked coin climbing the curve",
+      "description": "The core profile. The coin's Twitter link points to a specific tweet, it is not a mayhem-mode coin, and it is partway up the bonding curve (25% to 95%, so not graduated). It already has real participation: at least 10 holders, at least 15 distinct buyers and at least 15 SOL in. Most of the wallet's buys in the sample fit this.",
+      "code": "def rule(row):\n    kind = row.get('info_twitter_kind')\n    prog = row.get('tape_curve_progress') or 0\n    holders = row.get('holders') or 0\n    buyers = row.get('tape_buyers') or 0\n    sol_in = row.get('tape_sol_in') or 0\n    mayhem = row.get('coin_mayhem')\n    if mayhem in (True, 'True', 'true', 1):\n        return False\n    return kind == 'tweet' and 0.25 <= prog < 0.95 and holders >= 10 and buyers >= 15 and sol_in >= 15\n"
+    },
+    {
+      "name": "Known callers already in",
+      "description": "A known wallet named cented or decu has already bought the coin. The coin is at least 25% up the curve and not graduated.",
+      "code": "def rule(row):\n    names = (row.get('who_known_names') or '').lower()\n    prog = row.get('tape_curve_progress') or 0\n    if not ('cented' in names or 'decu' in names):\n        return False\n    return 0.25 <= prog < 0.95\n"
+    },
+    {
+      "name": "Fast fresh launch with heavy inflow",
+      "description": "A brand-new coin, 20 seconds old or less, that already has 20+ SOL of buying from 15+ distinct buyers. It is between 25% and 95% of the way up the curve and not mayhem mode. The wallet buys within the first seconds of a hot launch.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    if age is None:\n        return False\n    sol_in = row.get('tape_sol_in') or 0\n    buyers = row.get('tape_buyers') or 0\n    prog = row.get('tape_curve_progress') or 0\n    mayhem = row.get('coin_mayhem')\n    if mayhem in (True, 'True', 'true', 1):\n        return False\n    return age <= 20 and sol_in >= 20 and buyers >= 15 and 0.25 <= prog < 0.95\n"
+    },
+    {
+      "name": "Older runner near graduation",
+      "description": "A coin at least 4 minutes old that has kept running. It is 70% to 95% up the curve and has 100+ holders. The wallet buys these established runners whatever their social links are.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s') or 0\n    prog = row.get('tape_curve_progress') or 0\n    holders = row.get('holders') or 0\n    return age >= 240 and 0.70 <= prog < 0.95 and holders >= 100\n"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Tweet-linked coin climbing the curve": {
+          "says_yes": 5564,
+          "of_which_bought": 3618,
+          "precision": 0.6503,
+          "recall": 0.795,
+          "lift": 7.0562
+        },
+        "Known callers already in": {
+          "says_yes": 763,
+          "of_which_bought": 639,
+          "precision": 0.8375,
+          "recall": 0.1404,
+          "lift": 9.0879
+        },
+        "Fast fresh launch with heavy inflow": {
+          "says_yes": 2513,
+          "of_which_bought": 1848,
+          "precision": 0.7354,
+          "recall": 0.4061,
+          "lift": 7.9799
+        },
+        "Older runner near graduation": {
+          "says_yes": 154,
+          "of_which_bought": 137,
+          "precision": 0.8896,
+          "recall": 0.0301,
+          "lift": 9.6536
+        }
+      },
+      "playbook": {
+        "says_yes": 5903,
+        "of_which_bought": 3782,
+        "precision": 0.6407,
+        "recall": 0.831,
+        "lift": 6.9524,
+        "f1": 0.7235,
+        "unexplained_buys": 0.169
+      },
+      "rows": 49385,
+      "buys": 4551
+    },
+    "holdout": {
+      "rules": {
+        "Tweet-linked coin climbing the curve": {
+          "says_yes": 1464,
+          "of_which_bought": 936,
+          "precision": 0.6393,
+          "recall": 0.7494,
+          "lift": 7.0236
+        },
+        "Known callers already in": {
+          "says_yes": 200,
+          "of_which_bought": 170,
+          "precision": 0.85,
+          "recall": 0.1361,
+          "lift": 9.3378
+        },
+        "Fast fresh launch with heavy inflow": {
+          "says_yes": 694,
+          "of_which_bought": 490,
+          "precision": 0.7061,
+          "recall": 0.3923,
+          "lift": 7.7564
+        },
+        "Older runner near graduation": {
+          "says_yes": 40,
+          "of_which_bought": 32,
+          "precision": 0.8,
+          "recall": 0.0256,
+          "lift": 8.7885
+        }
+      },
+      "playbook": {
+        "says_yes": 1591,
+        "of_which_bought": 993,
+        "precision": 0.6241,
+        "recall": 0.795,
+        "lift": 6.8565,
+        "f1": 0.6993,
+        "unexplained_buys": 0.205
+      },
+      "rows": 13721,
+      "buys": 1249
+    },
+    "problems": {}
+  }
+}

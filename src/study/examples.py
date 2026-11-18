@@ -1,6 +1,6 @@
-"""The buys behind a finished playbook: for each rule, real buys from held-out time that it caught, with the
-wallet that bought just before, or the known traders already in, when the rule looks at that; then a few
-buys no rule caught.
+"""The buys behind a finished playbook: for each sign, real buys from held-out time that show it, with the
+wallet that bought just before, or the known traders already in, when the sign looks at that; then a few
+buys the playbook says no to (their score is below its cut-off).
 
 Fixed code, like the judge, run after the agent is done: it reruns the playbook's saved features and rules
 on held-out time (judge.fire) and reads every coin, block, size and wallet from the data, never from text
@@ -114,9 +114,10 @@ def spread(idx, n):
     return [idx[round(i * (len(idx) - 1) / (n - 1))] for i in range(n)]
 
 
-def pick(sub, fired, playbook, per_rule=3, unexplained=2, addresses=None):
-    """The examples, from held-out rows `sub` and each rule's yes/no per row (`fired`, as judge.fire gives).
-    Each rule shows buys no earlier rule showed when it has enough of them."""
+def pick(sub, fired, playbook, per_rule=3, unexplained=2, addresses=None, explained=None):
+    """The examples, from held-out rows `sub` and each sign's yes/no per row (`fired`, as judge.fire gives).
+    Each sign shows buys no earlier sign showed when it has enough of them. `explained`: per row, whether
+    the playbook as a whole says yes (its score reaches the cut-off); by default, whether any sign shows."""
     sub = sub.reset_index(drop=True)
     order = np.argsort(pd.to_datetime(sub["t"], utc=True).to_numpy(), kind="stable")
     rank = {i: k for k, i in enumerate(order)}
@@ -136,6 +137,8 @@ def pick(sub, fired, playbook, per_rule=3, unexplained=2, addresses=None):
         out["rules"].append({"name": r["name"], "description": r.get("description", ""), "caught": len(idx),
                              "examples": [describe(sub.iloc[i], kinds, addresses) for i in chosen]})
     any_yes = np.any(np.vstack(list(yes.values())), axis=0) if yes else np.zeros(len(sub), dtype=bool)
+    if explained is not None:
+        any_yes = np.asarray(explained, dtype=bool)
     missed = [i for i in order if bought[i] and not any_yes[i]]
     out["missed"] = len(missed)
     out["unexplained"] = [describe(sub.iloc[i], set(), addresses) for i in spread(missed, unexplained)]
@@ -147,7 +150,8 @@ def find(wallet, playbook, seed=0, hide=(), per_rule=3, unexplained=2):
     df, _, holdout, _, _ = data.prepare(wallet, seed)
     fired, _ = judge.fire(df, {"holdout": holdout}, hide, playbook.get("features"), playbook.get("rules"))
     addresses = {name: address for address, name in data.known_wallets().items()}
-    return pick(df[holdout], fired["holdout"], playbook, per_rule, unexplained, addresses)
+    explained, _ = judge.answers(df[holdout], fired["holdout"], playbook.get("rules") or [], playbook.get("thresholds"))
+    return pick(df[holdout], fired["holdout"], playbook, per_rule, unexplained, addresses, explained)
 
 
 def for_run(wallet, folder, playbook, per_rule=3):
@@ -211,14 +215,14 @@ def example_lines(e):
 
 def text_lines(found):
     """The examples for a terminal: one line per buy, one more per wallet it followed or known traders in."""
-    out = ["", "What the rules caught: real buys from held-out time, read from the data, not written by the model.",
+    out = ["", "What the signs caught: real buys from held-out time, read from the data, not written by the model.",
            "(result: SOL it got back from the coin minus SOL it put in, unsold counting as nothing; each block opens on Solscan)"]
     for r in found["rules"]:
         out.append(f"\n  {r['name']}: caught {r['caught']} of {found['buys']} held-out buys")
         for e in r["examples"]:
             out += example_lines(e)
     if found["unexplained"]:
-        out.append(f"\n  no rule: {found['missed']} of {found['buys']} held-out buys, for example")
+        out.append(f"\n  below the cut-off: {found['missed']} of {found['buys']} held-out buys, for example")
         for e in found["unexplained"]:
             out += example_lines(e)
     return out
@@ -230,7 +234,7 @@ def cell(s):
 
 def markdown(found, wallet):
     """The examples as examples.md, every coin, block and wallet a Solscan link."""
-    lines = [f"# What the rules caught: {wallet}", "",
+    lines = [f"# What the signs caught: {wallet}", "",
              "Real buys from held-out time (weeks the agent never saw), read from the data by fixed code after the "
              "run, never written by the model. Result: SOL the wallet got back from the coin minus SOL it put in "
              "(unsold counts as nothing), known only after the buy and never used to score. The data keeps each "
@@ -257,7 +261,7 @@ def markdown(found, wallet):
         lines += [f"## {r['name']}: caught {r['caught']} of {found['buys']} held-out buys", "", cell(r["description"]), ""]
         lines += table(r["examples"]) if r["examples"] else ["(none in held-out time)"]
         lines.append("")
-    lines += [f"## No rule: {found['missed']} of {found['buys']} held-out buys", ""]
+    lines += [f"## Below the playbook's cut-off: {found['missed']} of {found['buys']} held-out buys", ""]
     lines += table(found["unexplained"]) if found["unexplained"] else ["(none)"]
     return "\n".join(lines) + "\n"
 

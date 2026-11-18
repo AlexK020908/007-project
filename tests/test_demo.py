@@ -11,15 +11,15 @@ def test_the_demo_turns_the_sample_wallet_into_a_scored_playbook(tmp_path):
     proc = subprocess.run([sys.executable, os.path.join(ROOT, "demo", "app.py"), "--sample", "--fake"], cwd=ROOT, env=env,
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
-    assert "The playbook, scored on" in proc.stdout and "any rule" in proc.stdout
+    assert "The playbook, scored on" in proc.stdout and "a score of" in proc.stdout and "one pick per moment" in proc.stdout
     # The baseline and the playbook landed in the temporary results folder, not in the repository's.
     assert os.path.exists(tmp_path / "results" / "tried" / "baseline.json")
     books = glob.glob(str(tmp_path / "results" / "tried" / "fake-*" / "playbook.json"))
     assert len(books) == 1
     held = json.load(open(books[0], encoding="utf-8"))["scores"]["holdout"]
     assert held["buys"] > 0 and 0 <= held["playbook"]["precision"] <= 1
-    # Then the real held-out buys behind the rules, with Solscan links, also written next to the playbook.
-    assert "What the rules caught" in proc.stdout and "https://solscan.io/block/" in proc.stdout
+    # Then the real held-out buys behind the signs, with Solscan links, also written next to the playbook.
+    assert "What the signs caught" in proc.stdout and "https://solscan.io/block/" in proc.stdout
     assert os.path.exists(os.path.join(os.path.dirname(books[0]), "examples.md"))
 
 

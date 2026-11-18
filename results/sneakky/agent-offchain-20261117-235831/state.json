@@ -1,0 +1,278 @@
+{
+  "wallet": "sneakky",
+  "hide": [
+    "offchain"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "third_party_tool",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('ipfs.io','')",
+      "description": ""
+    },
+    {
+      "name": "mcap_band",
+      "code": "def feature(row):\n    v=row.get('tape_mcap_sol')\n    return v is not None and 100<=v<=5000",
+      "description": ""
+    },
+    {
+      "name": "burst_5s",
+      "code": "def feature(row):\n    return row.get('tape_sol_in_5s') or 0",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "sells_30s",
+      "description": "SOL received selling in last 30s >= 4",
+      "code": "def rule(row):\n    v=row.get('tape_sol_out_30s')\n    return v is not None and v>=4",
+      "points": 1
+    },
+    {
+      "name": "mcap_band",
+      "description": "market cap 100-5000 SOL",
+      "code": "def rule(row):\n    v=row.get('tape_mcap_sol')\n    return v is not None and 100<=v<=5000",
+      "points": 1
+    },
+    {
+      "name": "waiters",
+      "description": ">=10 wallets with failed txs",
+      "code": "def rule(row):\n    v=row.get('waiters_failed_wallets')\n    return v is not None and v>=10",
+      "points": 1
+    },
+    {
+      "name": "rising",
+      "description": "price up >2% over 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>=0.02",
+      "points": 1
+    },
+    {
+      "name": "price_30s_ago",
+      "description": "already priced high 30s ago (mcap ~90+)",
+      "code": "def rule(row):\n    v=row.get('tape_price_30s_ago_sol')\n    return v is not None and v>=9e-08",
+      "points": 1
+    },
+    {
+      "name": "failed_txs",
+      "description": ">=5 failed txs",
+      "code": "def rule(row):\n    v=row.get('waiters_failed_txs')\n    return v is not None and v>=5",
+      "points": 1
+    },
+    {
+      "name": "on_amm",
+      "description": "graduated to PumpSwap",
+      "code": "def rule(row):\n    return bool(row.get('tape_on_amm'))",
+      "points": 1
+    },
+    {
+      "name": "top10",
+      "description": "top 10 hold >= 17%",
+      "code": "def rule(row):\n    v=row.get('holders_top10_share')\n    return v is not None and v>=0.17",
+      "points": 1
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet bought",
+      "code": "def rule(row):\n    v=row.get('who_known_buyers')\n    return v is not None and v>=1",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "sells_30s",
+      "description": "SOL received selling in last 30s >= 4",
+      "code": "def rule(row):\n    v=row.get('tape_sol_out_30s')\n    return v is not None and v>=4",
+      "points": 1
+    },
+    {
+      "name": "mcap_band",
+      "description": "market cap 100-5000 SOL",
+      "code": "def rule(row):\n    v=row.get('tape_mcap_sol')\n    return v is not None and 100<=v<=5000",
+      "points": 1
+    },
+    {
+      "name": "waiters",
+      "description": ">=10 wallets with failed txs",
+      "code": "def rule(row):\n    v=row.get('waiters_failed_wallets')\n    return v is not None and v>=10",
+      "points": 1
+    },
+    {
+      "name": "rising",
+      "description": "price up >2% over 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>=0.02",
+      "points": 1
+    },
+    {
+      "name": "price_30s_ago",
+      "description": "already priced high 30s ago (mcap ~90+)",
+      "code": "def rule(row):\n    v=row.get('tape_price_30s_ago_sol')\n    return v is not None and v>=9e-08",
+      "points": 1
+    },
+    {
+      "name": "failed_txs",
+      "description": ">=5 failed txs",
+      "code": "def rule(row):\n    v=row.get('waiters_failed_txs')\n    return v is not None and v>=5",
+      "points": 1
+    },
+    {
+      "name": "on_amm",
+      "description": "graduated to PumpSwap",
+      "code": "def rule(row):\n    return bool(row.get('tape_on_amm'))",
+      "points": 1
+    },
+    {
+      "name": "top10",
+      "description": "top 10 hold >= 17%",
+      "code": "def rule(row):\n    v=row.get('holders_top10_share')\n    return v is not None and v>=0.17",
+      "points": 1
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet bought",
+      "code": "def rule(row):\n    v=row.get('who_known_buyers')\n    return v is not None and v>=1",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_30s"
+  },
+  "final_thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_30s"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.75,
+      "one_pick_f1": 0.8
+    },
+    {
+      "each_coin_alone_f1": 0.7887,
+      "one_pick_f1": 0.8
+    },
+    {
+      "each_coin_alone_f1": 0.7463,
+      "one_pick_f1": 0.7887
+    },
+    {
+      "each_coin_alone_f1": 0.7792,
+      "one_pick_f1": 0.8286
+    },
+    {
+      "each_coin_alone_f1": 0.7619,
+      "one_pick_f1": 0.9143
+    },
+    {
+      "each_coin_alone_f1": 0.8406,
+      "one_pick_f1": 0.9143
+    },
+    {
+      "each_coin_alone_f1": 0.8101,
+      "one_pick_f1": 0.9143
+    },
+    {
+      "each_coin_alone_f1": 0.8219,
+      "one_pick_f1": 0.9143
+    },
+    {
+      "each_coin_alone_f1": 0.8406,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.8049,
+      "one_pick_f1": 0.8857
+    },
+    {
+      "each_coin_alone_f1": 0.8333,
+      "one_pick_f1": 0.8571
+    },
+    {
+      "each_coin_alone_f1": 0.8286,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.7946,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.8406,
+      "one_pick_f1": 0.9429
+    }
+  ],
+  "suggested": {
+    "signs": [
+      {
+        "name": "tape_sol_out_30s_ge_3p7",
+        "description": "tape_sol_out_30s >= 3.7",
+        "code": "def rule(row):\n    v = row.get('tape_sol_out_30s')\n    return v is not None and v >= 3.7",
+        "points": 1
+      },
+      {
+        "name": "tape_curve_tokens_out_ge_440000000p0",
+        "description": "tape_curve_tokens_out >= 4.4e+08",
+        "code": "def rule(row):\n    v = row.get('tape_curve_tokens_out')\n    return v is not None and v >= 440000000.0",
+        "points": 1
+      },
+      {
+        "name": "waiters_failed_wallets_ge_11p0",
+        "description": "waiters_failed_wallets >= 11",
+        "code": "def rule(row):\n    v = row.get('waiters_failed_wallets')\n    return v is not None and v >= 11.0",
+        "points": 1
+      },
+      {
+        "name": "tape_change_30s_ge_0p017",
+        "description": "tape_change_30s >= 0.017",
+        "code": "def rule(row):\n    v = row.get('tape_change_30s')\n    return v is not None and v >= 0.017",
+        "points": 1
+      },
+      {
+        "name": "lead_big_sol_ge_0p015",
+        "description": "lead_big_sol >= 0.015",
+        "code": "def rule(row):\n    v = row.get('lead_big_sol')\n    return v is not None and v >= 0.015",
+        "points": 1
+      },
+      {
+        "name": "tape_price_30s_ago_sol_ge_8p9em08",
+        "description": "tape_price_30s_ago_sol >= 8.9e-08",
+        "code": "def rule(row):\n    v = row.get('tape_price_30s_ago_sol')\n    return v is not None and v >= 8.9e-08",
+        "points": 1
+      },
+      {
+        "name": "vamp_rising_similar_lt_2p0",
+        "description": "vamp_rising_similar < 2",
+        "code": "def rule(row):\n    v = row.get('vamp_rising_similar')\n    return v is not None and v < 2.0",
+        "points": 1
+      },
+      {
+        "name": "waiters_failed_txs_ge_5p0",
+        "description": "waiters_failed_txs >= 5",
+        "code": "def rule(row):\n    v = row.get('waiters_failed_txs')\n    return v is not None and v >= 5.0",
+        "points": 1
+      },
+      {
+        "name": "tape_on_amm_ge_1p0",
+        "description": "tape_on_amm >= 1",
+        "code": "def rule(row):\n    v = row.get('tape_on_amm')\n    return v is not None and v >= 1.0",
+        "points": 1
+      },
+      {
+        "name": "holders_top10_share_ge_0p17",
+        "description": "holders_top10_share >= 0.17",
+        "code": "def rule(row):\n    v = row.get('holders_top10_share')\n    return v is not None and v >= 0.17",
+        "points": 1
+      }
+    ],
+    "thresholds": {
+      "buy_at": 8.0,
+      "pick_at": 5.0,
+      "tie": "tape_trades"
+    },
+    "validation": {
+      "each_coin_alone_f1": 0.7714,
+      "one_pick_f1": 0.8571
+    }
+  }
+}

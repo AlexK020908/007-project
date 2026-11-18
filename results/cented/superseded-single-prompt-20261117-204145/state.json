@@ -1,0 +1,50 @@
+{
+  "wallet": "cented",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Fresh launch with a fast crowd",
+      "description": "A non-mayhem coin no more than 12 seconds old where at least 5 wallets have already bought and the bonding curve is 15% to 80% filled (roughly 35 to 150 SOL market cap). This is the wallet's core pattern: it buys new pairs in the first seconds once real money has piled in, and does not chase coins that have already graduated.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    cp = row.get('tape_curve_progress')\n    buyers = row.get('tape_buyers') or 0\n    if age is None or cp is None:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return age <= 12 and 0.15 <= cp <= 0.8 and buyers >= 5\n"
+    },
+    {
+      "name": "Young coin with 8+ SOL in and a rising market cap",
+      "description": "A non-mayhem coin up to 15 seconds old with at least 8 SOL of buys in the last 30 seconds and a market cap of 35 to 200 SOL. This catches buys where few wallets but large amounts have come in, such as dev or sniper launches of 3 to 10 SOL.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    sol30 = row.get('tape_sol_in_30s') or 0\n    mcap = row.get('tape_mcap_sol') or 0\n    if age is None:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return age <= 15 and sol30 >= 8 and 35 <= mcap <= 200\n"
+    },
+    {
+      "name": "Copy-bot wallets already in",
+      "description": "A known copy-trading wallet (fhbh_copybot or 9qz7) has already bought, the coin is no more than 15 seconds old, and at least 5 SOL has come in. The wallet often lands in the same coins as these bots. Bots act on the same signal, so a person would usually see this only after the fact.",
+      "code": "def rule(row):\n    names = str(row.get('who_known_names') or '')\n    age = row.get('coin_age_s')\n    sol = row.get('tape_sol_in') or 0\n    if age is None:\n        return False\n    return ('fhbh' in names or '9qz7' in names) and age <= 15 and sol >= 5\n"
+    },
+    {
+      "name": "Right behind a wallet it often follows",
+      "description": "The buy just before, or the biggest buy in the 2 seconds before, came from a wallet this trader has followed 5 or more times, on a coin under 60 seconds old. This depends on seeing that buy in the same or the next block, which only a bot can do in time.",
+      "code": "def rule(row):\n    a = row.get('lead_prev_wallet_followed') or 0\n    b = row.get('lead_big_wallet_followed') or 0\n    age = row.get('coin_age_s')\n    if age is None:\n        return False\n    return max(a, b) >= 5 and age <= 60\n"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Fresh launch with a fast crowd",
+      "description": "A non-mayhem coin no more than 12 seconds old where at least 5 wallets have already bought and the bonding curve is 15% to 80% filled (roughly 35 to 150 SOL market cap). This is the wallet's core pattern: it buys new pairs in the first seconds once real money has piled in, and does not chase coins that have already graduated.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    cp = row.get('tape_curve_progress')\n    buyers = row.get('tape_buyers') or 0\n    if age is None or cp is None:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return age <= 12 and 0.15 <= cp <= 0.8 and buyers >= 5\n"
+    },
+    {
+      "name": "Young coin with 8+ SOL in and a rising market cap",
+      "description": "A non-mayhem coin up to 15 seconds old with at least 8 SOL of buys in the last 30 seconds and a market cap of 35 to 200 SOL. This catches buys where few wallets but large amounts have come in, such as dev or sniper launches of 3 to 10 SOL.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    sol30 = row.get('tape_sol_in_30s') or 0\n    mcap = row.get('tape_mcap_sol') or 0\n    if age is None:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return age <= 15 and sol30 >= 8 and 35 <= mcap <= 200\n"
+    },
+    {
+      "name": "Copy-bot wallets already in",
+      "description": "A known copy-trading wallet (fhbh_copybot or 9qz7) has already bought, the coin is no more than 15 seconds old, and at least 5 SOL has come in. The wallet often lands in the same coins as these bots. Bots act on the same signal, so a person would usually see this only after the fact.",
+      "code": "def rule(row):\n    names = str(row.get('who_known_names') or '')\n    age = row.get('coin_age_s')\n    sol = row.get('tape_sol_in') or 0\n    if age is None:\n        return False\n    return ('fhbh' in names or '9qz7' in names) and age <= 15 and sol >= 5\n"
+    },
+    {
+      "name": "Right behind a wallet it often follows",
+      "description": "The buy just before, or the biggest buy in the 2 seconds before, came from a wallet this trader has followed 5 or more times, on a coin under 60 seconds old. This depends on seeing that buy in the same or the next block, which only a bot can do in time.",
+      "code": "def rule(row):\n    a = row.get('lead_prev_wallet_followed') or 0\n    b = row.get('lead_big_wallet_followed') or 0\n    age = row.get('coin_age_s')\n    if age is None:\n        return False\n    return max(a, b) >= 5 and age <= 60\n"
+    }
+  ]
+}

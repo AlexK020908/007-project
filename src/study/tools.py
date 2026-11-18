@@ -1,5 +1,7 @@
-"""The agent's six tools. Everything the agent sees comes from the training part of the data:
-held-out time is never loaded here, and it is scored only by `judge`, after the agent finishes.
+"""The agent's exploring tools, and the base the agent's own tools (tools2.py) build on. Everything the
+agent sees comes from the training part of the data: held-out time is never loaded here, and it is scored
+only by `judge`, after the agent finishes. train_xgb and evaluate here are the earlier, simpler form
+(yes/no rules, --version 1); tools2.py replaces them with the ones the agent uses.
 
 - compare:         for any columns, the share of buys vs the share of skipped coins with each value.
 - leaders:         who the wallet copies: other wallets' big buys it bought right after, against big buys in general.

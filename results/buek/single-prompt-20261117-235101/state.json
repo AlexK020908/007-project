@@ -1,0 +1,130 @@
+{
+  "wallet": "buek",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Bonding curve well under way",
+      "description": "The coin is a regular pump.fun pair (not mayhem mode) whose bonding curve is between 15% and 97% filled. It has real traction but has not graduated yet.",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    m = row.get('coin_mayhem')\n    if p is None:\n        return False\n    if m in (True, 'True', 'true', 1):\n        return False\n    return 0.15 <= float(p) <= 0.97",
+      "points": 3
+    },
+    {
+      "name": "Instantly filled launch",
+      "description": "The creator bought 50 SOL or more in its own launch block and the coin is at most 2 seconds old. The wallet jumps on these at birth; the same kind of coin seen later is skipped.",
+      "code": "def rule(row):\n    d = row.get('launch_dev_buy_sol')\n    a = row.get('coin_age_s')\n    if d is None or a is None:\n        return False\n    return float(d) >= 50 and float(a) <= 2",
+      "points": 3
+    },
+    {
+      "name": "Heavy buying in last 30s",
+      "description": "At least 10 SOL of buys went in during the last 30 seconds, so the coin is hot right now.",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and float(v) >= 10",
+      "points": 2
+    },
+    {
+      "name": "Buy right behind a followed wallet",
+      "description": "The buy just before it, or the biggest buy in the 2 seconds before, came from a wallet this wallet has followed at least 5 times before. This is a copy-trade signal and relies on same-block data a person could not see in time.",
+      "code": "def rule(row):\n    a = row.get('lead_prev_wallet_followed') or 0\n    b = row.get('lead_big_wallet_followed') or 0\n    try:\n        return float(a) >= 5 or float(b) >= 5\n    except Exception:\n        return False",
+      "points": 2
+    },
+    {
+      "name": "Broad holder base",
+      "description": "15 or more wallets already hold the coin.",
+      "code": "def rule(row):\n    h = row.get('holders')\n    return h is not None and float(h) >= 15",
+      "points": 1
+    },
+    {
+      "name": "Third-party launch tool",
+      "description": "The coin was launched through j7tracker, uxento or a pinata host rather than pump.fun's own site.",
+      "code": "def rule(row):\n    h = (row.get('coin_launch_host') or '').lower()\n    return ('j7tracker' in h) or ('uxento' in h) or ('pinata' in h)",
+      "points": 1
+    },
+    {
+      "name": "Links a specific tweet",
+      "description": "The coin's Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return (row.get('info_twitter_kind') or '') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "Known wallet already in",
+      "description": "At least one wallet from the known list (truno, cented, decu, fhbh_copybot, 9qz7 and others) bought before this moment.",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    return n is not None and str(n).strip() != ''",
+      "points": 1
+    },
+    {
+      "name": "Market cap in climbing range",
+      "description": "The market cap is between 40 and 500 SOL: past the start, well short of graduation size.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    return m is not None and 40 <= float(m) <= 500",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Bonding curve well under way",
+      "description": "The coin is a regular pump.fun pair (not mayhem mode) whose bonding curve is between 15% and 97% filled. It has real traction but has not graduated yet.",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    m = row.get('coin_mayhem')\n    if p is None:\n        return False\n    if m in (True, 'True', 'true', 1):\n        return False\n    return 0.15 <= float(p) <= 0.97",
+      "points": 3
+    },
+    {
+      "name": "Instantly filled launch",
+      "description": "The creator bought 50 SOL or more in its own launch block and the coin is at most 2 seconds old. The wallet jumps on these at birth; the same kind of coin seen later is skipped.",
+      "code": "def rule(row):\n    d = row.get('launch_dev_buy_sol')\n    a = row.get('coin_age_s')\n    if d is None or a is None:\n        return False\n    return float(d) >= 50 and float(a) <= 2",
+      "points": 3
+    },
+    {
+      "name": "Heavy buying in last 30s",
+      "description": "At least 10 SOL of buys went in during the last 30 seconds, so the coin is hot right now.",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and float(v) >= 10",
+      "points": 2
+    },
+    {
+      "name": "Buy right behind a followed wallet",
+      "description": "The buy just before it, or the biggest buy in the 2 seconds before, came from a wallet this wallet has followed at least 5 times before. This is a copy-trade signal and relies on same-block data a person could not see in time.",
+      "code": "def rule(row):\n    a = row.get('lead_prev_wallet_followed') or 0\n    b = row.get('lead_big_wallet_followed') or 0\n    try:\n        return float(a) >= 5 or float(b) >= 5\n    except Exception:\n        return False",
+      "points": 2
+    },
+    {
+      "name": "Broad holder base",
+      "description": "15 or more wallets already hold the coin.",
+      "code": "def rule(row):\n    h = row.get('holders')\n    return h is not None and float(h) >= 15",
+      "points": 1
+    },
+    {
+      "name": "Third-party launch tool",
+      "description": "The coin was launched through j7tracker, uxento or a pinata host rather than pump.fun's own site.",
+      "code": "def rule(row):\n    h = (row.get('coin_launch_host') or '').lower()\n    return ('j7tracker' in h) or ('uxento' in h) or ('pinata' in h)",
+      "points": 1
+    },
+    {
+      "name": "Links a specific tweet",
+      "description": "The coin's Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return (row.get('info_twitter_kind') or '') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "Known wallet already in",
+      "description": "At least one wallet from the known list (truno, cented, decu, fhbh_copybot, 9qz7 and others) bought before this moment.",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    return n is not None and str(n).strip() != ''",
+      "points": 1
+    },
+    {
+      "name": "Market cap in climbing range",
+      "description": "The market cap is between 40 and 500 SOL: past the start, well short of graduation size.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    return m is not None and 40 <= float(m) <= 500",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 9.0,
+    "pick_at": 2.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "final_thresholds": {
+    "buy_at": 9.0,
+    "pick_at": 2.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "dropped_signs": {}
+}

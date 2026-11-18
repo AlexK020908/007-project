@@ -1,0 +1,100 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Live runner with healthy distribution",
+      "description": "Not a mayhem coin. Market cap between 100 and 50,000 SOL. At least 50 holders. Top-10 holders own between 15% and 65% of supply, which excludes coins that are too evenly spread (bundled or airdropped) and the dev-heavy fake 'fund' coins. At least 5 SOL of buying in the last 30 seconds.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if str(row.get('coin_mayhem')).lower() == 'true':\n        return False\n    mcap = f('tape_mcap_sol')\n    top10 = f('holders_top10_share', 1.0)\n    return (100 <= mcap <= 50000 and f('holders') >= 50 and 0.15 <= top10 <= 0.65 and f('tape_sol_in_30s') >= 5)\n"
+    },
+    {
+      "name": "Heavy inflow breakout",
+      "description": "Not a mayhem coin. More than 100 SOL bought in the last 30 seconds. Market cap between 200 and 50,000 SOL. Top-10 holders own less than 80%. Catches violent breakouts even when supply is still somewhat concentrated.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if str(row.get('coin_mayhem')).lower() == 'true':\n        return False\n    mcap = f('tape_mcap_sol')\n    return f('tape_sol_in_30s') >= 100 and 200 <= mcap <= 50000 and f('holders_top10_share', 1.0) < 0.8\n"
+    },
+    {
+      "name": "Known wallet in a near-graduated coin",
+      "description": "A wallet from the known list (cented, truno, decu, 9qz7 and others) has already bought. Bonding curve at least 80% filled. Market cap at least 150 SOL. At least 75 holders. Top-10 holders own less than 65%. Catches older, quieter coins the wallet picks up once smart money is in.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    names = row.get('who_known_names')\n    if not names or str(names).strip() == '':\n        return False\n    if str(row.get('coin_mayhem')).lower() == 'true':\n        return False\n    return (f('tape_curve_progress') >= 0.8 and f('tape_mcap_sol') >= 150 and f('holders') >= 75 and f('holders_top10_share', 1.0) < 0.65)\n"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Live runner with healthy distribution": {
+          "says_yes": 206,
+          "of_which_bought": 140,
+          "precision": 0.6796,
+          "recall": 0.7143,
+          "lift": 7.4757
+        },
+        "Heavy inflow breakout": {
+          "says_yes": 42,
+          "of_which_bought": 35,
+          "precision": 0.8333,
+          "recall": 0.1786,
+          "lift": 9.1667
+        },
+        "Known wallet in a near-graduated coin": {
+          "says_yes": 93,
+          "of_which_bought": 72,
+          "precision": 0.7742,
+          "recall": 0.3673,
+          "lift": 8.5161
+        }
+      },
+      "playbook": {
+        "says_yes": 232,
+        "of_which_bought": 155,
+        "precision": 0.6681,
+        "recall": 0.7908,
+        "lift": 7.3491,
+        "f1": 0.7243,
+        "unexplained_buys": 0.2092
+      },
+      "rows": 2156,
+      "buys": 196
+    },
+    "holdout": {
+      "rules": {
+        "Live runner with healthy distribution": {
+          "says_yes": 62,
+          "of_which_bought": 43,
+          "precision": 0.6935,
+          "recall": 0.7414,
+          "lift": 7.629
+        },
+        "Heavy inflow breakout": {
+          "says_yes": 15,
+          "of_which_bought": 13,
+          "precision": 0.8667,
+          "recall": 0.2241,
+          "lift": 9.5333
+        },
+        "Known wallet in a near-graduated coin": {
+          "says_yes": 31,
+          "of_which_bought": 22,
+          "precision": 0.7097,
+          "recall": 0.3793,
+          "lift": 7.8065
+        }
+      },
+      "playbook": {
+        "says_yes": 70,
+        "of_which_bought": 46,
+        "precision": 0.6571,
+        "recall": 0.7931,
+        "lift": 7.2286,
+        "f1": 0.7187,
+        "unexplained_buys": 0.2069
+      },
+      "rows": 638,
+      "buys": 58
+    },
+    "problems": {}
+  }
+}

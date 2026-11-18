@@ -142,7 +142,7 @@ def test_agent_runs_wait_while_the_launch_index_is_down_and_baselines_still_run(
 
 
 def test_finished_playbooks_score_on_later_weeks_with_leader_counts_from_training_weeks_only(monkeypatch, tmp_path):
-    from study import rescore
+    from study import compare, rescore
 
     def table(days, start, repeat=None):
         """One moment a day: a buy right behind wallet L (x=1) and two skipped coins (x=0)."""
@@ -164,16 +164,180 @@ def test_finished_playbooks_score_on_later_weeks_with_leader_counts_from_trainin
     study, _, _ = rescore.kept(data.load(data.path_for("w")))
     train, _, _, _ = data.split(study, 0)
     followed_in_training = int(((study["label"] == 1).to_numpy() & train).sum())
-    playbook = {"features": [], "rules": [
-        {"name": "x", "code": "def rule(row):\n    return (row.get('x') or 0) > 0.5"},
-        # Counted on training weeks only: held-out and later buys behind L would make it larger.
-        {"name": "follows_L", "code": f"def rule(row):\n    return row.get('lead_prev_wallet_followed') == {followed_in_training}"}]}
-    monkeypatch.setattr(rescore, "runs", lambda wallet: [("agent", "s1", playbook, 0, ())])
+    sign = lambda name, code: {"name": name, "points": 1, "code": "def rule(row):\n    return " + code}
+    # Counted on training weeks only: held-out and later buys behind L would make the count larger.
+    follows = sign("follows_L", f"row.get('lead_prev_wallet_followed') == {followed_in_training}")
+    both = {"features": [], "rules": [sign("x", "(row.get('x') or 0) > 0.5"), follows],
+            "thresholds": {"buy_at": 2.0, "pick_at": 2.0, "tie": None}}
 
-    out = rescore.later("w", str(tmp_path / "later"))
-    assert out["later"]["already_bought_in_study"] == 1 and out["later"]["buys"] == 13  # the repeat coin is left out
-    run = out["runs"][0]
-    assert run["later_rules"]["x"]["precision"] == 1.0 and run["later_rules"]["x"]["recall"] == 1.0
-    assert run["later_rules"]["follows_L"]["recall"] == 1.0
-    assert run["matches_stored"] and not run["problems"]
-    assert out["baseline"]["later"]["moments"] == 13
+    frame, parts = compare.table("w", str(tmp_path / "later"))
+    y = frame["label"].to_numpy().astype(bool)
+    assert int(y[parts["later"]].sum()) == 13  # the coin already bought in the study is left out
+    assert not (parts["later"] & (parts["train"] | parts["holdout"])).any()
+    scores = compare.playbook_scores(frame, parts, y, both)
+    for part in ("holdout", "later"):  # every buy shows both signs, also on weeks no count was taken from
+        assert scores[part]["alone"] == {"precision": 1.0, "recall": 1.0, "f1": 1.0}
+        assert scores[part]["pick"]["recall"] == 1.0
+    # with no rules at all, the busiest coin still picks one coin a moment
+    moments = pd.factorize(frame["decision_id"])[0]
+    busiest, column = compare.busiest_scores(frame, parts, y, moments)
+    assert column in frame.columns and busiest["later"]["alone"] is None
+    assert busiest["later"]["pick"]["recall"] is not None
+
+
+def test_the_single_prompt_sees_buy_moments_drawn_from_across_the_training_weeks():
+    from types import SimpleNamespace
+    from study import agent
+    days = pd.date_range("2026-08-24", periods=100, freq="D", tz="UTC")
+    df = pd.DataFrame({"t": np.repeat(days, 3), "decision_id": np.repeat([f"m{i}" for i in range(100)], 3),
+                       "label": np.tile([1, 0, 0], 100)})
+    study = SimpleNamespace(df=df, labels=df["label"].to_numpy())
+    sample = agent.example_moments(study, n=10, seed=0)
+    moments = sample["decision_id"].unique()
+    assert len(moments) == 10 and len(sample) == 30  # every skipped coin of each chosen moment comes along
+    assert sample["t"].max() - sample["t"].min() > pd.Timedelta(days=30)  # not the first ten days
+    assert set(moments) == set(agent.example_moments(study, n=10, seed=0)["decision_id"])  # seeded
+
+
+def test_the_agents_tools_see_no_held_out_moment_and_no_hidden_column(monkeypatch, tmp_path):
+    from study import tools
+    rows = []
+    for d in range(70):  # ten weeks, one moment a day: a buy and two skipped coins
+        t = (pd.Timestamp("2026-08-03") + pd.Timedelta(days=d, hours=12)).strftime("%Y-%m-%d %H:%M:%S UTC")
+        for k, label in enumerate((1, 0, 0)):
+            rows.append({"decision_id": f"m{d}", "label": label, "coin": f"c{d}-{k}", "t": t, "coin_age_s": 60 + k,
+                         "tape_trades": 5, "tape_secs_since_last_trade": 1, "x": float(label),
+                         "info_description": "a coin", "lead_prev_wallet": None, "lead_prev_slots_before": None})
+    (tmp_path / "final").mkdir()
+    pd.DataFrame(rows).to_csv(tmp_path / "final" / "w.csv", index=False)
+    monkeypatch.setattr(data, "FINAL", str(tmp_path / "final"))
+    df, train, holdout, _, _ = data.prepare("w", 0)
+    held_ids = set(df.loc[holdout, "decision_id"])
+    assert held_ids  # the split held something out
+
+    study = tools.Study("w", hide=("offchain",), seed=0, state_path=str(tmp_path / "state.json"))
+    assert not held_ids & set(study.df["decision_id"])          # no held-out moment reaches the tools
+    assert len(study.df) == int(train.sum())
+    assert "info_description" not in study.df.columns and "info_description" not in study.available()
+    assert "x" in study.available()
+
+
+def test_a_point_scored_playbook_is_scored_each_coin_alone_and_one_pick_per_moment():
+    y = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0])
+    moment = np.array([0, 0, 0, 1, 1, 1, 2, 2, 2])
+    score = np.array([3, 3, 1, 2, 3, 0, 1, 0, 0])
+    tie = np.array([5, 9, 0, 1, 1, 1, 2, 2, 2])
+    # the top score of each moment; a tie keeps both coins unless a tie-break column separates them
+    assert scorekeeper.one_pick(score >= 1, moment, score).tolist() == [True, True, False, False, True, False, True, False, False]
+    assert scorekeeper.one_pick(score >= 1, moment, score, tie).tolist() == [False, True, False, False, True, False, True, False, False]
+    assert not scorekeeper.one_pick(score >= 4, moment, score).any()  # no coin reaches the floor: no pick
+    s = scorekeeper.points_scores(score, y, moment, buy_at=2, pick_at=1, tie=tie)
+    assert (s["playbook"]["says_yes"], s["playbook"]["of_which_bought"]) == (4, 2)
+    assert (s["one_pick"]["says_yes"], s["one_pick"]["of_which_bought"]) == (3, 1)
+    # thresholds are the ones with the best F1 on the rows given
+    th = scorekeeper.best_thresholds(np.array([2, 0, 0, 2, 1, 0, 2, 1, 1]), y, moment)
+    assert (th["buy_at"], th["pick_at"], th["tie"]) == (2.0, 1.0, None)
+
+
+def test_a_playbooks_answers_are_each_coin_alone_and_one_pick_per_moment():
+    from study import judge
+    sub = pd.DataFrame({"decision_id": ["a", "a", "b", "b"], "label": [1, 0, 1, 0], "tape_sol_in_5s": [1.0, 2.0, 3.0, 1.0]})
+    fired = {"s1": [True, True, True, False], "s2": [True, False, False, False]}
+    signs = [{"name": "s1", "points": 1}, {"name": "s2", "points": 2}]
+    alone, pick = judge.answers(sub, fired, signs, {"buy_at": 3, "pick_at": 1, "tie": "tape_sol_in_5s"})
+    assert alone.tolist() == [True, False, False, False]  # only the first coin reaches 3 points
+    assert pick.tolist() == [True, False, True, False]    # the top-scoring coin of each moment
+    # the earlier form, yes/no rules without thresholds: a yes when any rule fires, both ways
+    alone, pick = judge.answers(sub, fired, signs)
+    assert alone.tolist() == pick.tolist() == [True, True, True, False]
+
+
+def test_the_agents_tools_keep_validation_weeks_apart_and_score_a_checklist_on_them(monkeypatch, tmp_path):
+    from study import agent, checklist, judge, tools2
+    rng = np.random.default_rng(0)
+    rows = []
+    for d in range(84):  # twelve weeks, one moment a day: a buy and three skipped coins
+        t = (pd.Timestamp("2026-08-03") + pd.Timedelta(days=d, hours=12)).strftime("%Y-%m-%d %H:%M:%S UTC")
+        for k, label in enumerate((1, 0, 0, 0)):
+            rows.append({"decision_id": f"m{d}", "label": label, "coin": f"c{d}-{k}", "t": t, "coin_age_s": 60,
+                         "tape_trades": 5, "tape_secs_since_last_trade": 1, "tape_sol_in_5s": float(rng.random()),
+                         "x": float(rng.random() < (0.9 if label else 0.05)), "noise": float(rng.random()),
+                         "lead_prev_wallet": None, "lead_prev_slots_before": None})
+    (tmp_path / "final").mkdir()
+    pd.DataFrame(rows).to_csv(tmp_path / "final" / "w.csv", index=False)
+    monkeypatch.setattr(data, "FINAL", str(tmp_path / "final"))
+    df, train, holdout, _, _ = data.prepare("w", 0)
+
+    study = tools2.Study2("w", state_path=str(tmp_path / "state.json"))
+    explored, validation, held = set(study.df["decision_id"]), set(study.val_df["decision_id"]), set(df.loc[holdout, "decision_id"])
+    assert validation and not explored & validation and not (explored | validation) & held
+    assert explored | validation == set(df.loc[train, "decision_id"])  # validation comes out of the training weeks
+
+    suggested = study.suggest_checklist(3)
+    assert suggested["signs"][0]["description"].startswith("x >=")  # the learner finds the column that matters first
+    sign = {"name": "has_x", "description": "x is set", "code": "def rule(row):\n    return (row.get('x') or 0) >= 1", "points": 2}
+    out = study.evaluate([sign], tie="tape_sol_in_5s", final=True)
+    assert out["validation"]["one_pick"]["precision"] > 0.6 and out["submitted"]
+    assert out["where_the_model_disagrees"]["moments"] == len(explored)
+    assert out["the_bar_to_beat_on_validation"] == suggested["the_bar_to_beat_on_validation"]
+    th = study.state["final_thresholds"]
+    assert (th["buy_at"], th["pick_at"], th["tie"]) == (2.0, 2.0, "tape_sol_in_5s")
+    with pytest.raises(ValueError):
+        study.evaluate([{**sign, "points": 5}])  # points are 1 to 3
+
+    # the judge scores the same checklist on held-out rows with the thresholds it was submitted with
+    scores = judge.judge("w", (), 0, [], study.state["final_rules"], th)
+    assert set(scores["holdout"]) >= {"playbook", "one_pick", "rules"} and scores["holdout"]["one_pick"]["precision"] > 0.6
+    assert scores["holdout"]["one_pick"]["says_yes"] <= len(held)  # at most one coin a moment (ties aside)
+
+    # the rule learner alone, as a baseline
+    learned = checklist.run("w", n=3)
+    assert learned["signs"][0]["column"] == "x" and learned["holdout"]["one_pick"]["precision"] > 0.6
+
+    # the single prompt's reply is made usable before the same code sets its thresholds
+    reply = [{**sign, "points": 9}, {**sign, "description": "the same name again"},
+             {"name": "broken", "code": "def rule(row):\n    return undefined_name > 1"}, "not a sign",
+             {"code": "def rule(row):\n    return (row.get('noise') or 0) > 0.5", "points": 2.0}]
+    kept, dropped = agent.usable_signs(study, reply)
+    assert [(k["name"], k["points"]) for k in kept] == [("has_x", 3), ("sign_5", 2)]  # points held to 1..3
+    assert set(dropped) == {"has_x", "broken"}  # a repeated name and code that fails are left out
+
+
+def test_systems_are_compared_over_wallets_with_enough_buys_and_a_tie_counts_for_neither():
+    from study import compare, report_tables
+    same = lambda v: {"precision": v, "recall": v, "f1": v}
+    scores = lambda v: {part: {"alone": same(v), "pick": same(v)} for part in ("train", "holdout")}
+
+    def wallet(name, kind, buys, single, agent):
+        busiest = {part: {"alone": None, "pick": same(0.3)} for part in ("train", "holdout")}  # it only picks
+        return {"wallet": name, "kind": kind, "buys": {"train": 500, "holdout": buys}, "runs": {"agent": 2, "single": 1},
+                "busiest": busiest, "single": scores(single), "learner": scores(0.5), "agent": scores(agent),
+                "agent_cost": 1.0, "agent_turns": 20.0,
+                "xgboost": {"holdout": {"picks": 0.8, "pick_precision_at_recall": 0.9, "alone_precision_at_recall": 0.85}}}
+
+    results = [wallet("a", "human", 100, 0.5, 0.6), wallet("b", "human", 100, 0.5, 0.7), wallet("c", "bot", 100, 0.9, 0.9),
+               wallet("d", "human", 5, 0.9, 0.1)]  # d has too few held-out buys to count
+    test = compare.against(results, "holdout", "pick", "agent", "single")
+    assert (test["higher"], test["wallets"]) == (2, 3)  # c is a tie, d is left out
+    assert test["sign_test_p"] == 0.5  # 2 of the 2 wallets that differ
+    s = compare.summary(results)
+    assert s["wallets"]["holdout"] == {"bot": 1, "copytrader": 0, "human": 2}
+    assert round(s["means"]["holdout pick human"]["agent"]["f1"], 2) == 0.65
+    assert s["means"]["holdout alone human"]["busiest"] is None and s["means"]["holdout pick human"]["busiest"]["f1"] == 0.3
+
+    # the report's macros and table are built from the same summary
+    macros = report_tables.compare_macros({"wallets": results, "summary": s})
+    assert "\\newcommand{\\TestHeldPickAgentVsSingleWins}{2}" in macros
+    assert all(line.split("{")[1][1:].rstrip("}").isalpha() for line in macros.splitlines())  # LaTeX names are letters only
+    assert "Humans (2)" in report_tables.compare_table({"wallets": results, "summary": s})
+
+
+def test_the_run_audit_counts_what_an_agent_did_between_its_tests():
+    from study import run_audit
+    calls = [{"tool": tool, "args": args} for tool, args in [
+        ("compare", {}), ("leaders", {}), ("train_xgb", {}), ("add_feature", {}), ("evaluate", {}), ("evaluate", {}),
+        ("sample_examples", {"label": 0}), ("evaluate", {}), ("train_xgb", {})]]
+    f = run_audit.facts({"rules": [1, 2], "features": [1]}, {"turns": 9, "cost_usd": 0.5, "seconds": 120}, calls)
+    assert (f["evaluate"], f["tests_in_a_row"], f["test_pairs"]) == (3, 1, 2)
+    assert (f["first_model_call"], f["model_after_a_feature"], f["model_after_a_test"]) == (3, 1, 1)
+    assert (f["samples_of_skipped"], f["rules"], f["features"], f["minutes"]) == (1, 2, 1, 2.0)

@@ -40,6 +40,33 @@ Each rule in plain words, with its precision and recall on the training part.
 Columns:
 {columns}"""
 
+# SYSTEM above is the earlier form of the instructions (3 to 8 yes/no rules; --version 1). The agent's
+# instructions, SYSTEM_V2, ask the same questions and differ in these parts only: the playbook is a
+# point-scored checklist, and the way of working tests every change on validation weeks.
+PLAYBOOK_V1 = SYSTEM[SYSTEM.index("The playbook. Then write"):SYSTEM.index("How to work: start with compare")]
+HOW_V1 = SYSTEM[SYSTEM.index("How to work: start with compare"):SYSTEM.index("## In one sentence")]
+SHAPE_V1 = "Each rule in plain words, with its precision and recall on the training part."
+
+PLAYBOOK_V2 = """The playbook. Write it as a checklist of signs, at most 12. Each sign is a rule in plain words, a few conditions with round thresholds, worth 1 to 3 points: 3 for a strong, specific sign (it bought right behind a wallet it follows), 1 for a weak sign that only counts together with others. A coin's score is the points of the signs it shows. Fixed code then sets two thresholds on your signs: the score from which a coin, judged alone, counts as one the wallet buys; and, because the wallet buys one coin at a moment, the lowest score at which the playbook takes the top-scoring coin of that moment (ties go to the coin with more recent buying; you may name the column with `tie`). You write the signs and their points; the thresholds follow. Fewer clear signs beat many narrow ones, and a sign that would still hold next week beats one tuned to a handful of rows. Your final playbook is scored once on held-out time you never see, both ways: each coin alone, and one pick per moment.
+
+"""
+
+HOW_V2 = """How to work:
+1. Profile: compare on the trait families above, and leaders to check for copytrading.
+2. See what the data gives by itself. train_xgb shows which columns carry signal and which way each points. suggest_checklist builds a first checklist with a simple learner, one threshold per column. That checklist is the bar to beat. It knows only what single columns say outright, nothing about which wallets this one follows, which creators it returns to, or what the names have in common.
+3. Improve on it. Add features for what single columns can't say (a list of the wallets it follows, creator relations, words in names, launch tool groups, combinations), make them signs, and give the strong ones more points. Use round thresholds. Call train_xgb or suggest_checklist again after adding features to see whether they add anything.
+4. Test every change with evaluate. It scores the checklist on the rows you explore (fit) and on validation: training weeks that no other tool shows you. Judge by validation, the two F1s added. Keep a change only if validation improves; a sign that helps fit but not validation is noise, so drop it.
+5. After each evaluate, read where_the_model_disagrees. It says how often XGBoost picks the bought coin where your checklist picked a skipped coin or nothing, and which columns separate your wrong picks from your right ones and the buys you miss from the buys you catch. Look at a few of each with sample_examples before changing anything, then go after the biggest gap.
+6. Use your rounds. You have about {turns}, and a good run tests at least 8 checklists; call several tools per round where you can. Don't stop while validation is still improving. When two tests in a row bring nothing, or you are told the budget is used up, call evaluate with final=true on the checklist that scored best on validation (not the last one you tried), then reply with your summary in exactly this shape, using numbers from the rows you explored:
+
+"""
+
+SHAPE_V2 = ("Each sign in plain words with its points and the share of its buys and of skipped coins showing it; the "
+            "two thresholds; and the validation scores, each coin alone and one pick per moment.")
+
+SYSTEM_V2 = SYSTEM.replace(PLAYBOOK_V1, PLAYBOOK_V2).replace(HOW_V1, HOW_V2).replace(SHAPE_V1, SHAPE_V2)
+assert PLAYBOOK_V1 not in SYSTEM_V2 and HOW_V1 not in SYSTEM_V2 and SHAPE_V1 not in SYSTEM_V2
+
 TASK = "Study wallet {wallet}: what kind of new pairs does it buy, and when? Build its profile and playbook."
 
 WRAP_UP = ("Budget is used up. Call evaluate with final=true on your best playbook now, then reply with your "
@@ -52,7 +79,15 @@ Reply with only a JSON list, no other text: [{{"name": "...", "description": "pl
 {rows}"""
 
 
-def system_prompt(hide, skipped=10, turns=40):
+# The same request for a point-scored checklist: the agent's kind of playbook, with no tools to build it.
+SINGLE_POINTS = """Below are example rows from the wallet's training data, as CSV: every buy shown with coins skipped at the same moments. Without any tools, write the checklist directly.
+
+Reply with only a JSON list of at most 12 signs, no other text: [{{"name": "...", "description": "plain-language sign", "code": "def rule(row):\\n    return ...", "points": 1}}]. points is a whole number from 1 to 3. `row` is a dict from column name to value (None when empty); use row.get(...). No imports; math, re and statistics are available.
+
+{rows}"""
+
+
+def system_prompt(hide, skipped=10, turns=40, version=2):
     meanings = data.column_meanings()
     hidden = tuple(p for g in hide for p in data.GROUPS[g])
     lines = [
@@ -61,4 +96,5 @@ def system_prompt(hide, skipped=10, turns=40):
         and not (hidden and c.startswith(hidden))
     ]
     offchain = "" if "offchain" in hide else ", and its description and links"
-    return SYSTEM.format(skipped=skipped, offchain=offchain, turns=turns, columns="\n".join(lines))
+    return (SYSTEM_V2 if version == 2 else SYSTEM).format(skipped=skipped, offchain=offchain, turns=turns,
+                                                        columns="\n".join(lines))

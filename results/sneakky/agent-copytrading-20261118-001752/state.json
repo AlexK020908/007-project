@@ -1,0 +1,256 @@
+{
+  "wallet": "sneakky",
+  "hide": [
+    "copytrading"
+  ],
+  "seed": 0,
+  "features": [
+    {
+      "name": "score6",
+      "code": "def feature(row):\n    s=0\n    v=row.get('tape_mcap_sol') or 0\n    if v>=100: s+=3\n    if (row.get('holders') or 0)>=100: s+=2\n    if (row.get('tape_sol_in_30s') or 0)>=5: s+=2\n    t=row.get('tape_secs_since_last_trade')\n    if t is not None and t<2: s+=1\n    c=row.get('tape_change_30s')\n    if c is not None and c>0: s+=1\n    if c is not None and c>=0.2: s+=1\n    p=row.get('tape_curve_progress') or 0\n    if row.get('tape_on_amm') or p>=0.8: s+=1\n    if not row.get('coin_mayhem'): s+=1\n    tt=row.get('holders_top10_share'); l=row.get('launch_sol_in_1s')\n    if tt is not None and tt<0.9 and (l is None or l<100): s+=2\n    return s",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "mcap100",
+      "description": "market cap >= 100 SOL",
+      "code": "def rule(row):\n    v=row.get('tape_mcap_sol')\n    return v is not None and v>=100",
+      "points": 3
+    },
+    {
+      "name": "holders100",
+      "description": "100+ holders",
+      "code": "def rule(row):\n    v=row.get('holders')\n    return v is not None and v>=100",
+      "points": 2
+    },
+    {
+      "name": "flow30",
+      "description": "5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_in_30s')\n    return v is not None and v>=5",
+      "points": 2
+    },
+    {
+      "name": "up30",
+      "description": "price up in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>0",
+      "points": 1
+    },
+    {
+      "name": "pump30",
+      "description": "price up 20%+ in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>=0.2",
+      "points": 1
+    },
+    {
+      "name": "curve",
+      "description": "curve 80%+ or graduated",
+      "code": "def rule(row):\n    v=row.get('tape_curve_progress')\n    return bool(row.get('tape_on_amm')) or (v is not None and v>=0.8)",
+      "points": 1
+    },
+    {
+      "name": "nomayhem",
+      "description": "not mayhem",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem')",
+      "points": 1
+    },
+    {
+      "name": "organic",
+      "description": "spread supply: top10 under 90% and under 100 SOL bought in first second",
+      "code": "def rule(row):\n    t=row.get('holders_top10_share')\n    l=row.get('launch_sol_in_1s')\n    return t is not None and t<0.9 and (l is None or l<100)",
+      "points": 2
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "mcap100",
+      "description": "market cap >= 100 SOL",
+      "code": "def rule(row):\n    v=row.get('tape_mcap_sol')\n    return v is not None and v>=100",
+      "points": 3
+    },
+    {
+      "name": "holders100",
+      "description": "100+ holders",
+      "code": "def rule(row):\n    v=row.get('holders')\n    return v is not None and v>=100",
+      "points": 2
+    },
+    {
+      "name": "flow30",
+      "description": "5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_in_30s')\n    return v is not None and v>=5",
+      "points": 2
+    },
+    {
+      "name": "up30",
+      "description": "price up in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>0",
+      "points": 1
+    },
+    {
+      "name": "pump30",
+      "description": "price up 20%+ in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>=0.2",
+      "points": 1
+    },
+    {
+      "name": "curve",
+      "description": "curve 80%+ or graduated",
+      "code": "def rule(row):\n    v=row.get('tape_curve_progress')\n    return bool(row.get('tape_on_amm')) or (v is not None and v>=0.8)",
+      "points": 1
+    },
+    {
+      "name": "nomayhem",
+      "description": "not mayhem",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem')",
+      "points": 1
+    },
+    {
+      "name": "organic",
+      "description": "spread supply: top10 under 90% and under 100 SOL bought in first second",
+      "code": "def rule(row):\n    t=row.get('holders_top10_share')\n    l=row.get('launch_sol_in_1s')\n    return t is not None and t<0.9 and (l is None or l<100)",
+      "points": 2
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_30s"
+  },
+  "final_thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_30s"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.7467,
+      "one_pick_f1": 0.8571
+    },
+    {
+      "each_coin_alone_f1": 0.7792,
+      "one_pick_f1": 0.8286
+    },
+    {
+      "each_coin_alone_f1": 0.8108,
+      "one_pick_f1": 0.8571
+    },
+    {
+      "each_coin_alone_f1": 0.806,
+      "one_pick_f1": 0.8286
+    },
+    {
+      "each_coin_alone_f1": 0.7887,
+      "one_pick_f1": 0.9143
+    },
+    {
+      "each_coin_alone_f1": 0.8056,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.7887,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.7536,
+      "one_pick_f1": 0.9143
+    },
+    {
+      "each_coin_alone_f1": 0.8056,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.7838,
+      "one_pick_f1": 0.9143
+    },
+    {
+      "each_coin_alone_f1": 0.8219,
+      "one_pick_f1": 0.8857
+    },
+    {
+      "each_coin_alone_f1": 0.8056,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.7826,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.8056,
+      "one_pick_f1": 0.9429
+    }
+  ],
+  "suggested": {
+    "signs": [
+      {
+        "name": "tape_sol_out_30s_ge_3p7",
+        "description": "tape_sol_out_30s >= 3.7",
+        "code": "def rule(row):\n    v = row.get('tape_sol_out_30s')\n    return v is not None and v >= 3.7",
+        "points": 1
+      },
+      {
+        "name": "tape_curve_tokens_out_ge_440000000p0",
+        "description": "tape_curve_tokens_out >= 4.4e+08",
+        "code": "def rule(row):\n    v = row.get('tape_curve_tokens_out')\n    return v is not None and v >= 440000000.0",
+        "points": 1
+      },
+      {
+        "name": "tape_change_30s_ge_0p017",
+        "description": "tape_change_30s >= 0.017",
+        "code": "def rule(row):\n    v = row.get('tape_change_30s')\n    return v is not None and v >= 0.017",
+        "points": 1
+      },
+      {
+        "name": "tape_sol_out_ge_100p0",
+        "description": "tape_sol_out >= 100",
+        "code": "def rule(row):\n    v = row.get('tape_sol_out')\n    return v is not None and v >= 100.0",
+        "points": 1
+      },
+      {
+        "name": "vamp_rising_similar_lt_2p0",
+        "description": "vamp_rising_similar < 2",
+        "code": "def rule(row):\n    v = row.get('vamp_rising_similar')\n    return v is not None and v < 2.0",
+        "points": 1
+      },
+      {
+        "name": "holders_top10_share_ge_0p17",
+        "description": "holders_top10_share >= 0.17",
+        "code": "def rule(row):\n    v = row.get('holders_top10_share')\n    return v is not None and v >= 0.17",
+        "points": 1
+      },
+      {
+        "name": "tape_change_since_first_ge_1p2",
+        "description": "tape_change_since_first >= 1.2",
+        "code": "def rule(row):\n    v = row.get('tape_change_since_first')\n    return v is not None and v >= 1.2",
+        "points": 1
+      },
+      {
+        "name": "tape_secs_since_last_trade_lt_2p0",
+        "description": "tape_secs_since_last_trade < 2",
+        "code": "def rule(row):\n    v = row.get('tape_secs_since_last_trade')\n    return v is not None and v < 2.0",
+        "points": 1
+      },
+      {
+        "name": "meta_age_s_ge_410p0",
+        "description": "meta_age_s >= 410",
+        "code": "def rule(row):\n    v = row.get('meta_age_s')\n    return v is not None and v >= 410.0",
+        "points": 1
+      },
+      {
+        "name": "tape_drawdown_from_max_lt_m0p022",
+        "description": "tape_drawdown_from_max < -0.022",
+        "code": "def rule(row):\n    v = row.get('tape_drawdown_from_max')\n    return v is not None and v < -0.022",
+        "points": 1
+      }
+    ],
+    "thresholds": {
+      "buy_at": 9.0,
+      "pick_at": 1.0,
+      "tie": "holders"
+    },
+    "validation": {
+      "each_coin_alone_f1": 0.6769,
+      "one_pick_f1": 0.8286
+    }
+  }
+}

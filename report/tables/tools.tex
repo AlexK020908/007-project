@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{The agent's eight tools, and how often each was called in 48 agent runs (1{,}527 calls).}
+\label{tab:tools}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.34\columnwidth}p{0.45\columnwidth}r}
+\toprule
+Tool & What it does & Calls \\
+\midrule
+\texttt{evaluate} & Scores a draft checklist on the weeks explored and on the validation weeks, and says where XGBoost disagrees; also submits the final one & 820 \\
+\texttt{compare} & Bought against skipped coins on any columns (``X\% of buys vs.\ Y\% of skipped'') & 276 \\
+\texttt{add\_feature} & A new column from a small Python function & 121 \\
+\texttt{sample\_examples} & Example rows & 117 \\
+\texttt{train\_xgb} & XGBoost on the weeks explored: the columns it relies on most, and which way each points & 49 \\
+\texttt{suggest\_checklist} & A first checklist from the rule learner: the bar to beat & 49 \\
+\texttt{leaders} & The wallets it buys right behind, and how often it follows each & 48 \\
+\texttt{similar\_launches} & Example rows beside the recent launches most similar by name, from the vector index & 47 \\
+\bottomrule
+\end{tabular}
+\end{table}

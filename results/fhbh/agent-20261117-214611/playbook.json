@@ -1,0 +1,199 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 6.0,
+    "pick_at": 1.0,
+    "tie": "lead_big_sol"
+  },
+  "features": [
+    {
+      "name": "non_sol_quote",
+      "code": "def feature(row):\n    q = row.get('coin_quote')\n    return q is not None and q != 'SOL'",
+      "description": ""
+    },
+    {
+      "name": "big_buy_1slot",
+      "code": "def feature(row):\n    v = row.get('lead_big_sol'); s = row.get('lead_big_slots_before')\n    return v is not None and s is not None and v >= 0.5 and s <= 1",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "non_sol_quote",
+      "description": "priced in a token other than SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    return q is not None and q!='SOL'",
+      "points": 3
+    },
+    {
+      "name": "prev_buy_1slot",
+      "description": "last buy landed same or previous block",
+      "code": "def rule(row):\n    v=row.get('lead_prev_slots_before')\n    return v is not None and v<=1",
+      "points": 1
+    },
+    {
+      "name": "same_block_big",
+      "description": "0.5+ SOL bought in the same block just ahead (bot-only signal)",
+      "code": "def rule(row):\n    v=row.get('lead_same_block_sol')\n    return v is not None and v>=0.5",
+      "points": 2
+    },
+    {
+      "name": "tweet_link",
+      "description": "twitter link to a tweet",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet'",
+      "points": 1
+    },
+    {
+      "name": "big_buy_1slot",
+      "description": "0.5+ SOL buy within the last block",
+      "code": "def rule(row):\n    v=row.get('lead_big_sol'); s=row.get('lead_big_slots_before')\n    return v is not None and s is not None and v>=0.5 and s<=1",
+      "points": 1
+    },
+    {
+      "name": "buy_last_5slots",
+      "description": "last buy within 5 blocks (~2s)",
+      "code": "def rule(row):\n    v=row.get('lead_prev_slots_before')\n    return v is not None and v<=5",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "day",
+    "holdout_groups": [
+      "2026-10-12",
+      "2026-10-13",
+      "2026-10-15"
+    ],
+    "train": {
+      "rules": {
+        "non_sol_quote": {
+          "says_yes": 12581,
+          "of_which_bought": 4824,
+          "precision": 0.3834,
+          "recall": 0.9483,
+          "lift": 4.1584
+        },
+        "prev_buy_1slot": {
+          "says_yes": 9292,
+          "of_which_bought": 4850,
+          "precision": 0.522,
+          "recall": 0.9534,
+          "lift": 5.6606
+        },
+        "same_block_big": {
+          "says_yes": 3875,
+          "of_which_bought": 3513,
+          "precision": 0.9066,
+          "recall": 0.6906,
+          "lift": 9.832
+        },
+        "tweet_link": {
+          "says_yes": 23528,
+          "of_which_bought": 4334,
+          "precision": 0.1842,
+          "recall": 0.852,
+          "lift": 1.9977
+        },
+        "big_buy_1slot": {
+          "says_yes": 4158,
+          "of_which_bought": 3582,
+          "precision": 0.8615,
+          "recall": 0.7041,
+          "lift": 9.3427
+        },
+        "buy_last_5slots": {
+          "says_yes": 15873,
+          "of_which_bought": 5016,
+          "precision": 0.316,
+          "recall": 0.986,
+          "lift": 3.4271
+        }
+      },
+      "playbook": {
+        "says_yes": 5021,
+        "of_which_bought": 4639,
+        "precision": 0.9239,
+        "recall": 0.9119,
+        "lift": 10.02,
+        "f1": 0.9179,
+        "unexplained_buys": 0.0881
+      },
+      "rows": 55169,
+      "buys": 5087,
+      "one_pick": {
+        "says_yes": 5134,
+        "of_which_bought": 4987,
+        "precision": 0.9714,
+        "recall": 0.9803,
+        "lift": 10.5346,
+        "f1": 0.9758,
+        "unexplained_buys": 0.0197
+      }
+    },
+    "holdout": {
+      "rules": {
+        "non_sol_quote": {
+          "says_yes": 4804,
+          "of_which_bought": 1745,
+          "precision": 0.3632,
+          "recall": 0.9536,
+          "lift": 3.9271
+        },
+        "prev_buy_1slot": {
+          "says_yes": 3276,
+          "of_which_bought": 1748,
+          "precision": 0.5336,
+          "recall": 0.9552,
+          "lift": 5.7688
+        },
+        "same_block_big": {
+          "says_yes": 1410,
+          "of_which_bought": 1281,
+          "precision": 0.9085,
+          "recall": 0.7,
+          "lift": 9.8223
+        },
+        "tweet_link": {
+          "says_yes": 9080,
+          "of_which_bought": 1619,
+          "precision": 0.1783,
+          "recall": 0.8847,
+          "lift": 1.9277
+        },
+        "big_buy_1slot": {
+          "says_yes": 1563,
+          "of_which_bought": 1329,
+          "precision": 0.8503,
+          "recall": 0.7262,
+          "lift": 9.1929
+        },
+        "buy_last_5slots": {
+          "says_yes": 5546,
+          "of_which_bought": 1805,
+          "precision": 0.3255,
+          "recall": 0.9863,
+          "lift": 3.5187
+        }
+      },
+      "playbook": {
+        "says_yes": 1829,
+        "of_which_bought": 1695,
+        "precision": 0.9267,
+        "recall": 0.9262,
+        "lift": 10.0194,
+        "f1": 0.9264,
+        "unexplained_buys": 0.0738
+      },
+      "rows": 19785,
+      "buys": 1830,
+      "one_pick": {
+        "says_yes": 1856,
+        "of_which_bought": 1795,
+        "precision": 0.9671,
+        "recall": 0.9809,
+        "lift": 10.4561,
+        "f1": 0.974,
+        "unexplained_buys": 0.0191
+      }
+    },
+    "problems": {}
+  }
+}

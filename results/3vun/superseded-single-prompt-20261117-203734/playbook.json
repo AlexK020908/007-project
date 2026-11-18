@@ -1,0 +1,100 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Mid-curve runner with fresh flow",
+      "description": "Normal pump.fun coin (not mayhem mode) that has a Twitter link (a tweet or a profile). It is at least 60 seconds old, a quarter to 90% of the way up its bonding curve, with a market cap between 40 and 400 SOL. At least 1.5 SOL of buying came in over the last 30 seconds. The wallet buys these mid-curve coins that are still drawing money, not fresh launches or dead ones.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if row.get('info_twitter_kind') not in ('tweet', 'profile'):\n        return False\n    prog = f('tape_curve_progress')\n    mcap = f('tape_mcap_sol')\n    return (f('coin_age_s') >= 60 and 0.25 <= prog <= 0.9 and 40 <= mcap <= 400\n            and f('tape_sol_in_30s') >= 1.5 and f('tape_buyers') >= 20)\n"
+    },
+    {
+      "name": "Graduated coin with known wallets and heavy flow",
+      "description": "Coin whose bonding curve is already full (graduated), with at least one wallet from the known list already in, and 15 or more SOL of buying in the last 30 seconds. The wallet chases graduated coins that smart money is still piling into.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    names = row.get('who_known_names')\n    has_known = bool(names) and str(names).strip() != ''\n    return f('tape_curve_progress') >= 0.99 and f('tape_sol_in_30s') >= 15 and has_known\n"
+    },
+    {
+      "name": "Early climber with steady buying",
+      "description": "Normal coin (not mayhem mode) priced in SOL, 2 to 30 minutes old, still early on its curve (10% to 25%). At least 3 SOL came in over the last 30 seconds from 8 or more buyers, and it has at least 10 holders. This catches its occasional earlier entries on coins that are picking up.",
+      "code": "def rule(row):\n    def f(k, d=0.0):\n        v = row.get(k)\n        try:\n            return float(v) if v is not None else d\n        except Exception:\n            return d\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    if row.get('coin_quote') != 'SOL':\n        return False\n    age = f('coin_age_s')\n    prog = f('tape_curve_progress')\n    return (120 <= age <= 1800 and 0.1 <= prog < 0.25 and f('tape_sol_in_30s') >= 3\n            and f('tape_buyers_30s') >= 8 and f('holders') >= 10)\n"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Mid-curve runner with fresh flow": {
+          "says_yes": 1583,
+          "of_which_bought": 891,
+          "precision": 0.5629,
+          "recall": 0.5057,
+          "lift": 6.1911
+        },
+        "Graduated coin with known wallets and heavy flow": {
+          "says_yes": 58,
+          "of_which_bought": 25,
+          "precision": 0.431,
+          "recall": 0.0142,
+          "lift": 4.7411
+        },
+        "Early climber with steady buying": {
+          "says_yes": 31,
+          "of_which_bought": 7,
+          "precision": 0.2258,
+          "recall": 0.004,
+          "lift": 2.4837
+        }
+      },
+      "playbook": {
+        "says_yes": 1672,
+        "of_which_bought": 923,
+        "precision": 0.552,
+        "recall": 0.5238,
+        "lift": 6.0721,
+        "f1": 0.5375,
+        "unexplained_buys": 0.4762
+      },
+      "rows": 19381,
+      "buys": 1762
+    },
+    "holdout": {
+      "rules": {
+        "Mid-curve runner with fresh flow": {
+          "says_yes": 1293,
+          "of_which_bought": 728,
+          "precision": 0.563,
+          "recall": 0.5295,
+          "lift": 6.1933
+        },
+        "Graduated coin with known wallets and heavy flow": {
+          "says_yes": 42,
+          "of_which_bought": 10,
+          "precision": 0.2381,
+          "recall": 0.0073,
+          "lift": 2.619
+        },
+        "Early climber with steady buying": {
+          "says_yes": 32,
+          "of_which_bought": 14,
+          "precision": 0.4375,
+          "recall": 0.0102,
+          "lift": 4.8125
+        }
+      },
+      "playbook": {
+        "says_yes": 1367,
+        "of_which_bought": 752,
+        "precision": 0.5501,
+        "recall": 0.5469,
+        "lift": 6.0512,
+        "f1": 0.5485,
+        "unexplained_buys": 0.4531
+      },
+      "rows": 15125,
+      "buys": 1375
+    },
+    "problems": {}
+  }
+}

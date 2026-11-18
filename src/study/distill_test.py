@@ -48,10 +48,10 @@ def main():
         df, train, holdout, _, _ = data.prepare(name)
         X = numeric(data.matrix(df, data.feature_columns(df)))
         y = df["label"].to_numpy()
-        r = agent[name]["recall"]
+        r = agent[name]["alone"]["recall"]
         model = baseline.fit(X[train], y[train])
         teacher = model.predict_proba(X[train])[:, 1]
-        row = {"wallet": name, "agent rules": agent[name]["precision"],
+        row = {"wallet": name, "agent playbook": agent[name]["alone"]["precision"],
                "XGBoost": precision_at(model.predict_proba(X[holdout])[:, 1], y[holdout], r)}
         for leaves in (8, 16):
             tree = DecisionTreeRegressor(max_leaf_nodes=leaves, min_samples_leaf=50, random_state=0).fit(X[train], teacher)
@@ -63,7 +63,7 @@ def main():
     t = pd.DataFrame(rows).set_index("wallet")
     t.loc["mean"] = t.mean()
     with open(os.path.join(RESULTS, "distill_test.md"), "w", encoding="utf-8", newline="") as f:
-        f.write("# A playbook-sized translation of XGBoost against the agent's rules\n\n"
+        f.write("# A playbook-sized translation of XGBoost against the agent's playbook\n\n"
                 "Precision on held-out time at the agent's recall, human wallets, percent.\n\n")
         f.write((t * 100).round(0).to_markdown() + "\n")
     print((t * 100).round(0).to_string())

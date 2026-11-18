@@ -1,0 +1,307 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 1.0,
+    "tie": "tape_mcap_sol"
+  },
+  "features": [],
+  "rules": [
+    {
+      "name": "Real crowd",
+      "description": "At least 100 distinct buyers so far and at least 30 current holders: a coin with real trading, not a dead fresh launch.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers') or 0\n    h = row.get('holders') or 0\n    return b >= 100 and h >= 30",
+      "points": 2
+    },
+    {
+      "name": "Far along the curve, genuinely",
+      "description": "Bonding curve at least half filled, top 10 holders own under 80%, and the creator holds under 50%. This leaves out the fake 'graduated' clones where the creator still holds about 79%.",
+      "code": "def rule(row):\n    c = row.get('tape_curve_progress') or 0\n    t = row.get('holders_top10_share')\n    cs = row.get('holders_creator_share') or 0\n    return c >= 0.5 and t is not None and t < 0.8 and cs < 0.5",
+      "points": 2
+    },
+    {
+      "name": "Spread-out holders",
+      "description": "Top 10 holders own under half the supply, with at least 30 holders.",
+      "code": "def rule(row):\n    t = row.get('holders_top10_share')\n    h = row.get('holders') or 0\n    return t is not None and t < 0.5 and h >= 30",
+      "points": 2
+    },
+    {
+      "name": "Sane market cap",
+      "description": "Market cap between 40 and 50,000 SOL: past launch level but not an absurd fake valuation.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol') or 0\n    return 40 <= m <= 50000",
+      "points": 1
+    },
+    {
+      "name": "Money flowing in now",
+      "description": "At least 10 SOL of buys in the last 30 seconds.",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0) >= 10",
+      "points": 2
+    },
+    {
+      "name": "Heavy buying now",
+      "description": "At least 30 SOL of buys in the last 30 seconds, and at least 10 distinct buyers in that window.",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0) >= 30 and (row.get('tape_buyers_30s') or 0) >= 10",
+      "points": 1
+    },
+    {
+      "name": "Price rising",
+      "description": "Price up more than 10% over the last 30 seconds.",
+      "code": "def rule(row):\n    c = row.get('tape_change_30s')\n    return c is not None and c > 0.1",
+      "points": 1
+    },
+    {
+      "name": "Known wallet in",
+      "description": "At least one wallet from the known list (cented, truno, decu, 9qz7 and others) has already bought.",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    k = row.get('who_known_buyers') or 0\n    return bool(n) or k >= 1",
+      "points": 1
+    },
+    {
+      "name": "Bots crowding in",
+      "description": "At least 200 failed transactions on the coin: many bots competing to get in.",
+      "code": "def rule(row):\n    return (row.get('waiters_failed_txs') or 0) >= 200",
+      "points": 1
+    },
+    {
+      "name": "Right behind a followed wallet",
+      "description": "The buy just before it came from a wallet it has followed at least 3 times before, landing within 2 blocks. Same-block cases are only visible to a copy bot.",
+      "code": "def rule(row):\n    f = row.get('lead_prev_wallet_followed') or 0\n    s = row.get('lead_prev_slots_before')\n    return f >= 3 and s is not None and s <= 2",
+      "points": 3
+    },
+    {
+      "name": "Behind a big followed buy",
+      "description": "The biggest buy in the 2 seconds before was at least 1 SOL, from a wallet it has followed at least 2 times before.",
+      "code": "def rule(row):\n    f = row.get('lead_big_wallet_followed') or 0\n    s = row.get('lead_big_sol') or 0\n    return f >= 2 and s >= 1",
+      "points": 2
+    },
+    {
+      "name": "Normal launch",
+      "description": "Not a mayhem-mode coin, and it has a name.",
+      "code": "def rule(row):\n    m = row.get('coin_mayhem')\n    return (m is False or m in (0, 'False', 'false', None)) and bool(row.get('coin_name'))",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Real crowd": {
+          "says_yes": 653,
+          "of_which_bought": 182,
+          "precision": 0.2787,
+          "recall": 0.9286,
+          "lift": 3.0658
+        },
+        "Far along the curve, genuinely": {
+          "says_yes": 475,
+          "of_which_bought": 182,
+          "precision": 0.3832,
+          "recall": 0.9286,
+          "lift": 4.2147
+        },
+        "Spread-out holders": {
+          "says_yes": 530,
+          "of_which_bought": 169,
+          "precision": 0.3189,
+          "recall": 0.8622,
+          "lift": 3.5075
+        },
+        "Sane market cap": {
+          "says_yes": 827,
+          "of_which_bought": 192,
+          "precision": 0.2322,
+          "recall": 0.9796,
+          "lift": 2.5538
+        },
+        "Money flowing in now": {
+          "says_yes": 298,
+          "of_which_bought": 142,
+          "precision": 0.4765,
+          "recall": 0.7245,
+          "lift": 5.2416
+        },
+        "Heavy buying now": {
+          "says_yes": 162,
+          "of_which_bought": 106,
+          "precision": 0.6543,
+          "recall": 0.5408,
+          "lift": 7.1975
+        },
+        "Price rising": {
+          "says_yes": 238,
+          "of_which_bought": 94,
+          "precision": 0.395,
+          "recall": 0.4796,
+          "lift": 4.3445
+        },
+        "Known wallet in": {
+          "says_yes": 221,
+          "of_which_bought": 88,
+          "precision": 0.3982,
+          "recall": 0.449,
+          "lift": 4.3801
+        },
+        "Bots crowding in": {
+          "says_yes": 756,
+          "of_which_bought": 145,
+          "precision": 0.1918,
+          "recall": 0.7398,
+          "lift": 2.1098
+        },
+        "Right behind a followed wallet": {
+          "says_yes": 7,
+          "of_which_bought": 7,
+          "precision": 1.0,
+          "recall": 0.0357,
+          "lift": 11.0
+        },
+        "Behind a big followed buy": {
+          "says_yes": 6,
+          "of_which_bought": 6,
+          "precision": 1.0,
+          "recall": 0.0306,
+          "lift": 11.0
+        },
+        "Normal launch": {
+          "says_yes": 1698,
+          "of_which_bought": 190,
+          "precision": 0.1119,
+          "recall": 0.9694,
+          "lift": 1.2309
+        }
+      },
+      "playbook": {
+        "says_yes": 182,
+        "of_which_bought": 125,
+        "precision": 0.6868,
+        "recall": 0.6378,
+        "lift": 7.5549,
+        "f1": 0.6614,
+        "unexplained_buys": 0.3622
+      },
+      "rows": 2156,
+      "buys": 196,
+      "one_pick": {
+        "says_yes": 196,
+        "of_which_bought": 157,
+        "precision": 0.801,
+        "recall": 0.801,
+        "lift": 8.8112,
+        "f1": 0.801,
+        "unexplained_buys": 0.199
+      }
+    },
+    "holdout": {
+      "rules": {
+        "Real crowd": {
+          "says_yes": 190,
+          "of_which_bought": 58,
+          "precision": 0.3053,
+          "recall": 1.0,
+          "lift": 3.3579
+        },
+        "Far along the curve, genuinely": {
+          "says_yes": 144,
+          "of_which_bought": 57,
+          "precision": 0.3958,
+          "recall": 0.9828,
+          "lift": 4.3542
+        },
+        "Spread-out holders": {
+          "says_yes": 162,
+          "of_which_bought": 56,
+          "precision": 0.3457,
+          "recall": 0.9655,
+          "lift": 3.8025
+        },
+        "Sane market cap": {
+          "says_yes": 226,
+          "of_which_bought": 57,
+          "precision": 0.2522,
+          "recall": 0.9828,
+          "lift": 2.7743
+        },
+        "Money flowing in now": {
+          "says_yes": 92,
+          "of_which_bought": 41,
+          "precision": 0.4457,
+          "recall": 0.7069,
+          "lift": 4.9022
+        },
+        "Heavy buying now": {
+          "says_yes": 43,
+          "of_which_bought": 32,
+          "precision": 0.7442,
+          "recall": 0.5517,
+          "lift": 8.186
+        },
+        "Price rising": {
+          "says_yes": 61,
+          "of_which_bought": 20,
+          "precision": 0.3279,
+          "recall": 0.3448,
+          "lift": 3.6066
+        },
+        "Known wallet in": {
+          "says_yes": 97,
+          "of_which_bought": 26,
+          "precision": 0.268,
+          "recall": 0.4483,
+          "lift": 2.9485
+        },
+        "Bots crowding in": {
+          "says_yes": 160,
+          "of_which_bought": 38,
+          "precision": 0.2375,
+          "recall": 0.6552,
+          "lift": 2.6125
+        },
+        "Right behind a followed wallet": {
+          "says_yes": 1,
+          "of_which_bought": 1,
+          "precision": 1.0,
+          "recall": 0.0172,
+          "lift": 11.0
+        },
+        "Behind a big followed buy": {
+          "says_yes": 1,
+          "of_which_bought": 1,
+          "precision": 1.0,
+          "recall": 0.0172,
+          "lift": 11.0
+        },
+        "Normal launch": {
+          "says_yes": 492,
+          "of_which_bought": 52,
+          "precision": 0.1057,
+          "recall": 0.8966,
+          "lift": 1.1626
+        }
+      },
+      "playbook": {
+        "says_yes": 58,
+        "of_which_bought": 38,
+        "precision": 0.6552,
+        "recall": 0.6552,
+        "lift": 7.2069,
+        "f1": 0.6552,
+        "unexplained_buys": 0.3448
+      },
+      "rows": 638,
+      "buys": 58,
+      "one_pick": {
+        "says_yes": 58,
+        "of_which_bought": 47,
+        "precision": 0.8103,
+        "recall": 0.8103,
+        "lift": 8.9138,
+        "f1": 0.8103,
+        "unexplained_buys": 0.1897
+      }
+    },
+    "problems": {}
+  }
+}

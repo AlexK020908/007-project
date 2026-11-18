@@ -1,9 +1,13 @@
 """The evaluation table of the proposal: for every wallet, the playbook's precision and recall on
-held-out time and the share of buys no rule explains, against XGBoost alone (the accuracy
+held-out time and the share of buys it leaves unexplained, against XGBoost alone (the accuracy
 ceiling, unreadable), the same model given examples in a single prompt without tools, and the
 agent without the off-chain columns or without the copy-trading columns. Reads what the baseline
 and the agent left in results/<wallet>/ (the mean over each condition's runs) and writes
 results/evaluation.md and results/evaluation.csv.
+
+A playbook is a checklist of signs worth points, scored two ways (study.scorekeeper): each coin judged
+alone (a yes when its score reaches the first threshold), and one pick per moment (the top-scoring coin
+of the moment, when it reaches the second).
 
     python -m study.evaluate [--all-runs]
 """
@@ -16,6 +20,8 @@ RUN_DIR = re.compile(r"^(?P<mode>agent|single-prompt|fake)(?:-(?P<hide>[a-z-]+?)
 CONDITIONS = [
     ("agent", ()), ("single-prompt", ()), ("agent", ("offchain",)), ("agent", ("copytrading",)),
 ]
+# The scores kept for every condition: each coin alone, then one pick per moment.
+SCORES = ("precision", "recall", "f1", "unexplained", "pick_precision", "pick_recall", "pick_f1")
 
 
 def wallets():
@@ -33,7 +39,8 @@ def load_json(path):
 
 
 def runs_of(wallet):
-    """Every finished run of the wallet: (mode, hide, stamp, playbook, run)."""
+    """Every finished run of the wallet: (mode, hide, stamp, playbook, run). Folders named superseded-*
+    (runs of earlier versions, kept for the record) do not match and are never read."""
     out = []
     for folder in glob.glob(os.path.join(RESULTS, wallet, "*")):
         m = RUN_DIR.match(os.path.basename(folder))
@@ -65,13 +72,16 @@ def held_out(r):
 
 
 def headline(playbook):
-    """Held-out precision, recall, unexplained share and the rule count of a playbook."""
+    """A playbook's held-out scores, each coin alone and one pick per moment, and its number of signs."""
     scores = playbook.get("scores") or {}
-    held = (scores.get("holdout") or {}).get("playbook") or {}
+    held = scores.get("holdout") or {}
+    alone, pick = held.get("playbook") or {}, held.get("one_pick") or {}
     return {
-        "precision": held.get("precision"), "recall": held.get("recall"), "f1": held.get("f1"),
-        "unexplained": held.get("unexplained_buys"), "rules": len(playbook.get("rules") or []),
-        "holdout_buys": (scores.get("holdout") or {}).get("buys"), "train_buys": (scores.get("train") or {}).get("buys"),
+        "precision": alone.get("precision"), "recall": alone.get("recall"), "f1": alone.get("f1"),
+        "unexplained": alone.get("unexplained_buys"),
+        "pick_precision": pick.get("precision"), "pick_recall": pick.get("recall"), "pick_f1": pick.get("f1"),
+        "rules": len(playbook.get("rules") or []),
+        "holdout_buys": held.get("buys"), "train_buys": (scores.get("train") or {}).get("buys"),
         "holdout_unit": scores.get("holdout_unit"), "holdout_groups": len(scores.get("holdout_groups") or []),
     }
 
@@ -100,14 +110,12 @@ def row_for(wallet, kind, all_runs=False):
         if not got:
             continue
         # The mean over the condition's runs: the full agent runs more than once, and one run can sit
-        # 10+ points from another on the same data.
+        # several points from another on the same data.
         def mean(values):
             values = [v for v in values if v is not None]
             return sum(values) / len(values) if values else None
-        row[f"{key}_precision"] = mean([h["precision"] for _, h, _ in got])
-        row[f"{key}_recall"] = mean([h["recall"] for _, h, _ in got])
-        row[f"{key}_unexplained"] = mean([h["unexplained"] for _, h, _ in got])
-        row[f"{key}_rules"] = mean([h["rules"] for _, h, _ in got])
+        for score in SCORES + ("rules",):
+            row[f"{key}_{score}"] = mean([h[score] for _, h, _ in got])
         row[f"{key}_cost_usd"] = mean([r.get("cost_usd") for _, _, r in got])
         row[f"{key}_runs"] = len(got)
         row[f"{key}_run"] = got[-1][0]
@@ -118,73 +126,84 @@ def row_for(wallet, kind, all_runs=False):
     return row
 
 
+def pr(r, key, pick=False):
+    """'61% / 64%': a condition's precision and recall, each coin alone or one pick per moment."""
+    stem = f"{key}_pick_" if pick else f"{key}_"
+    return f"{pct(r.get(stem + 'precision'))} / {pct(r.get(stem + 'recall'))}"
+
+
 def markdown(rows):
     lines = [
-        "# Evaluation: what the rules recover, wallet by wallet",
+        "# Evaluation: what the playbooks recover, wallet by wallet",
         "",
         "Every number is on held-out time the agent never saw (a random 20% of the wallet's weeks; days or hours",
-        "on short data). *Precision*: of the coins the playbook says the wallet buys, the share it bought.",
-        "*Recall*: of the coins it bought, the share the playbook says yes to. *Unexplained*: the share of its buys",
-        "no rule covers. XGBoost's number is a different question, the ceiling: given a coin it bought and the",
-        "coins it skipped at that moment, how often the model picks the bought one. The shuffled-label test is",
-        "the same model on scrambled labels; it should sit near chance (1 in 11, about 9%). *Set aside*: buys of",
-        "a coin no skipped coin could resemble (launch not on record, or older than every skipped coin), left out of",
-        "training and scoring because any rule would tell them apart by construction. The agent's numbers are",
-        "the mean of its runs on the wallet (two each); results/uncertainty.md has each run and 95% ranges.",
+        "on short data). A playbook is a checklist of signs worth points, scored two ways. *Each coin alone*: a",
+        "coin is a yes when its score reaches the playbook's first threshold. *One pick*: the top-scoring coin of a",
+        "moment, when it reaches the second (a wallet buys one coin at a moment). *Precision*: of the coins the",
+        "playbook says yes to, the share the wallet bought. *Recall*: of the coins it bought, the share the",
+        "playbook says yes to. *Unexplained*: the share of its buys the playbook, judging each coin alone, says no",
+        "to. XGBoost's number is a different question, the ceiling: given a coin it bought and the coins it skipped",
+        "at that moment, how often the model picks the bought one. The shuffled-label test is the same model on",
+        "scrambled labels; it should sit near chance (1 in 11, about 9%). *Set aside*: buys of a coin no skipped",
+        "coin could resemble (launch not on record, or older than every skipped coin), left out of training and",
+        "scoring because any rule would tell them apart by construction. The agent's numbers are the mean of its",
+        "runs on the wallet (two each); results/uncertainty.md has each run and 95% ranges.",
         "",
-        "## The playbooks against the baselines",
+        "## The playbooks against the baselines (precision / recall)",
         "",
-        "| wallet | kind | buys | set aside | held out | XGBoost picks | shuffled | agent P | R | unexplained | rules | $ | single prompt P | R | unexplained |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| wallet | kind | buys | set aside | held out | XGBoost picks | shuffled | agent, each coin alone | unexplained | agent, one pick | signs | $ | single prompt, each coin alone | single prompt, one pick |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
-        lines.append("| {wallet} | {kind} | {buys} | {aside} | {held} | {xgb} | {shuf} | {ap} | {ar} | {au} | {rules} | {cost} | {sp} | {sr} | {su} |".format(
+        lines.append("| {wallet} | {kind} | {buys} | {aside} | {held} | {xgb} | {shuf} | {aa} | {au} | {ap} | {signs} | {cost} | {sa} | {sp} |".format(
             wallet=r["wallet"], kind=r.get("kind") or "?", buys=r.get("buys") or "—",
-            aside=pct(r.get("set_aside_share")),
-            held=held_out(r),
+            aside=pct(r.get("set_aside_share")), held=held_out(r),
             xgb=pct(r.get("xgb_picks")), shuf=pct(r.get("xgb_shuffled_picks")),
-            ap=pct(r.get("agent_precision")), ar=pct(r.get("agent_recall")), au=pct(r.get("agent_unexplained")),
-            rules=f"{r['agent_rules']:.3g}" if r.get("agent_rules") is not None else "—", cost=f"${r['agent_cost_usd']:.2f}" if r.get("agent_cost_usd") is not None else "—",
-            sp=pct(r.get("single-prompt_precision")), sr=pct(r.get("single-prompt_recall")), su=pct(r.get("single-prompt_unexplained")),
+            aa=pr(r, "agent"), au=pct(r.get("agent_unexplained")), ap=pr(r, "agent", pick=True),
+            signs=f"{r['agent_rules']:.3g}" if r.get("agent_rules") is not None else "—",
+            cost=f"${r['agent_cost_usd']:.2f}" if r.get("agent_cost_usd") is not None else "—",
+            sa=pr(r, "single-prompt"), sp=pr(r, "single-prompt", pick=True),
         ))
     lines += [
         "",
-        "## Ablations: the agent without a group of columns",
+        "## Ablations: the agent without a group of columns (precision / recall)",
         "",
         "Off-chain: the coin's description, image and links. Copy-trading: who bought just before, and the bots",
         "waiting on the coin. XGBoost without the same columns is beside each, so the loss is the data's, not",
         "the agent's.",
         "",
-        "| wallet | kind | agent P | R | without off-chain P | R | XGBoost picks | without copy-trading P | R | XGBoost picks |",
+        "| wallet | kind | agent, each coin alone | one pick | without off-chain, each coin alone | one pick | XGBoost picks | without copy-trading, each coin alone | one pick | XGBoost picks |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
-        lines.append("| {wallet} | {kind} | {ap} | {ar} | {op} | {orr} | {ox} | {cp} | {cr} | {cx} |".format(
-            wallet=r["wallet"], kind=r.get("kind") or "?",
-            ap=pct(r.get("agent_precision")), ar=pct(r.get("agent_recall")),
-            op=pct(r.get("agent_no_offchain_precision")), orr=pct(r.get("agent_no_offchain_recall")), ox=pct(r.get("xgb_picks_no_offchain")),
-            cp=pct(r.get("agent_no_copytrading_precision")), cr=pct(r.get("agent_no_copytrading_recall")), cx=pct(r.get("xgb_picks_no_copytrading")),
+        lines.append("| {wallet} | {kind} | {aa} | {ap} | {oa} | {op} | {ox} | {ca} | {cp} | {cx} |".format(
+            wallet=r["wallet"], kind=r.get("kind") or "?", aa=pr(r, "agent"), ap=pr(r, "agent", pick=True),
+            oa=pr(r, "agent_no_offchain"), op=pr(r, "agent_no_offchain", pick=True), ox=pct(r.get("xgb_picks_no_offchain")),
+            ca=pr(r, "agent_no_copytrading"), cp=pr(r, "agent_no_copytrading", pick=True), cx=pct(r.get("xgb_picks_no_copytrading")),
         ))
     by_kind = {}
     for r in rows:
         if r.get("agent_precision") is not None:
             by_kind.setdefault(r.get("kind") or "?", []).append(r)
     if by_kind:
-        lines += ["", "## By kind of wallet (means over the wallets with a playbook)", "",
-                  "| kind | wallets | XGBoost picks | agent P | R | unexplained | single prompt P | R |", "|---|---|---|---|---|---|---|---|"]
+        lines += ["", "## By kind of wallet (means over the wallets with a playbook; precision / recall)", "",
+                  "| kind | wallets | XGBoost picks | agent, each coin alone | unexplained | agent, one pick | single prompt, each coin alone | single prompt, one pick |",
+                  "|---|---|---|---|---|---|---|---|"]
         for kind, rs in sorted(by_kind.items()):
             def mean(key):
                 v = [r[key] for r in rs if r.get(key) is not None]
                 return sum(v) / len(v) if v else None
-            lines.append(f"| {kind} | {len(rs)} | {pct(mean('xgb_picks'))} | {pct(mean('agent_precision'))} | {pct(mean('agent_recall'))} | "
-                         f"{pct(mean('agent_unexplained'))} | {pct(mean('single-prompt_precision'))} | {pct(mean('single-prompt_recall'))} |")
+            m = {k: mean(k) for k in {k for r in rs for k in r if isinstance(r.get(k), (int, float))}}
+            lines.append(f"| {kind} | {len(rs)} | {pct(m.get('xgb_picks'))} | {pr(m, 'agent')} | {pct(m.get('agent_unexplained'))} | "
+                         f"{pr(m, 'agent', pick=True)} | {pr(m, 'single-prompt')} | {pr(m, 'single-prompt', pick=True)} |")
     repeats = [(r["wallet"], r["_repeats"]) for r in rows if len(r.get("_repeats") or []) > 1]
     if repeats:
         lines += ["", "## The same agent run again (the spread between runs)", "",
-                  "| wallet | run | P | R | unexplained | rules | $ |", "|---|---|---|---|---|---|---|"]
+                  "| wallet | run | each coin alone P / R | unexplained | one pick P / R | signs | $ |", "|---|---|---|---|---|---|---|"]
         for wallet, reps in repeats:
             for stamp, h, run in reps:
-                lines.append(f"| {wallet} | {stamp} | {pct(h['precision'])} | {pct(h['recall'])} | {pct(h['unexplained'])} | {h['rules']} | "
+                lines.append(f"| {wallet} | {stamp} | {pct(h['precision'])} / {pct(h['recall'])} | {pct(h['unexplained'])} | "
+                             f"{pct(h['pick_precision'])} / {pct(h['pick_recall'])} | {h['rules']} | "
                              f"{'$%.2f' % run['cost_usd'] if run.get('cost_usd') is not None else '—'} |")
     return "\n".join(lines) + "\n"
 
@@ -206,9 +225,9 @@ def main():
         w.writerows(rows)
     print(f"{len(rows)} wallets -> {md}")
     for r in rows:
-        print(f"  {r['wallet']:8} {r.get('kind') or '?':10} XGB {pct(r.get('xgb_picks')):>4}  agent P {pct(r.get('agent_precision')):>4} R {pct(r.get('agent_recall')):>4} "
-              f"unexplained {pct(r.get('agent_unexplained')):>4}  single P {pct(r.get('single-prompt_precision')):>4} R {pct(r.get('single-prompt_recall')):>4}  "
-              f"-offchain P {pct(r.get('agent_no_offchain_precision')):>4}  -copytrading P {pct(r.get('agent_no_copytrading_precision')):>4}")
+        print(f"  {r['wallet']:8} {r.get('kind') or '?':10} XGB {pct(r.get('xgb_picks')):>4}  agent alone {pr(r, 'agent'):>11}  pick {pr(r, 'agent', pick=True):>11}  "
+              f"single alone {pr(r, 'single-prompt'):>11}  pick {pr(r, 'single-prompt', pick=True):>11}  "
+              f"-offchain pick {pr(r, 'agent_no_offchain', pick=True):>11}  -copytrading pick {pr(r, 'agent_no_copytrading', pick=True):>11}")
 
 
 if __name__ == "__main__":

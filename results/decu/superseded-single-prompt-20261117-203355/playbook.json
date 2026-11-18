@@ -1,0 +1,100 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Third-party launch from a tweet, already moving",
+      "description": "The coin was made with a third-party launch tool such as J7 Tracker, Uxento, RapidLaunch or fast-ipfs, not pump.fun's own ipfs.io site, or it has no metadata host at all. Its Twitter link points to a specific tweet, and it is not a mayhem-mode coin. Buy once real money has come in: the bonding curve is between 12% and 97% filled, so roughly 4 or more SOL has entered and it has not yet graduated. This avoids dead launches stuck at the starting ~28 SOL market cap and coins already about to graduate.",
+      "code": "def rule(row):\n    host = row.get('coin_launch_host') or ''\n    if host == 'ipfs.io':\n        return False\n    if (row.get('info_twitter_kind') or '') != 'tweet':\n        return False\n    m = row.get('coin_mayhem')\n    if m is True or str(m).lower() == 'true':\n        return False\n    cp = row.get('tape_curve_progress')\n    if cp is None:\n        return False\n    return 0.12 <= cp <= 0.97\n"
+    },
+    {
+      "name": "pump.fun-site launch from a tweet with a real crowd",
+      "description": "The coin was launched on pump.fun's own site (ipfs.io) with a tweet link and is not a mayhem-mode coin. Buy only when it already has a crowd: the curve is 40% to 97% filled and at least 20 wallets hold it.",
+      "code": "def rule(row):\n    if (row.get('coin_launch_host') or '') != 'ipfs.io':\n        return False\n    if (row.get('info_twitter_kind') or '') != 'tweet':\n        return False\n    m = row.get('coin_mayhem')\n    if m is True or str(m).lower() == 'true':\n        return False\n    cp = row.get('tape_curve_progress')\n    h = row.get('holders') or 0\n    if cp is None:\n        return False\n    return 0.4 <= cp <= 0.97 and h >= 20\n"
+    },
+    {
+      "name": "Fresh launch flooded with money",
+      "description": "A very young coin, 15 seconds old or less, that has already taken in 15 SOL or more from at least 15 different buyers. It must not be a mayhem-mode coin and its curve must be below 97%. This rule does not depend on the launch tool.",
+      "code": "def rule(row):\n    m = row.get('coin_mayhem')\n    if m is True or str(m).lower() == 'true':\n        return False\n    age = row.get('coin_age_s')\n    si = row.get('tape_sol_in') or 0\n    b = row.get('tape_buyers') or 0\n    cp = row.get('tape_curve_progress')\n    if age is None or cp is None:\n        return False\n    return age <= 15 and si >= 15 and b >= 15 and cp <= 0.97\n"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Third-party launch from a tweet, already moving": {
+          "says_yes": 6438,
+          "of_which_bought": 3072,
+          "precision": 0.4772,
+          "recall": 0.7043,
+          "lift": 5.222
+        },
+        "pump.fun-site launch from a tweet with a real crowd": {
+          "says_yes": 745,
+          "of_which_bought": 364,
+          "precision": 0.4886,
+          "recall": 0.0834,
+          "lift": 5.3471
+        },
+        "Fresh launch flooded with money": {
+          "says_yes": 2516,
+          "of_which_bought": 1624,
+          "precision": 0.6455,
+          "recall": 0.3723,
+          "lift": 7.0639
+        }
+      },
+      "playbook": {
+        "says_yes": 7811,
+        "of_which_bought": 3692,
+        "precision": 0.4727,
+        "recall": 0.8464,
+        "lift": 5.1728,
+        "f1": 0.6066,
+        "unexplained_buys": 0.1536
+      },
+      "rows": 47737,
+      "buys": 4362
+    },
+    "holdout": {
+      "rules": {
+        "Third-party launch from a tweet, already moving": {
+          "says_yes": 1839,
+          "of_which_bought": 922,
+          "precision": 0.5014,
+          "recall": 0.6691,
+          "lift": 5.5084
+        },
+        "pump.fun-site launch from a tweet with a real crowd": {
+          "says_yes": 179,
+          "of_which_bought": 91,
+          "precision": 0.5084,
+          "recall": 0.066,
+          "lift": 5.5855
+        },
+        "Fresh launch flooded with money": {
+          "says_yes": 801,
+          "of_which_bought": 527,
+          "precision": 0.6579,
+          "recall": 0.3824,
+          "lift": 7.2286
+        }
+      },
+      "playbook": {
+        "says_yes": 2277,
+        "of_which_bought": 1141,
+        "precision": 0.5011,
+        "recall": 0.828,
+        "lift": 5.5055,
+        "f1": 0.6243,
+        "unexplained_buys": 0.172
+      },
+      "rows": 15140,
+      "buys": 1378
+    },
+    "problems": {}
+  }
+}

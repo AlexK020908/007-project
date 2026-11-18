@@ -1,0 +1,267 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 10.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "features": [],
+  "rules": [
+    {
+      "name": "Heavy buying right now",
+      "description": "At least 30 SOL of buys landed in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s') or 0\n    return v >= 30",
+      "points": 3
+    },
+    {
+      "name": "Some buying right now",
+      "description": "At least 5 SOL of buys in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s') or 0\n    return v >= 5",
+      "points": 1
+    },
+    {
+      "name": "Crowd of buyers",
+      "description": "At least 100 distinct wallets have bought the coin",
+      "code": "def rule(row):\n    v = row.get('tape_buyers') or 0\n    return v >= 100",
+      "points": 2
+    },
+    {
+      "name": "Real market cap, spread holders",
+      "description": "Market cap between 70 and 5000 SOL and the top 10 holders own under 60% of supply (not a dev-held fake graduate)",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol') or 0\n    t = row.get('holders_top10_share')\n    if t is None:\n        t = 1\n    return 70 <= m <= 5000 and t < 0.6",
+      "points": 2
+    },
+    {
+      "name": "Many holders",
+      "description": "At least 50 wallets hold the coin",
+      "code": "def rule(row):\n    v = row.get('holders') or 0\n    return v >= 50",
+      "points": 1
+    },
+    {
+      "name": "Well along the curve",
+      "description": "Bonding curve at least 40% filled (or graduated)",
+      "code": "def rule(row):\n    v = row.get('tape_curve_progress') or 0\n    return v >= 0.4",
+      "points": 1
+    },
+    {
+      "name": "Known traders already in",
+      "description": "At least one wallet from the known list (decu, cented, truno, etc.) has bought",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    return bool(n) and str(n).strip() != ''",
+      "points": 1
+    },
+    {
+      "name": "Bots fighting to get in",
+      "description": "At least 1000 failed transactions from bots waiting on the coin",
+      "code": "def rule(row):\n    v = row.get('waiters_failed_txs') or 0\n    return v >= 1000",
+      "points": 1
+    },
+    {
+      "name": "Normal SOL coin, no mayhem",
+      "description": "Priced in SOL and not a mayhem-mode launch",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    m = row.get('coin_mayhem')\n    return (q is None or q == 'SOL') and not (m is True or str(m) == 'True')",
+      "points": 1
+    },
+    {
+      "name": "Tweet-linked, third-party launch",
+      "description": "Twitter link points to a specific tweet and the coin was made with a third-party launch tool (not ipfs.io)",
+      "code": "def rule(row):\n    k = row.get('info_twitter_kind')\n    h = row.get('coin_launch_host') or ''\n    return k == 'tweet' and h != '' and h != 'ipfs.io'",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-07/2026-09-13",
+      "2026-10-19/2026-10-25"
+    ],
+    "train": {
+      "rules": {
+        "Heavy buying right now": {
+          "says_yes": 92,
+          "of_which_bought": 65,
+          "precision": 0.7065,
+          "recall": 0.6436,
+          "lift": 7.7647
+        },
+        "Some buying right now": {
+          "says_yes": 244,
+          "of_which_bought": 92,
+          "precision": 0.377,
+          "recall": 0.9109,
+          "lift": 4.1438
+        },
+        "Crowd of buyers": {
+          "says_yes": 259,
+          "of_which_bought": 83,
+          "precision": 0.3205,
+          "recall": 0.8218,
+          "lift": 3.5219
+        },
+        "Real market cap, spread holders": {
+          "says_yes": 172,
+          "of_which_bought": 83,
+          "precision": 0.4826,
+          "recall": 0.8218,
+          "lift": 5.3034
+        },
+        "Many holders": {
+          "says_yes": 202,
+          "of_which_bought": 83,
+          "precision": 0.4109,
+          "recall": 0.8218,
+          "lift": 4.5157
+        },
+        "Well along the curve": {
+          "says_yes": 277,
+          "of_which_bought": 94,
+          "precision": 0.3394,
+          "recall": 0.9307,
+          "lift": 3.7295
+        },
+        "Known traders already in": {
+          "says_yes": 71,
+          "of_which_bought": 39,
+          "precision": 0.5493,
+          "recall": 0.3861,
+          "lift": 6.0368
+        },
+        "Bots fighting to get in": {
+          "says_yes": 238,
+          "of_which_bought": 68,
+          "precision": 0.2857,
+          "recall": 0.6733,
+          "lift": 3.14
+        },
+        "Normal SOL coin, no mayhem": {
+          "says_yes": 872,
+          "of_which_bought": 101,
+          "precision": 0.1158,
+          "recall": 1.0,
+          "lift": 1.2729
+        },
+        "Tweet-linked, third-party launch": {
+          "says_yes": 406,
+          "of_which_bought": 76,
+          "precision": 0.1872,
+          "recall": 0.7525,
+          "lift": 2.0573
+        }
+      },
+      "playbook": {
+        "says_yes": 85,
+        "of_which_bought": 73,
+        "precision": 0.8588,
+        "recall": 0.7228,
+        "lift": 9.4386,
+        "f1": 0.785,
+        "unexplained_buys": 0.2772
+      },
+      "rows": 1110,
+      "buys": 101,
+      "one_pick": {
+        "says_yes": 103,
+        "of_which_bought": 89,
+        "precision": 0.8641,
+        "recall": 0.8812,
+        "lift": 9.4963,
+        "f1": 0.8726,
+        "unexplained_buys": 0.1188
+      }
+    },
+    "holdout": {
+      "rules": {
+        "Heavy buying right now": {
+          "says_yes": 36,
+          "of_which_bought": 25,
+          "precision": 0.6944,
+          "recall": 0.6098,
+          "lift": 7.6389
+        },
+        "Some buying right now": {
+          "says_yes": 75,
+          "of_which_bought": 35,
+          "precision": 0.4667,
+          "recall": 0.8537,
+          "lift": 5.1333
+        },
+        "Crowd of buyers": {
+          "says_yes": 97,
+          "of_which_bought": 35,
+          "precision": 0.3608,
+          "recall": 0.8537,
+          "lift": 3.9691
+        },
+        "Real market cap, spread holders": {
+          "says_yes": 65,
+          "of_which_bought": 34,
+          "precision": 0.5231,
+          "recall": 0.8293,
+          "lift": 5.7538
+        },
+        "Many holders": {
+          "says_yes": 83,
+          "of_which_bought": 36,
+          "precision": 0.4337,
+          "recall": 0.878,
+          "lift": 4.7711
+        },
+        "Well along the curve": {
+          "says_yes": 117,
+          "of_which_bought": 38,
+          "precision": 0.3248,
+          "recall": 0.9268,
+          "lift": 3.5726
+        },
+        "Known traders already in": {
+          "says_yes": 27,
+          "of_which_bought": 9,
+          "precision": 0.3333,
+          "recall": 0.2195,
+          "lift": 3.6667
+        },
+        "Bots fighting to get in": {
+          "says_yes": 43,
+          "of_which_bought": 19,
+          "precision": 0.4419,
+          "recall": 0.4634,
+          "lift": 4.8605
+        },
+        "Normal SOL coin, no mayhem": {
+          "says_yes": 272,
+          "of_which_bought": 31,
+          "precision": 0.114,
+          "recall": 0.7561,
+          "lift": 1.2537
+        },
+        "Tweet-linked, third-party launch": {
+          "says_yes": 101,
+          "of_which_bought": 22,
+          "precision": 0.2178,
+          "recall": 0.5366,
+          "lift": 2.396
+        }
+      },
+      "playbook": {
+        "says_yes": 29,
+        "of_which_bought": 25,
+        "precision": 0.8621,
+        "recall": 0.6098,
+        "lift": 9.4828,
+        "f1": 0.7143,
+        "unexplained_buys": 0.3902
+      },
+      "rows": 451,
+      "buys": 41,
+      "one_pick": {
+        "says_yes": 41,
+        "of_which_bought": 37,
+        "precision": 0.9024,
+        "recall": 0.9024,
+        "lift": 9.9268,
+        "f1": 0.9024,
+        "unexplained_buys": 0.0976
+      }
+    },
+    "problems": {}
+  }
+}

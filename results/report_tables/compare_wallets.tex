@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{One pick per moment for every wallet: F1 (\%) of each system, and the buys in each part. \emph{XGB}: XGBoost's precision when it picks at the agent's recall. $^\dagger$Fewer than 30 buys: left out of the means and tests.}
+\label{tab:comparewallets}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrccccrcccc}
+\toprule
+ &  & \multicolumn{5}{c}{Held-out weeks} & \multicolumn{5}{c}{Weeks after the study} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+Wallet & Kind & Buys & Single & Learner & Agent & XGB & Buys & Single & Learner & Agent & XGB \\
+\midrule
+9qz7 & bot & 744 & 74 & 99 & 99 & 100 & 3,884 & 69 & 98 & 98 & 100 \\
+buek & copytrader & 2,969 & 88 & 99 & 99 & 100 & 1,848 & 87 & 98 & 98 & 100 \\
+fhbh & copytrader & 1,830 & 85 & 96 & 98 & 99 & 2,880 & 85 & 96 & 98 & 99 \\
+decu & human & 1,378 & 73 & 83 & 80 & 89 & 2,397 & 71 & 78 & 77 & 87 \\
+3pwx & human & 670 & 60 & 64 & 75 & 91 & 692 & 72 & 69 & 77 & 93 \\
+3vun & human & 1,375 & 57 & 60 & 61 & 75 & 1,554 & 50 & 55 & 58 & 71 \\
+5yrg & human & 352 & 58 & 63 & 62 & 68 & 206 & 40 & 44 & 48 & 59 \\
+cented & human & 1,266 & 64 & 73 & 72 & 82 & 2,601 & 67 & 75 & 74 & 84 \\
+pxgq & human & 1,191 & 30 & 32 & 32 & 67 & 1,569 & 35 & 43 & 43 & 71 \\
+sneakky & human & 58 & 81 & 83 & 78 & 84 & 158 & 66 & 78 & 80 & 88 \\
+tried & human & 41 & 90 & 83 & 80 & 97 & 3$^\dagger$ & 0 & 100 & 67 & 100 \\
+truno & human & 1,249 & 77 & 82 & 84 & 88 & 1,555 & 82 & 86 & 86 & 90 \\
+\bottomrule
+\end{tabular}
+\end{table*}

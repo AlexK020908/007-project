@@ -1,4 +1,4 @@
-"""The agent: Claude works through the four MCP tools on its own until it submits a playbook, then
+"""The agent: Claude works through its eight MCP tools on its own until it submits a playbook, then
 the fixed judge scores that playbook on held-out time.
 
     python -m study.agent --wallet decu                       # the agent (Claude Opus 5.5)
@@ -7,12 +7,16 @@ the fixed judge scores that playbook on held-out time.
     python -m study.agent --wallet decu --mode single-prompt  # comparison: one prompt, no tools
     python -m study.agent --wallet decu --mode fake           # scripted stand-in for Claude: tests the plumbing, free
 
+The playbook is a checklist: up to twelve signs, each worth 1 to 3 points. A coin's score is the points of
+the signs it shows, and fixed code sets two thresholds on training rows: the score from which a coin,
+judged alone, counts as a buy, and the lowest score at which the top-scoring coin of a moment is picked.
+
 Each run writes results/<wallet>/<run>/: playbook.md (for people), playbook.json, run.json (cost, turns,
 tokens), transcript.jsonl (everything Claude said and every tool call), tool_calls.jsonl, state.json.
 
 Claude is reached with the regular Claude API and this file's own loop, not the Agent SDK: the Agent SDK
 is Claude Code with file and terminal access, which would let the agent open the held-out data. Here it
-has the four tools and nothing else. Needs ANTHROPIC_API_KEY (or an `ant auth login` profile), except
+has its tools and nothing else. Needs ANTHROPIC_API_KEY (or an `ant auth login` profile), except
 in fake mode.
 """
 import argparse
@@ -28,7 +32,7 @@ from types import SimpleNamespace
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
-from . import data, judge, prompts, tools
+from . import data, judge, prompts, tools, tools2
 from project_paths import RESULTS_DIR
 from project_paths import child_env
 
@@ -122,12 +126,12 @@ async def run_agent(args, folder, hide):
     server = StdioServerParameters(
         command=sys.executable,
         args=["-m", "study.mcp_server", "--wallet", args.wallet, "--hide", ",".join(hide), "--seed", str(args.seed),
-              "--state", state_path, "--log", log_path],
+              "--state", state_path, "--log", log_path, "--version", str(args.version)],
         cwd=data.ROOT,
         env=child_env(),  # the default would drop TRADER_DATA_DIR and TRADER_RESULTS_DIR
     )
     model = Fake() if args.mode == "fake" else Claude(args.model, args.effort)
-    system = prompts.system_prompt(hide, turns=args.max_turns)
+    system = prompts.system_prompt(hide, turns=args.max_turns, version=args.version)
     messages = [{"role": "user", "content": prompts.TASK.format(wallet=args.wallet)}]
     spent, turns, tokens, summary = 0.0, 0, {}, ""
     wrap_left = None  # turns left after the budget notice: one to submit, one to summarize
@@ -191,29 +195,74 @@ async def run_agent(args, folder, hide):
                    "submitted": state["final_rules"] is not None}
 
 
+EXAMPLE_MOMENTS = 40  # buy moments shown to the single prompt, each with its skipped coins: about 440 rows
+
+
+def example_moments(study, n=EXAMPLE_MOMENTS, seed=0):
+    """A seeded random sample of n buy moments from across the training weeks, each with every coin
+    skipped at that moment. Not the first n, which would bunch at the start of the window."""
+    import numpy as np
+    ids = study.df.loc[study.labels == 1, "decision_id"].drop_duplicates().to_numpy()
+    chosen = set(np.random.default_rng(seed).choice(ids, size=min(n, len(ids)), replace=False))
+    return study.df[study.df["decision_id"].isin(chosen)]
+
+
+def usable_signs(study, rules):
+    """The single prompt's signs as the scoring code needs them: at most MAX_RULES, each with a name, code
+    that runs, and whole points from 1 to MAX_POINTS. Returns (signs kept, {name: why one was dropped})."""
+    kept, dropped = [], {}
+    for i, r in enumerate(rules if isinstance(rules, list) else []):
+        if not isinstance(r, dict) or not r.get("code"):
+            continue
+        name = str(r.get("name") or f"sign_{i + 1}")
+        pts = r.get("points", 1)
+        pts = int(min(max(round(pts), 1), tools2.MAX_POINTS)) if isinstance(pts, (int, float)) and not isinstance(pts, bool) else 1
+        sign = {"name": name, "description": r.get("description", ""), "code": r["code"], "points": pts}
+        if name in {k["name"] for k in kept}:
+            dropped[name] = "a second sign with this name"
+        elif len(kept) >= tools2.MAX_RULES:
+            dropped[name] = f"over the limit of {tools2.MAX_RULES} signs"
+        else:
+            try:
+                study._shown(sign)
+                kept.append(sign)
+            except ValueError as e:
+                dropped[name] = str(e)
+    return kept, dropped
+
+
 async def run_single_prompt(args, folder, hide):
-    """The comparison from the proposal: the same model, one prompt, example rows, no tools."""
+    """The comparison from the proposal: the same model, one prompt, example rows, no tools. It writes
+    the same kind of playbook as the agent (signs with points), and the same fixed code sets the two
+    thresholds on the same training rows."""
     study = tools.Study(args.wallet, hide, args.seed)
-    ids = study.df.loc[study.labels == 1, "decision_id"].drop_duplicates().head(40)
-    sample = study.df[study.df["decision_id"].isin(ids)]
+    sample = example_moments(study, seed=args.seed)
     cols = study.view
     rows = sample[["label"] + cols].to_csv(index=False)
-    system = prompts.system_prompt(hide)
+    system = prompts.system_prompt(hide, version=args.version)
     model = Claude(args.model, args.effort)
-    response = await model.create(system, None, [{"role": "user", "content": prompts.SINGLE.format(rows=rows)}])
+    ask = prompts.SINGLE if args.version == 1 else prompts.SINGLE_POINTS
+    response = await model.create(system, None, [{"role": "user", "content": ask.format(rows=rows)}])
     text = "".join(b.text for b in response.content if b.type == "text")
     with open(os.path.join(folder, "transcript.jsonl"), "w", encoding="utf-8") as f:
         f.write(json.dumps({"role": "assistant", "content": blocks_for_log(response.content)}, ensure_ascii=False) + "\n")
     match = re.search(r"\[.*\]", text, re.S)
     rules = json.loads(match.group(0)) if match else []
     state = {"wallet": args.wallet, "hide": list(hide), "seed": args.seed, "features": [], "last_rules": rules, "final_rules": rules}
+    if args.version != 1:
+        scorer = tools2.Study2(args.wallet, hide, args.seed)
+        rules, dropped = usable_signs(scorer, rules)
+        thresholds = scorer._score(rules)["thresholds"] if rules else None
+        state.update({"version": 2, "last_rules": rules, "final_rules": rules or None, "thresholds": thresholds,
+                      "final_thresholds": thresholds, "dropped_signs": dropped})
     with open(os.path.join(folder, "state.json"), "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2, ensure_ascii=False)
     return state, {"turns": 1, "cost_usd": round(cost_of(response.usage), 4), "summary": "", "submitted": bool(rules),
                    "tokens": {k: getattr(response.usage, k, 0) for k in ("input_tokens", "output_tokens")}}
 
 
-def playbook_md(wallet, mode, hide, run, scores, rules, features):
+def playbook_md(wallet, mode, hide, run, scores, rules, features, thresholds=None):
+    """thresholds: the checklist's {buy_at, pick_at, tie} (None for the earlier form, yes/no rules)."""
     h, t = scores["holdout"], scores["train"]
     lines = [
         f"# Playbook: {wallet}",
@@ -236,11 +285,24 @@ def playbook_md(wallet, mode, hide, run, scores, rules, features):
     ]
     for r in rules:
         hs, ts = h["rules"].get(r["name"], {}), t["rules"].get(r["name"], {})
-        lines.append(f"| {r['name']} | {r.get('description', '')} | {hs.get('precision')} | {hs.get('recall')} | "
+        points = f" ({r.get('points', 1)} point{'s' if r.get('points', 1) != 1 else ''})" if thresholds else ""
+        lines.append(f"| {r['name']}{points} | {r.get('description', '')} | {hs.get('precision')} | {hs.get('recall')} | "
                      f"{hs.get('lift')} | {ts.get('precision')} | {ts.get('recall')} |")
     p = h["playbook"]
+    whole = f"a score of {thresholds['buy_at']:g} or more" if thresholds else "any rule"
     lines += [
-        f"| **any rule** | | **{p['precision']}** | **{p['recall']}** | {p['lift']} | {t['playbook']['precision']} | {t['playbook']['recall']} |",
+        f"| **{whole}** | | **{p['precision']}** | **{p['recall']}** | {p['lift']} | {t['playbook']['precision']} | {t['playbook']['recall']} |",
+    ]
+    if thresholds:
+        o, ot = h["one_pick"], t["one_pick"]
+        tie = f", ties to the higher {thresholds['tie']}" if thresholds.get("tie") else ""
+        lines += [
+            f"| **one pick per moment** | the top score of the moment, if {thresholds['pick_at']:g} or more{tie} | **{o['precision']}** | "
+            f"**{o['recall']}** | {o['lift']} | {ot['precision']} | {ot['recall']} |",
+            "",
+            "A coin's score is the points of the signs it shows. The single-sign rows score each sign alone.",
+        ]
+    lines += [
         "",
         f"Buys no rule explains (held-out): **{p['unexplained_buys']}**.",
         "",
@@ -272,6 +334,9 @@ def main():
     parser.add_argument("--max-turns", type=int, default=40)
     parser.add_argument("--budget-usd", type=float, default=5.0, help="stop exploring once this much is spent")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--version", type=int, choices=[1, 2], default=2,
+                        help="1: the earlier playbook form (3 to 8 yes/no rules, a coin is a yes if any rule says so), "
+                             "kept so the runs under results/<wallet>/superseded-* can be reproduced")
     args = parser.parse_args()
     hide = tuple(h for h in args.hide.split(",") if h)
     data.load_env()
@@ -281,27 +346,34 @@ def main():
         raise SystemExit(f"no data/final/{args.wallet}.csv; run the collector first")
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    folder = os.path.join(RESULTS_DIR, args.wallet, f"{args.mode}{'-' + '-'.join(hide) if hide else ''}-{stamp}")
+    second = args.version == 2  # the playbook is a point-scored checklist
+    label = args.mode + ("" if second else "1")  # results/<wallet>/agent1-...: no table reads the earlier form
+    folder = os.path.join(RESULTS_DIR, args.wallet, f"{label}{'-' + '-'.join(hide) if hide else ''}-{stamp}")
     os.makedirs(folder)
-    print(f"{args.wallet}: {args.mode}" + (f", hiding {', '.join(hide)}" if hide else "") + f" -> {folder}")
+    print(f"{args.wallet}: {label}" + (f", hiding {', '.join(hide)}" if hide else "") + f" -> {folder}")
     started = time.time()
     runner = run_single_prompt if args.mode == "single-prompt" else run_agent
     state, run = asyncio.run(runner(args, folder, hide))
 
     rules = state["final_rules"] or state["last_rules"] or []
     print("  scoring the playbook on held-out time")
-    scores = judge.judge(args.wallet, hide, args.seed, state["features"], rules)
-    run.update({"wallet": args.wallet, "mode": args.mode, "model": args.model if args.mode != "fake" else "fake",
+    thresholds = (state.get("final_thresholds") if state["final_rules"] else state.get("thresholds")) if second else None
+    scores = judge.judge(args.wallet, hide, args.seed, state["features"], rules, thresholds)
+    run.update({"wallet": args.wallet, "mode": args.mode, "version": args.version, "model": args.model if args.mode != "fake" else "fake",
                 "effort": args.effort, "hide": list(hide), "seed": args.seed, "seconds": round(time.time() - started, 1)})
     with open(os.path.join(folder, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=2, ensure_ascii=False)
     with open(os.path.join(folder, "playbook.json"), "w", encoding="utf-8") as f:
-        json.dump({"features": state["features"], "rules": rules, "scores": scores}, f, indent=2, ensure_ascii=False)
+        json.dump({**({"version": 2, "thresholds": thresholds} if thresholds else {}),
+                   "features": state["features"], "rules": rules, "scores": scores}, f, indent=2, ensure_ascii=False)
     with open(os.path.join(folder, "playbook.md"), "w", encoding="utf-8") as f:
-        f.write(playbook_md(args.wallet, args.mode, hide, run, scores, rules, state["features"]))
+        f.write(playbook_md(args.wallet, label, hide, run, scores, rules, state["features"], thresholds))
     p = scores["holdout"]["playbook"]
     print(f"  held-out: precision {p['precision']}, recall {p['recall']}, unexplained {p['unexplained_buys']}"
           f"  ({run['turns']} turns, ${run['cost_usd']:.2f})")
+    if thresholds:
+        o = scores["holdout"]["one_pick"]
+        print(f"  held-out, one pick per moment: precision {o['precision']}, recall {o['recall']}")
     print(f"  -> {os.path.join(folder, 'playbook.md')}")
 
 

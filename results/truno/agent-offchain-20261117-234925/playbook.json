@@ -1,0 +1,323 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 10.0,
+    "pick_at": 7.0,
+    "tie": "holders"
+  },
+  "features": [
+    {
+      "name": "leader_in_30s",
+      "code": "L=set(['64hP97Bwr5PubotcTeGgfhkFrGiLVVxT2kVo9M9b4AEz','sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d','omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq','3N1KKNyjKBxmRN66zF2jZwdtLaR8D3zXcAgKvuuFAdiS','5Gzm9fTNNcxZz196b68REdqzJyvdqzZBARHuGtrVMVTF','CCCCQCrL6zVjnDeucDzcxJgxAs5ahNmrhw1CDexPhqrd','GVVP8N7jnxgr3QdtR461bsuCNNQmuNu4DBW2Ab4tzKVp','3szi2KjGLWKeTYNx8nAGDw6mnJev5vJBxo9dCgb7gofy','Gku8cuthhvfoPoG18rg1EULt58xB7j1fgPoifJcyh411','5nsDhZRGdxtWFDdBbexvYUEh59EeFKpsRCH75mRkywjn','CFt926D6bJSFKFt34VJDTAqrPRMLQJVLA5vP1oeL3GTt','9999huSCf6QpepPHQVFLZ9smhsbwkV4XWPLboiy9qqRj'])\ndef feature(row):\n    s=(row.get('who_buyers_30s') or '')+' '+(row.get('who_first_buyers') or '')\n    return sum(1 for w in L if w in s)",
+      "description": ""
+    },
+    {
+      "name": "creator_bought_bin",
+      "code": "def feature(row):\n    v=row.get('creator_coins_bought_before') or 0\n    return 0 if v<1 else (1 if v<5 else 2)",
+      "description": ""
+    },
+    {
+      "name": "youth",
+      "code": "def feature(row):\n    v=row.get('coin_age_s')\n    return None if v is None else -v",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "curve_moving",
+      "description": "curve progress 15-99%, still on curve",
+      "code": "def rule(row):\n    v=row.get('tape_curve_progress')\n    return v is not None and 0.15<=v<0.99 and not row.get('tape_on_amm')",
+      "points": 3
+    },
+    {
+      "name": "curve_sweet",
+      "description": "curve progress 30-90%",
+      "code": "def rule(row):\n    v=row.get('tape_curve_progress')\n    return v is not None and 0.3<=v<0.9",
+      "points": 1
+    },
+    {
+      "name": "crowd_30s",
+      "description": "25+ buyers in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_buyers_30s')\n    return v is not None and v>=25",
+      "points": 1
+    },
+    {
+      "name": "buys_5s",
+      "description": "10+ buys in last 5s",
+      "code": "def rule(row):\n    v=row.get('tape_buys_5s')\n    return v is not None and v>=10",
+      "points": 1
+    },
+    {
+      "name": "creator_repeat",
+      "description": "wallet bought this creator's coins before",
+      "code": "def rule(row):\n    v=row.get('creator_coins_bought_before')\n    return v is not None and v>=1",
+      "points": 2
+    },
+    {
+      "name": "third_party_tool",
+      "description": "launched via third-party tool (not ipfs.io)",
+      "code": "def rule(row):\n    return row.get('coin_launch_host') not in ('ipfs.io','storage.googleapis.com')",
+      "points": 1
+    },
+    {
+      "name": "waiters",
+      "description": "10+ wallets with failed txs",
+      "code": "def rule(row):\n    v=row.get('waiters_failed_wallets')\n    return v is not None and v>=10",
+      "points": 1
+    },
+    {
+      "name": "active_now",
+      "description": "traded within last 1s",
+      "code": "def rule(row):\n    v=row.get('tape_secs_since_last_trade')\n    return v is not None and v<=1",
+      "points": 1
+    },
+    {
+      "name": "smart_money_in",
+      "description": "a known wallet already bought, or the biggest buy in last 2s is by a wallet it has followed before",
+      "code": "def rule(row):\n    a=row.get('who_known_buyers') or 0\n    b=row.get('lead_big_wallet_followed') or 0\n    return a>=1 or b>=1",
+      "points": 1
+    },
+    {
+      "name": "dev_backed",
+      "description": "creator bought 1+ SOL at launch",
+      "code": "def rule(row):\n    v=row.get('launch_dev_buy_sol')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "fresh",
+      "description": "coin 20s old or younger",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<=20",
+      "points": 1
+    },
+    {
+      "name": "dev_sold",
+      "description": "creator now holds under 5% (sold its launch bag)",
+      "code": "def rule(row):\n    v=row.get('holders_creator_share')\n    return v is not None and v<0.05",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "curve_moving": {
+          "says_yes": 10929,
+          "of_which_bought": 4389,
+          "precision": 0.4016,
+          "recall": 0.9644,
+          "lift": 4.3579
+        },
+        "curve_sweet": {
+          "says_yes": 7070,
+          "of_which_bought": 3778,
+          "precision": 0.5344,
+          "recall": 0.8301,
+          "lift": 5.7987
+        },
+        "crowd_30s": {
+          "says_yes": 6657,
+          "of_which_bought": 3488,
+          "precision": 0.524,
+          "recall": 0.7664,
+          "lift": 5.6857
+        },
+        "buys_5s": {
+          "says_yes": 5583,
+          "of_which_bought": 2965,
+          "precision": 0.5311,
+          "recall": 0.6515,
+          "lift": 5.763
+        },
+        "creator_repeat": {
+          "says_yes": 9212,
+          "of_which_bought": 3354,
+          "precision": 0.3641,
+          "recall": 0.737,
+          "lift": 3.9509
+        },
+        "third_party_tool": {
+          "says_yes": 18517,
+          "of_which_bought": 3825,
+          "precision": 0.2066,
+          "recall": 0.8405,
+          "lift": 2.2416
+        },
+        "waiters": {
+          "says_yes": 6252,
+          "of_which_bought": 2934,
+          "precision": 0.4693,
+          "recall": 0.6447,
+          "lift": 5.0925
+        },
+        "active_now": {
+          "says_yes": 17296,
+          "of_which_bought": 4229,
+          "precision": 0.2445,
+          "recall": 0.9292,
+          "lift": 2.6533
+        },
+        "smart_money_in": {
+          "says_yes": 2537,
+          "of_which_bought": 1594,
+          "precision": 0.6283,
+          "recall": 0.3503,
+          "lift": 6.818
+        },
+        "dev_backed": {
+          "says_yes": 19162,
+          "of_which_bought": 4177,
+          "precision": 0.218,
+          "recall": 0.9178,
+          "lift": 2.3654
+        },
+        "fresh": {
+          "says_yes": 16336,
+          "of_which_bought": 2559,
+          "precision": 0.1566,
+          "recall": 0.5623,
+          "lift": 1.6999
+        },
+        "dev_sold": {
+          "says_yes": 44680,
+          "of_which_bought": 3994,
+          "precision": 0.0894,
+          "recall": 0.8776,
+          "lift": 0.97
+        }
+      },
+      "playbook": {
+        "says_yes": 5737,
+        "of_which_bought": 3891,
+        "precision": 0.6782,
+        "recall": 0.855,
+        "lift": 7.3598,
+        "f1": 0.7564,
+        "unexplained_buys": 0.145
+      },
+      "rows": 49385,
+      "buys": 4551,
+      "one_pick": {
+        "says_yes": 4530,
+        "of_which_bought": 3827,
+        "precision": 0.8448,
+        "recall": 0.8409,
+        "lift": 9.1674,
+        "f1": 0.8428,
+        "unexplained_buys": 0.1591
+      }
+    },
+    "holdout": {
+      "rules": {
+        "curve_moving": {
+          "says_yes": 3084,
+          "of_which_bought": 1210,
+          "precision": 0.3923,
+          "recall": 0.9688,
+          "lift": 4.3102
+        },
+        "curve_sweet": {
+          "says_yes": 2025,
+          "of_which_bought": 1029,
+          "precision": 0.5081,
+          "recall": 0.8239,
+          "lift": 5.5823
+        },
+        "crowd_30s": {
+          "says_yes": 1810,
+          "of_which_bought": 909,
+          "precision": 0.5022,
+          "recall": 0.7278,
+          "lift": 5.5171
+        },
+        "buys_5s": {
+          "says_yes": 1451,
+          "of_which_bought": 786,
+          "precision": 0.5417,
+          "recall": 0.6293,
+          "lift": 5.9508
+        },
+        "creator_repeat": {
+          "says_yes": 2553,
+          "of_which_bought": 988,
+          "precision": 0.387,
+          "recall": 0.791,
+          "lift": 4.2514
+        },
+        "third_party_tool": {
+          "says_yes": 5055,
+          "of_which_bought": 1076,
+          "precision": 0.2129,
+          "recall": 0.8615,
+          "lift": 2.3384
+        },
+        "waiters": {
+          "says_yes": 1590,
+          "of_which_bought": 708,
+          "precision": 0.4453,
+          "recall": 0.5669,
+          "lift": 4.8917
+        },
+        "active_now": {
+          "says_yes": 4623,
+          "of_which_bought": 1143,
+          "precision": 0.2472,
+          "recall": 0.9151,
+          "lift": 2.7161
+        },
+        "smart_money_in": {
+          "says_yes": 829,
+          "of_which_bought": 445,
+          "precision": 0.5368,
+          "recall": 0.3563,
+          "lift": 5.897
+        },
+        "dev_backed": {
+          "says_yes": 4939,
+          "of_which_bought": 1124,
+          "precision": 0.2276,
+          "recall": 0.8999,
+          "lift": 2.5001
+        },
+        "fresh": {
+          "says_yes": 4657,
+          "of_which_bought": 719,
+          "precision": 0.1544,
+          "recall": 0.5757,
+          "lift": 1.6961
+        },
+        "dev_sold": {
+          "says_yes": 12531,
+          "of_which_bought": 1050,
+          "precision": 0.0838,
+          "recall": 0.8407,
+          "lift": 0.9205
+        }
+      },
+      "playbook": {
+        "says_yes": 1550,
+        "of_which_bought": 1059,
+        "precision": 0.6832,
+        "recall": 0.8479,
+        "lift": 7.5056,
+        "f1": 0.7567,
+        "unexplained_buys": 0.1521
+      },
+      "rows": 13721,
+      "buys": 1249,
+      "one_pick": {
+        "says_yes": 1240,
+        "of_which_bought": 1029,
+        "precision": 0.8298,
+        "recall": 0.8239,
+        "lift": 9.1163,
+        "f1": 0.8268,
+        "unexplained_buys": 0.1761
+      }
+    },
+    "problems": {}
+  }
+}

@@ -6,7 +6,7 @@
 Adds the wallet to experiments/config.toml when it is not there yet, collects its data (its trades and the
 coins it skipped from Dune, the launch details from the web; the shared launch list is reused),
 runs the XGBoost baseline and then the agent, and prints where the playbook is with its held-out
-precision, recall and the share of its buys no rule explains. A wallet already collected goes
+precision, recall and the share of its buys it leaves unexplained. A wallet already collected goes
 straight to the study with --skip-collect.
 """
 import argparse, glob, json, os, re, subprocess, sys, tomllib
@@ -78,9 +78,10 @@ def main():
     folder, playbook = latest_playbook(name, a.mode)
     if not playbook:
         raise SystemExit("the agent left no playbook")
-    held = playbook["scores"]["holdout"]["playbook"]
-    print(f"\n{name}: {len(playbook['rules'])} rules; on held-out time precision {held['precision'] * 100:.0f}%, "
-          f"recall {held['recall'] * 100:.0f}%, {held['unexplained_buys'] * 100:.0f}% of its buys unexplained")
+    held, one = playbook["scores"]["holdout"]["playbook"], playbook["scores"]["holdout"].get("one_pick")
+    print(f"\n{name}: {len(playbook['rules'])} signs; on held-out time, each coin judged alone: precision {held['precision'] * 100:.0f}%, "
+          f"recall {held['recall'] * 100:.0f}%, {held['unexplained_buys'] * 100:.0f}% of its buys unexplained"
+          + (f"; one pick per moment: precision {one['precision'] * 100:.0f}%, recall {one['recall'] * 100:.0f}%" if one else ""))
     print(f"the playbook: {os.path.join(folder, 'playbook.md')}")
 
 

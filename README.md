@@ -4,39 +4,63 @@ COMS E6998-007 (Fall 2026) final project. Team: Zixuan Kang (zk2325), Jason Lin 
 
 Every memecoin trade on Solana is public and tied to a wallet, so traders copy profitable wallets
 without knowing *why* those wallets buy. This project turns a wallet's trade history into a **playbook**:
-a few readable rules for which coins it buys, each with its precision and recall on held-out weeks the
-rules were not written on, and the share of the wallet's buys no rule explains.
+a short checklist of readable rules for which coins it buys, each with its precision and recall on
+held-out weeks the rules were not written on, and the share of the wallet's buys the playbook leaves
+unexplained.
 
 An agent built on Claude Opus 5.5 explores a table of the wallet's decisions (each buy beside ~10 coins it
-could have bought at the same moment, described only by what was known before the buy) through seven
-tools served over MCP. It writes features and rules as Python that fixed code runs, and submits a playbook
-that a separate judge scores on held-out time. We compare it with XGBoost (the accuracy ceiling), a single
-prompt without tools, and the agent with the off-chain or the copy-trading columns hidden.
+could have bought at the same moment, described only by what was known before the buy) through eight
+tools served over MCP. It writes features and rules as Python that fixed code runs, and submits a
+checklist of up to twelve rules ("signs"), each worth 1 to 3 points. Fixed code sets the score at which a
+coin counts as a buy, and a separate judge scores the playbook on held-out time. We compare it with
+XGBoost (the accuracy ceiling), the same model given a single prompt without tools, a simple rule learner
+that uses no language model, and the agent with the off-chain or the copy-trading columns hidden. Every
+playbook is also scored, unchanged, on four weeks collected after the study.
 
 ## Results
 
 Twelve wallets (9 human traders, 2 copy-trading bots, 1 sniper bot; 506k rows), scored on a random 20% of
-weeks the agent never saw. P and R are the playbook's precision and recall; chance precision is about 9%.
+weeks the agent never saw. P / R are precision and recall; chance precision is about 9%. A playbook is
+scored two ways: *each coin alone* (is this a coin the wallet buys?) and *one pick per moment* (of the
+coins at a moment, the playbook takes its top-scoring one, because a wallet buys one coin at a time).
 
-| Wallets | XGBoost picks the bought coin | Agent P / R | Single prompt P / R | Buys the agent's rules leave unexplained |
+| Wallets | XGBoost picks the bought coin | Agent, each coin alone P / R | Buys left unexplained | Agent, one pick P / R |
 |---|---|---|---|---|
-| Bot (1) | 99% | 93% / 90% | 70% / 72% | 10% |
-| Copytraders (2) | 100% | 91% / 94% | 77% / 86% | 6% |
-| Humans (9) | 78% | 55% / 68% | 56% / 50% | 32% |
+| Bot (1) | 99% | 96% / 94% | 6% | 99% / 99% |
+| Copytraders (2) | 100% | 95% / 92% | 8% | 98% / 99% |
+| Humans (9) | 78% | 61% / 64% | 36% | 70% / 69% |
 
-- **Agent vs. single prompt:** the agent's recall is higher on 12 of 12 wallets (mean +16 points; sign test
-  and Wilcoxon p < 0.001); precision is no different (higher on 8 of 12, p = 0.39).
-- **Ablations:** hiding who bought just before costs the copy bot buek 26 points of precision and the
-  sniper bot 9qz7 12 points of precision and 13 of recall; hiding the coins' descriptions and links has no
-  consistent effect.
-- **Runs differ:** two runs of the same agent differ by up to 14 points of precision, so every number above
-  is the mean of two runs, and ablations are read against that spread.
-- **Cost:** about $0.61 and 3 minutes per agent run.
+Humans, one pick per moment, P / R, against the baselines:
+
+| | Busiest coin (no rules) | Single prompt | Rule learner (no LLM) | Agent | XGBoost precision at the agent's recall |
+|---|---|---|---|---|---|
+| Held-out weeks (9 wallets) | 52% / 53% | 66% / 66% | 70% / 68% | 70% / 69% | 83% |
+| Four weeks after the study (8 wallets) | 50% / 51% | 60% / 61% | 67% / 66% | 69% / 68% | 80% |
+
+- **Agent vs. single prompt:** the agent's F1 (precision and recall combined) is higher on 10 of 12
+  wallets on the held-out weeks (sign test p = 0.04) and on all 11 wallets that can be tested on the later
+  weeks. It is far ahead on the bots, where its tools find whom the wallet copies, and a little ahead on
+  the humans.
+- **A rule learner with no language model is about as accurate as the agent.** The accuracy comes from
+  the playbook's form (points that add up, a cut-off set by code, one coin per moment) and from testing on
+  data. The LLM adds signs that no single column holds (for 3pwx, the eight wallets it follows), a
+  description of the trader in words, and its own caveats.
+- **Ablations:** hiding who bought just before costs the copy bot buek 19 points of F1 and the sniper bot
+  9qz7 17; hiding the coins' descriptions and links has no consistent effect.
+- **XGBoost stays ahead on the humans** by 11 to 13 points of precision: there, readable rules still cost
+  accuracy.
+- **Runs agree:** two runs of the agent differ by about 2 points of F1 or less for 9 of 12 wallets (3pwx:
+  5 to 8), and every agent number is the mean of two runs.
+
+**Cost:** about $1.22 and 6 minutes per run of the agent; the study's 60 Claude runs cost $71.
 
 ![Agent vs. single prompt](results/figures/agent_vs_single.png)
 
-Per wallet: `results/evaluation.md`; 95% ranges, each run and the tests: `results/uncertainty.md`; the
-playbooks: `results/<wallet>/agent-*/playbook.md`; walked through in `notebooks/results_analysis.ipynb`.
+Per wallet: `results/evaluation.md`; 95% ranges, each run and the tests: `results/uncertainty.md`; every
+system side by side, on the held-out weeks and on the later weeks: `results/compare.md`; how the agent
+worked: `results/run_audit.md`; the playbooks: `results/<wallet>/agent-*/playbook.md`; walked through in
+`notebooks/results_analysis.ipynb`. Folders named `superseded-*` hold runs of earlier versions, kept for
+the record; no result reads them.
 
 ## Repository
 
@@ -47,11 +71,12 @@ requirements.txt        pinned dependencies (Python 3.12); pyproject.toml makes 
 src/
   collect/              data pipeline: Dune queries, launch details, Codex, name embeddings, Qdrant index, audit;
                         candidates/ builds the candidate feature sets of docs/experiments.md
-  study/                the study: data split, the agent's 7 MCP tools, sandbox, agent loop, judge, XGBoost,
-                        run_all, evaluation, uncertainty, figures, report tables, demo steps, the buys behind
-                        a playbook (examples); the follow-ups
-                        rules_vs_model, distill_test, feature_test, playbook_variants, and rescore (the
-                        finished playbooks on later weeks and on the slow traders' wider comparison set)
+  study/                the study: data split, the agent's 8 MCP tools (tools, tools2), sandbox, agent loop,
+                        judge, XGBoost, run_all, evaluation, uncertainty, figures, report tables, demo steps,
+                        the buys behind a playbook (examples); a rule learner with no model (checklist);
+                        compare (every system side by side, on held-out and on later weeks); run_audit (how
+                        the agent worked); the follow-ups rules_vs_model, distill_test, feature_test,
+                        model_check, and rescore (the playbooks on the slow traders' wider comparison set)
   project_paths.py      every path (config, .env, data, results)
 demo/
   app.py                the demo: an address in, a playbook out (CLI)
@@ -61,10 +86,11 @@ experiments/
   config_after_window.toml, config_slow_traders.toml
                         the two later collections: the weeks after the window; a wider comparison set
   run_study.py          every condition for every wallet (baselines, agent x2, single prompt, ablations)
-  evaluate.py           rebuilds every result: table, 95% ranges and tests, figures, report tables
-results/                every run: playbooks, transcripts, tool calls, costs; evaluation.md, uncertainty.md, figures/
+  evaluate.py           rebuilds every result: table, 95% ranges and tests, run audit, figures, report tables
+results/                every run: playbooks, transcripts, tool calls, costs; evaluation.md, uncertainty.md,
+                        compare.md, figures/
 notebooks/
-  results_analysis.ipynb  the results walked through: comparisons, ablations, run spread, error analysis, cost
+  results_analysis.ipynb  the results walked through: baselines, later weeks, ablations, run spread, errors, cost
 docs/
   tutorial.md           step by step: install, environment, usage examples, troubleshooting
   architecture.md       the system, why each design choice, module map
@@ -76,7 +102,7 @@ docs/
 report/                 the final report (IEEE LaTeX; compile main.tex on Overleaf)
 slides/
   presentation.pdf      the presentation slides (16 slides)
-tests/                  38 tests: collector, audit, study harness, and a demo smoke test
+tests/                  45 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
   sample/               one complete wallet (tried), so the demo and tests run without data keys
@@ -88,13 +114,13 @@ data/
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .
-.venv\Scripts\python -m pytest                      # 38 tests, ~25 s
+.venv\Scripts\python -m pytest                      # 45 tests, ~40 s
 .venv\Scripts\python demo/app.py --sample --fake    # the demo, no key and no cost (~25 s)
 ```
 
 With `ANTHROPIC_API_KEY` in `.env` (copy `.env.example`): `demo/app.py --sample` runs the real agent
-(about 3 minutes, about $0.60). `docs/tutorial.md` covers the rest: the launch index, collecting new
-wallets, every experiment command, and troubleshooting.
+(about 6 minutes, about $1.20; add `--max-turns 20` for a run of about 3 minutes). `docs/tutorial.md`
+covers the rest: the launch index, collecting new wallets, every experiment command, and troubleshooting.
 
 ## Reproducing the results
 
@@ -102,8 +128,10 @@ wallets, every experiment command, and troubleshooting.
 |---|---|---|---|
 | Tables and figures from the shipped runs | `python experiments/evaluate.py --skip-uncertainty` | nothing | seconds |
 | The 95% ranges and tests | `python experiments/evaluate.py` | the collected data | ~45 min, free |
-| Every condition for every wallet | `python experiments/run_study.py` | Anthropic key, collected data, launch index | ~3 min and ~$0.61 per agent run; 60 runs |
+| Every condition for every wallet | `python experiments/run_study.py` | Anthropic key, collected data, launch index | ~6 min and ~$1.22 per agent run; 60 runs, about $71 |
 | The data | `python -m collect.run`, then `python -m collect.audit --chain` | Dune, Codex, OpenRouter keys | hours; ~10,600 Dune credits |
+| Every system side by side, on held-out and later weeks | `python -m study.compare --later <folder>` | the collected data, and the later weeks (`experiments/config_after_window.toml`, ~3,600 Dune credits) | ~40 min, free |
+| The rule learner; how the agent worked; whether XGBoost is a fair ceiling | `python -m study.checklist`, `study.run_audit`, `study.model_check` | the collected data (`run_audit`: nothing) | minutes, free |
 | Follow-up analyses and candidate features | the commands in `docs/experiments.md` | the collected data; some sets need Dune or slow public APIs | free to ~460 Dune credits; hours of fetching |
 
 Model: `claude-opus-5-5`, effort high, at most 40 turns and $5 per run (`src/study/agent.py`); the
@@ -114,5 +142,7 @@ The held-out split is fixed (seed 0) and the same for every condition.
 
 Dune does not decode a newer Solana transaction format, which removes up to 7.5% of a wallet's buys
 (measured per wallet by the audit). Slow traders buy coins older than the comparison design can match, so
-a third of their buys are set aside. Two held-out weeks per wallet, one split, two runs of the full agent
-and one of each other condition. No user study. Details in the report and `docs/study_design.md`.
+a third of their buys are set aside. Two held-out weeks per wallet, one split, two runs of the agent and
+one of each other condition. The agent's parts (the validation weeks, the starting checklist, XGBoost's
+view after each test) were not tested one by one. No user study. Details in the report and
+`docs/study_design.md`.

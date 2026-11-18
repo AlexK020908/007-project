@@ -7,7 +7,7 @@
 
 [window]
 start = "2026-10-21"
-end = "2026-11-09"
+end = "2026-11-16"
 
 [sampling]
 skipped_per_buy = 10
@@ -22,7 +22,7 @@ exit_hours = 24
 
 [dune]
 performance = "medium"
-max_credits_per_run = 5000
+max_credits_per_run = 2500
 max_credits_per_wallet = 1500
 curve_projects = ["pumpdotfun"]
 amm_projects = ["pumpswap"]

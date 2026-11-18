@@ -1,0 +1,327 @@
+{
+  "wallet": "3vun",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "fresh_vamp",
+      "code": "def feature(row):\n    r=row.get('vamp_rising_similar'); l=row.get('vamp_target_lead_s'); s=row.get('vamp_best_similarity')\n    return bool(r and r>=1 and l is not None and l<3600)",
+      "description": "copy of a coin that took off, launched under 1 h before"
+    },
+    {
+      "name": "creator_buy_ratio",
+      "code": "def feature(row):\n    b=row.get('creator_coins_bought_before'); p=row.get('creator_prior_coins')\n    if b is None or p is None: return None\n    return b/max(p,1)",
+      "description": "share of creator's prior coins the wallet bought"
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "mid_curve",
+      "description": "bonding curve 25%-85% filled, not graduated",
+      "code": "def rule(row):\n    v=row.get('tape_curve_progress')\n    return v is not None and 0.25<=v<0.85 and not row.get('tape_on_amm')",
+      "points": 2
+    },
+    {
+      "name": "holders_band",
+      "description": "20 to 150 holders",
+      "code": "def rule(row):\n    v=row.get('holders')\n    return v is not None and 20<=v<=150",
+      "points": 1
+    },
+    {
+      "name": "flow30",
+      "description": "1+ SOL bought in last 30 s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_in_30s')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "creator_returning",
+      "description": "wallet bought this creator's coins before",
+      "code": "def rule(row):\n    v=row.get('creator_coins_bought_before')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "creator_favourite",
+      "description": "wallet bought 2%+ of this creator's earlier coins",
+      "code": "def rule(row):\n    b=row.get('creator_coins_bought_before'); p=row.get('creator_prior_coins')\n    return b is not None and b>=1 and p is not None and b/max(p,1)>=0.02",
+      "points": 3
+    },
+    {
+      "name": "moved30",
+      "description": "price moved 1%+ either way in the last 30 s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and abs(v)>=0.01",
+      "points": 1
+    },
+    {
+      "name": "not_vamp",
+      "description": "no near-identical rising name",
+      "code": "def rule(row):\n    v=row.get('vamp_best_similarity')\n    return v is not None and v<0.92",
+      "points": 1
+    },
+    {
+      "name": "not_dumped",
+      "description": "less than 67% below its high",
+      "code": "def rule(row):\n    v=row.get('tape_drawdown_from_max')\n    return v is not None and v>=-0.67",
+      "points": 1
+    },
+    {
+      "name": "aged2m",
+      "description": "coin at least 2 minutes old",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v>=120",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "mid_curve",
+      "description": "bonding curve 25%-85% filled, not graduated",
+      "code": "def rule(row):\n    v=row.get('tape_curve_progress')\n    return v is not None and 0.25<=v<0.85 and not row.get('tape_on_amm')",
+      "points": 2
+    },
+    {
+      "name": "holders_band",
+      "description": "20 to 150 holders",
+      "code": "def rule(row):\n    v=row.get('holders')\n    return v is not None and 20<=v<=150",
+      "points": 1
+    },
+    {
+      "name": "flow30",
+      "description": "1+ SOL bought in last 30 s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_in_30s')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "creator_returning",
+      "description": "wallet bought this creator's coins before",
+      "code": "def rule(row):\n    v=row.get('creator_coins_bought_before')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "creator_favourite",
+      "description": "wallet bought 2%+ of this creator's earlier coins",
+      "code": "def rule(row):\n    b=row.get('creator_coins_bought_before'); p=row.get('creator_prior_coins')\n    return b is not None and b>=1 and p is not None and b/max(p,1)>=0.02",
+      "points": 3
+    },
+    {
+      "name": "moved30",
+      "description": "price moved 1%+ either way in the last 30 s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and abs(v)>=0.01",
+      "points": 1
+    },
+    {
+      "name": "not_vamp",
+      "description": "no near-identical rising name",
+      "code": "def rule(row):\n    v=row.get('vamp_best_similarity')\n    return v is not None and v<0.92",
+      "points": 1
+    },
+    {
+      "name": "not_dumped",
+      "description": "less than 67% below its high",
+      "code": "def rule(row):\n    v=row.get('tape_drawdown_from_max')\n    return v is not None and v>=-0.67",
+      "points": 1
+    },
+    {
+      "name": "aged2m",
+      "description": "coin at least 2 minutes old",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v>=120",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 5.0,
+    "tie": "holders"
+  },
+  "final_thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 5.0,
+    "tie": "holders"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.5322,
+      "one_pick_f1": 0.5533
+    },
+    {
+      "each_coin_alone_f1": 0.5974,
+      "one_pick_f1": 0.6139
+    },
+    {
+      "each_coin_alone_f1": 0.5664,
+      "one_pick_f1": 0.5836
+    },
+    {
+      "each_coin_alone_f1": 0.6143,
+      "one_pick_f1": 0.6498
+    },
+    {
+      "each_coin_alone_f1": 0.6347,
+      "one_pick_f1": 0.6781
+    },
+    {
+      "each_coin_alone_f1": 0.6266,
+      "one_pick_f1": 0.6917
+    },
+    {
+      "each_coin_alone_f1": 0.6451,
+      "one_pick_f1": 0.6932
+    },
+    {
+      "each_coin_alone_f1": 0.6368,
+      "one_pick_f1": 0.6846
+    },
+    {
+      "each_coin_alone_f1": 0.6262,
+      "one_pick_f1": 0.6909
+    },
+    {
+      "each_coin_alone_f1": 0.6451,
+      "one_pick_f1": 0.6752
+    },
+    {
+      "each_coin_alone_f1": 0.6418,
+      "one_pick_f1": 0.6832
+    },
+    {
+      "each_coin_alone_f1": 0.628,
+      "one_pick_f1": 0.693
+    },
+    {
+      "each_coin_alone_f1": 0.6456,
+      "one_pick_f1": 0.6873
+    },
+    {
+      "each_coin_alone_f1": 0.6476,
+      "one_pick_f1": 0.6908
+    },
+    {
+      "each_coin_alone_f1": 0.6395,
+      "one_pick_f1": 0.7009
+    },
+    {
+      "each_coin_alone_f1": 0.626,
+      "one_pick_f1": 0.6845
+    },
+    {
+      "each_coin_alone_f1": 0.6474,
+      "one_pick_f1": 0.6988
+    },
+    {
+      "each_coin_alone_f1": 0.6539,
+      "one_pick_f1": 0.7425
+    },
+    {
+      "each_coin_alone_f1": 0.6648,
+      "one_pick_f1": 0.7586
+    },
+    {
+      "each_coin_alone_f1": 0.6569,
+      "one_pick_f1": 0.7492
+    },
+    {
+      "each_coin_alone_f1": 0.6708,
+      "one_pick_f1": 0.7505
+    },
+    {
+      "each_coin_alone_f1": 0.6624,
+      "one_pick_f1": 0.7602
+    },
+    {
+      "each_coin_alone_f1": 0.6827,
+      "one_pick_f1": 0.7613
+    },
+    {
+      "each_coin_alone_f1": 0.6648,
+      "one_pick_f1": 0.7408
+    },
+    {
+      "each_coin_alone_f1": 0.6808,
+      "one_pick_f1": 0.7532
+    },
+    {
+      "each_coin_alone_f1": 0.6799,
+      "one_pick_f1": 0.7638
+    },
+    {
+      "each_coin_alone_f1": 0.6837,
+      "one_pick_f1": 0.7613
+    },
+    {
+      "each_coin_alone_f1": 0.6827,
+      "one_pick_f1": 0.7613
+    }
+  ],
+  "suggested": {
+    "signs": [
+      {
+        "name": "holders_ge_10p0",
+        "description": "holders >= 10",
+        "code": "def rule(row):\n    v = row.get('holders')\n    return v is not None and v >= 10.0",
+        "points": 1
+      },
+      {
+        "name": "tape_change_30s_ge_0p02",
+        "description": "tape_change_30s >= 0.02",
+        "code": "def rule(row):\n    v = row.get('tape_change_30s')\n    return v is not None and v >= 0.02",
+        "points": 1
+      },
+      {
+        "name": "creator_coins_bought_before_ge_1p0",
+        "description": "creator_coins_bought_before >= 1",
+        "code": "def rule(row):\n    v = row.get('creator_coins_bought_before')\n    return v is not None and v >= 1.0",
+        "points": 1
+      },
+      {
+        "name": "tape_price_30s_ago_sol_ge_3p7em08",
+        "description": "tape_price_30s_ago_sol >= 3.7e-08",
+        "code": "def rule(row):\n    v = row.get('tape_price_30s_ago_sol')\n    return v is not None and v >= 3.7e-08",
+        "points": 1
+      },
+      {
+        "name": "vamp_best_similarity_lt_0p92",
+        "description": "vamp_best_similarity < 0.92",
+        "code": "def rule(row):\n    v = row.get('vamp_best_similarity')\n    return v is not None and v < 0.92",
+        "points": 1
+      },
+      {
+        "name": "tape_sol_in_30s_ge_1p2",
+        "description": "tape_sol_in_30s >= 1.2",
+        "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 1.2",
+        "points": 1
+      },
+      {
+        "name": "creator_launches_7d_lt_160p0",
+        "description": "creator_launches_7d < 160",
+        "code": "def rule(row):\n    v = row.get('creator_launches_7d')\n    return v is not None and v < 160.0",
+        "points": 1
+      },
+      {
+        "name": "waiters_failed_wallets_ge_5p0",
+        "description": "waiters_failed_wallets >= 5",
+        "code": "def rule(row):\n    v = row.get('waiters_failed_wallets')\n    return v is not None and v >= 5.0",
+        "points": 1
+      },
+      {
+        "name": "coin_quote_to_sol_lt_0p0082",
+        "description": "coin_quote_to_sol < 0.0082",
+        "code": "def rule(row):\n    v = row.get('coin_quote_to_sol')\n    return v is not None and v < 0.0082",
+        "points": 1
+      },
+      {
+        "name": "tape_drawdown_from_max_ge_m0p67",
+        "description": "tape_drawdown_from_max >= -0.67",
+        "code": "def rule(row):\n    v = row.get('tape_drawdown_from_max')\n    return v is not None and v >= -0.67",
+        "points": 1
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 1.0,
+      "tie": "holders"
+    },
+    "validation": {
+      "each_coin_alone_f1": 0.6026,
+      "one_pick_f1": 0.6396
+    }
+  }
+}

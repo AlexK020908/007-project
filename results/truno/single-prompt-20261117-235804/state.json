@@ -1,0 +1,142 @@
+{
+  "wallet": "truno",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Mid bonding curve",
+      "description": "The coin is part-way up its bonding curve: progress between 25% and 95% (not dead, not already graduated).",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    return p is not None and 0.25 <= p <= 0.95",
+      "points": 3
+    },
+    {
+      "name": "Heavy buying in last 30s",
+      "description": "At least 15 SOL of buys landed in the last 30 seconds.",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 15",
+      "points": 2
+    },
+    {
+      "name": "Very heavy buying in last 30s",
+      "description": "At least 40 SOL of buys landed in the last 30 seconds.",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 40",
+      "points": 1
+    },
+    {
+      "name": "Real holder base",
+      "description": "At least 10 wallets already hold the coin.",
+      "code": "def rule(row):\n    h = row.get('holders')\n    return h is not None and h >= 10",
+      "points": 2
+    },
+    {
+      "name": "Crowd of buyers",
+      "description": "At least 30 distinct wallets have bought it so far.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers')\n    return b is not None and b >= 30",
+      "points": 1
+    },
+    {
+      "name": "Healthy market cap",
+      "description": "Market cap between 40 and 250 SOL: pumped off the launch floor but not graduated.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    return m is not None and 40 <= m <= 250",
+      "points": 1
+    },
+    {
+      "name": "Not a mayhem coin",
+      "description": "Launched without mayhem mode.",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem')",
+      "points": 1
+    },
+    {
+      "name": "Third-party launch tool",
+      "description": "Launched through a third-party tool (j7tracker, uxento, rapidlaunch and similar), not pump.fun's own site (ipfs.io).",
+      "code": "def rule(row):\n    h = row.get('coin_launch_host')\n    return h is not None and h != '' and h != 'ipfs.io'",
+      "points": 1
+    },
+    {
+      "name": "Links a tweet",
+      "description": "Its Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "Known wallet already in",
+      "description": "A wallet from the known list (cented, decu, 9qz7, fhbh_copybot and others) bought before the moment.",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    return n is not None and str(n).strip() != ''",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Mid bonding curve",
+      "description": "The coin is part-way up its bonding curve: progress between 25% and 95% (not dead, not already graduated).",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    return p is not None and 0.25 <= p <= 0.95",
+      "points": 3
+    },
+    {
+      "name": "Heavy buying in last 30s",
+      "description": "At least 15 SOL of buys landed in the last 30 seconds.",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 15",
+      "points": 2
+    },
+    {
+      "name": "Very heavy buying in last 30s",
+      "description": "At least 40 SOL of buys landed in the last 30 seconds.",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 40",
+      "points": 1
+    },
+    {
+      "name": "Real holder base",
+      "description": "At least 10 wallets already hold the coin.",
+      "code": "def rule(row):\n    h = row.get('holders')\n    return h is not None and h >= 10",
+      "points": 2
+    },
+    {
+      "name": "Crowd of buyers",
+      "description": "At least 30 distinct wallets have bought it so far.",
+      "code": "def rule(row):\n    b = row.get('tape_buyers')\n    return b is not None and b >= 30",
+      "points": 1
+    },
+    {
+      "name": "Healthy market cap",
+      "description": "Market cap between 40 and 250 SOL: pumped off the launch floor but not graduated.",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    return m is not None and 40 <= m <= 250",
+      "points": 1
+    },
+    {
+      "name": "Not a mayhem coin",
+      "description": "Launched without mayhem mode.",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem')",
+      "points": 1
+    },
+    {
+      "name": "Third-party launch tool",
+      "description": "Launched through a third-party tool (j7tracker, uxento, rapidlaunch and similar), not pump.fun's own site (ipfs.io).",
+      "code": "def rule(row):\n    h = row.get('coin_launch_host')\n    return h is not None and h != '' and h != 'ipfs.io'",
+      "points": 1
+    },
+    {
+      "name": "Links a tweet",
+      "description": "Its Twitter link points to a specific tweet.",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind') == 'tweet'",
+      "points": 1
+    },
+    {
+      "name": "Known wallet already in",
+      "description": "A wallet from the known list (cented, decu, 9qz7, fhbh_copybot and others) bought before the moment.",
+      "code": "def rule(row):\n    n = row.get('who_known_names')\n    return n is not None and str(n).strip() != ''",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 10.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "final_thresholds": {
+    "buy_at": 10.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "dropped_signs": {}
+}

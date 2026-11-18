@@ -1,0 +1,166 @@
+{
+  "wallet": "cented",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "very_young",
+      "description": "Coin is at most 10 seconds old at the moment (it buys brand-new pairs right after launch)",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    return a is not None and a <= 10",
+      "points": 2
+    },
+    {
+      "name": "young_ok",
+      "description": "Coin is at most 30 seconds old (weaker version of the youth sign)",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    return a is not None and a <= 30",
+      "points": 1
+    },
+    {
+      "name": "heavy_recent_buying",
+      "description": "At least 5 SOL of buys in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 5",
+      "points": 2
+    },
+    {
+      "name": "burst_last_5s",
+      "description": "At least 2 SOL of buys in the last 5 seconds (live momentum right now)",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_5s')\n    return v is not None and v >= 2",
+      "points": 1
+    },
+    {
+      "name": "mcap_holding_gains",
+      "description": "Market cap between 35 and 200 SOL: early buying has pushed it up and it has not been dumped back to launch level",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    return m is not None and 35 <= m <= 200",
+      "points": 2
+    },
+    {
+      "name": "curve_mid",
+      "description": "Bonding curve between 15% and 80% filled, so the coin is neither dead nor about to graduate",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    return p is not None and 0.15 <= p <= 0.8",
+      "points": 1
+    },
+    {
+      "name": "many_holders",
+      "description": "At least 8 holders and at least 10 distinct buyers",
+      "code": "def rule(row):\n    h = row.get('holders') or 0\n    b = row.get('tape_buyers') or 0\n    return h >= 8 and b >= 10",
+      "points": 1
+    },
+    {
+      "name": "sniped_launch",
+      "description": "At least 2 snipers in the launch block, or at least 5 buys in the first 5 seconds",
+      "code": "def rule(row):\n    s = row.get('launch_snipers') or 0\n    b = row.get('launch_buys_5s') or 0\n    return s >= 2 or b >= 5",
+      "points": 1
+    },
+    {
+      "name": "not_mayhem",
+      "description": "Not a mayhem-mode coin; mayhem coins are almost never bought",
+      "code": "def rule(row):\n    m = row.get('coin_mayhem')\n    return not (m is True or str(m).lower() == 'true')",
+      "points": 1
+    },
+    {
+      "name": "not_dumped",
+      "description": "Price has not fallen more than 30% from its high",
+      "code": "def rule(row):\n    d = row.get('tape_drawdown_from_max')\n    c = row.get('tape_change_30s')\n    if d is not None and d > 0.3:\n        return False\n    if c is not None and c < -0.3:\n        return False\n    return True",
+      "points": 1
+    },
+    {
+      "name": "copybot_in",
+      "description": "A known copy-trading wallet (fhbh_copybot or 9qz7) has already bought",
+      "code": "def rule(row):\n    n = str(row.get('who_known_names') or '')\n    return ('fhbh' in n) or ('9qz7' in n)",
+      "points": 1
+    },
+    {
+      "name": "active_now",
+      "description": "The last trade was at most 2 seconds ago",
+      "code": "def rule(row):\n    s = row.get('tape_secs_since_last_trade')\n    return s is not None and s <= 2",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "very_young",
+      "description": "Coin is at most 10 seconds old at the moment (it buys brand-new pairs right after launch)",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    return a is not None and a <= 10",
+      "points": 2
+    },
+    {
+      "name": "young_ok",
+      "description": "Coin is at most 30 seconds old (weaker version of the youth sign)",
+      "code": "def rule(row):\n    a = row.get('coin_age_s')\n    return a is not None and a <= 30",
+      "points": 1
+    },
+    {
+      "name": "heavy_recent_buying",
+      "description": "At least 5 SOL of buys in the last 30 seconds",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_30s')\n    return v is not None and v >= 5",
+      "points": 2
+    },
+    {
+      "name": "burst_last_5s",
+      "description": "At least 2 SOL of buys in the last 5 seconds (live momentum right now)",
+      "code": "def rule(row):\n    v = row.get('tape_sol_in_5s')\n    return v is not None and v >= 2",
+      "points": 1
+    },
+    {
+      "name": "mcap_holding_gains",
+      "description": "Market cap between 35 and 200 SOL: early buying has pushed it up and it has not been dumped back to launch level",
+      "code": "def rule(row):\n    m = row.get('tape_mcap_sol')\n    return m is not None and 35 <= m <= 200",
+      "points": 2
+    },
+    {
+      "name": "curve_mid",
+      "description": "Bonding curve between 15% and 80% filled, so the coin is neither dead nor about to graduate",
+      "code": "def rule(row):\n    p = row.get('tape_curve_progress')\n    return p is not None and 0.15 <= p <= 0.8",
+      "points": 1
+    },
+    {
+      "name": "many_holders",
+      "description": "At least 8 holders and at least 10 distinct buyers",
+      "code": "def rule(row):\n    h = row.get('holders') or 0\n    b = row.get('tape_buyers') or 0\n    return h >= 8 and b >= 10",
+      "points": 1
+    },
+    {
+      "name": "sniped_launch",
+      "description": "At least 2 snipers in the launch block, or at least 5 buys in the first 5 seconds",
+      "code": "def rule(row):\n    s = row.get('launch_snipers') or 0\n    b = row.get('launch_buys_5s') or 0\n    return s >= 2 or b >= 5",
+      "points": 1
+    },
+    {
+      "name": "not_mayhem",
+      "description": "Not a mayhem-mode coin; mayhem coins are almost never bought",
+      "code": "def rule(row):\n    m = row.get('coin_mayhem')\n    return not (m is True or str(m).lower() == 'true')",
+      "points": 1
+    },
+    {
+      "name": "not_dumped",
+      "description": "Price has not fallen more than 30% from its high",
+      "code": "def rule(row):\n    d = row.get('tape_drawdown_from_max')\n    c = row.get('tape_change_30s')\n    if d is not None and d > 0.3:\n        return False\n    if c is not None and c < -0.3:\n        return False\n    return True",
+      "points": 1
+    },
+    {
+      "name": "copybot_in",
+      "description": "A known copy-trading wallet (fhbh_copybot or 9qz7) has already bought",
+      "code": "def rule(row):\n    n = str(row.get('who_known_names') or '')\n    return ('fhbh' in n) or ('9qz7' in n)",
+      "points": 1
+    },
+    {
+      "name": "active_now",
+      "description": "The last trade was at most 2 seconds ago",
+      "code": "def rule(row):\n    s = row.get('tape_secs_since_last_trade')\n    return s is not None and s <= 2",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 13.0,
+    "pick_at": 5.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "final_thresholds": {
+    "buy_at": 13.0,
+    "pick_at": 5.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "dropped_signs": {}
+}

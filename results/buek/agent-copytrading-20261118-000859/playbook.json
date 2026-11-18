@@ -1,0 +1,223 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in"
+  },
+  "features": [
+    {
+      "name": "burst_share",
+      "code": "def feature(row):\n    a=row.get('tape_sol_in_5s') or 0\n    b=row.get('tape_sol_in_30s') or 0\n    if b<=0: return 0\n    return a/b",
+      "description": "share of the last 30s buying that came in the last 5s"
+    },
+    {
+      "name": "at_high",
+      "code": "def feature(row):\n    d=row.get('tape_drawdown_from_max')\n    return d is not None and d>=-0.02",
+      "description": "price within 2% of its high"
+    },
+    {
+      "name": "familiar",
+      "code": "def feature(row):\n    c=row.get('creator_coins_bought_before') or 0\n    t=row.get('info_tweet_author_bought_before') or 0\n    return c>=1 or t>=1",
+      "description": "it bought this creator or this tweet author before"
+    }
+  ],
+  "rules": [
+    {
+      "name": "hot_5s",
+      "description": "1.5+ SOL bought in the last 5 seconds",
+      "code": "def rule(row):\n    v=row.get('tape_sol_in_5s')\n    return v is not None and v>=1.5",
+      "points": 2
+    },
+    {
+      "name": "trade_now",
+      "description": "traded in the same second",
+      "code": "def rule(row):\n    v=row.get('tape_secs_since_last_trade')\n    return v is not None and v<1",
+      "points": 2
+    },
+    {
+      "name": "creator_proven",
+      "description": "bought this creator before, or creator had 20+ coins hit 5x",
+      "code": "def rule(row):\n    v=row.get('creator_coins_bought_before') or 0\n    h=row.get('creator_prior_hit_5x') or 0\n    return v>=1 or h>=20",
+      "points": 1
+    },
+    {
+      "name": "no_mayhem",
+      "description": "not mayhem mode",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem')",
+      "points": 1
+    },
+    {
+      "name": "non_sol",
+      "description": "priced in a token other than SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    return q is not None and q!='SOL'",
+      "points": 2
+    },
+    {
+      "name": "burst",
+      "description": "half of last 30s buying came in last 5s",
+      "code": "def rule(row):\n    v=row.get('burst_share')\n    return v is not None and v>=0.5",
+      "points": 1
+    },
+    {
+      "name": "curve_30",
+      "description": "curve 30%+ along",
+      "code": "def rule(row):\n    v=row.get('tape_curve_progress')\n    return v is not None and v>=0.3",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "hot_5s": {
+          "says_yes": 8787,
+          "of_which_bought": 4062,
+          "precision": 0.4623,
+          "recall": 0.9746,
+          "lift": 5.0103
+        },
+        "trade_now": {
+          "says_yes": 10564,
+          "of_which_bought": 4029,
+          "precision": 0.3814,
+          "recall": 0.9667,
+          "lift": 4.1336
+        },
+        "creator_proven": {
+          "says_yes": 12969,
+          "of_which_bought": 2777,
+          "precision": 0.2141,
+          "recall": 0.6663,
+          "lift": 2.3208
+        },
+        "no_mayhem": {
+          "says_yes": 33691,
+          "of_which_bought": 4158,
+          "precision": 0.1234,
+          "recall": 0.9976,
+          "lift": 1.3376
+        },
+        "non_sol": {
+          "says_yes": 8087,
+          "of_which_bought": 1908,
+          "precision": 0.2359,
+          "recall": 0.4578,
+          "lift": 2.5571
+        },
+        "burst": {
+          "says_yes": 7589,
+          "of_which_bought": 2174,
+          "precision": 0.2865,
+          "recall": 0.5216,
+          "lift": 3.1048
+        },
+        "curve_30": {
+          "says_yes": 7960,
+          "of_which_bought": 3378,
+          "precision": 0.4244,
+          "recall": 0.8105,
+          "lift": 4.5995
+        }
+      },
+      "playbook": {
+        "says_yes": 4912,
+        "of_which_bought": 3501,
+        "precision": 0.7127,
+        "recall": 0.84,
+        "lift": 7.7249,
+        "f1": 0.7711,
+        "unexplained_buys": 0.16
+      },
+      "rows": 45174,
+      "buys": 4168,
+      "one_pick": {
+        "says_yes": 4168,
+        "of_which_bought": 3717,
+        "precision": 0.8918,
+        "recall": 0.8918,
+        "lift": 9.6655,
+        "f1": 0.8918,
+        "unexplained_buys": 0.1082
+      }
+    },
+    "holdout": {
+      "rules": {
+        "hot_5s": {
+          "says_yes": 5752,
+          "of_which_bought": 2870,
+          "precision": 0.499,
+          "recall": 0.9667,
+          "lift": 5.4719
+        },
+        "trade_now": {
+          "says_yes": 7201,
+          "of_which_bought": 2879,
+          "precision": 0.3998,
+          "recall": 0.9697,
+          "lift": 4.3845
+        },
+        "creator_proven": {
+          "says_yes": 8929,
+          "of_which_bought": 1896,
+          "precision": 0.2123,
+          "recall": 0.6386,
+          "lift": 2.3287
+        },
+        "no_mayhem": {
+          "says_yes": 24285,
+          "of_which_bought": 2963,
+          "precision": 0.122,
+          "recall": 0.998,
+          "lift": 1.338
+        },
+        "non_sol": {
+          "says_yes": 3839,
+          "of_which_bought": 962,
+          "precision": 0.2506,
+          "recall": 0.324,
+          "lift": 2.7481
+        },
+        "burst": {
+          "says_yes": 4767,
+          "of_which_bought": 1403,
+          "precision": 0.2943,
+          "recall": 0.4725,
+          "lift": 3.2277
+        },
+        "curve_30": {
+          "says_yes": 5732,
+          "of_which_bought": 2429,
+          "precision": 0.4238,
+          "recall": 0.8181,
+          "lift": 4.6472
+        }
+      },
+      "playbook": {
+        "says_yes": 2944,
+        "of_which_bought": 2222,
+        "precision": 0.7548,
+        "recall": 0.7484,
+        "lift": 8.2771,
+        "f1": 0.7516,
+        "unexplained_buys": 0.2516
+      },
+      "rows": 32560,
+      "buys": 2969,
+      "one_pick": {
+        "says_yes": 2969,
+        "of_which_bought": 2633,
+        "precision": 0.8868,
+        "recall": 0.8868,
+        "lift": 9.7256,
+        "f1": 0.8868,
+        "unexplained_buys": 0.1132
+      }
+    },
+    "problems": {}
+  }
+}

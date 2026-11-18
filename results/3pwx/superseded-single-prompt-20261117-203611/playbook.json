@@ -1,0 +1,100 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Busy tweet coin, mid-curve",
+      "description": "Has a Twitter link (tweet, profile or community) and is not a mayhem coin. At least 50 wallets have bought and 40+ SOL has come in. The curve is 5-70% filled and market cap is under 100 SOL. In other words, a coin with real crowd interest that has not been dumped back to zero or already run away.",
+      "code": "def rule(row):\n    def f(k):\n        v = row.get(k)\n        try:\n            return float(v)\n        except (TypeError, ValueError):\n            return None\n    tw = (row.get('info_twitter_kind') or '')\n    if tw not in ('tweet', 'profile', 'community'):\n        return False\n    if str(row.get('coin_mayhem')).lower() in ('true', '1'):\n        return False\n    buyers = f('tape_buyers') or 0\n    sol = f('tape_sol_in') or 0\n    cp = f('tape_curve_progress')\n    mc = f('tape_mcap_sol')\n    if cp is None or mc is None:\n        return False\n    return buyers >= 50 and sol >= 40 and 0.05 <= cp <= 0.7 and mc < 100\n"
+    },
+    {
+      "name": "Big dev buy with a tweet",
+      "description": "Has a Twitter link and is not a mayhem coin. The creator bought 6.5+ SOL in its own launch block. At least 10 SOL has come in overall, the curve is 5-70% filled and market cap is under 100 SOL.",
+      "code": "def rule(row):\n    def f(k):\n        v = row.get(k)\n        try:\n            return float(v)\n        except (TypeError, ValueError):\n            return None\n    tw = (row.get('info_twitter_kind') or '')\n    if tw not in ('tweet', 'profile', 'community'):\n        return False\n    if str(row.get('coin_mayhem')).lower() in ('true', '1'):\n        return False\n    dev = f('launch_dev_buy_sol') or 0\n    sol = f('tape_sol_in') or 0\n    cp = f('tape_curve_progress')\n    mc = f('tape_mcap_sol')\n    if cp is None or mc is None:\n        return False\n    return dev >= 6.5 and sol >= 10 and 0.05 <= cp <= 0.7 and mc < 100\n"
+    },
+    {
+      "name": "Fresh launch from a third-party tool",
+      "description": "Launched in the last 60 seconds through googleapis storage, Vortex Deployer, Uxento or UsePaid, with a Twitter link and not mayhem. At least 5 SOL has already come in, the curve is at least 5% filled and market cap is under 100 SOL.",
+      "code": "def rule(row):\n    def f(k):\n        v = row.get(k)\n        try:\n            return float(v)\n        except (TypeError, ValueError):\n            return None\n    tw = (row.get('info_twitter_kind') or '')\n    if tw not in ('tweet', 'profile', 'community'):\n        return False\n    if str(row.get('coin_mayhem')).lower() in ('true', '1'):\n        return False\n    host = (row.get('coin_launch_host') or '').lower()\n    if not any(h in host for h in ('storage.googleapis.com', 'vortexdeployer', 'uxento', 'usepaid')):\n        return False\n    age = f('coin_age_s')\n    sol = f('tape_sol_in') or 0\n    cp = f('tape_curve_progress') or 0\n    mc = f('tape_mcap_sol')\n    if age is None or mc is None:\n        return False\n    return age <= 60 and sol >= 5 and cp >= 0.05 and mc < 100\n"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Busy tweet coin, mid-curve": {
+          "says_yes": 1632,
+          "of_which_bought": 997,
+          "precision": 0.6109,
+          "recall": 0.5766,
+          "lift": 6.6974
+        },
+        "Big dev buy with a tweet": {
+          "says_yes": 384,
+          "of_which_bought": 206,
+          "precision": 0.5365,
+          "recall": 0.1191,
+          "lift": 5.8812
+        },
+        "Fresh launch from a third-party tool": {
+          "says_yes": 459,
+          "of_which_bought": 304,
+          "precision": 0.6623,
+          "recall": 0.1758,
+          "lift": 7.2609
+        }
+      },
+      "playbook": {
+        "says_yes": 2141,
+        "of_which_bought": 1255,
+        "precision": 0.5862,
+        "recall": 0.7259,
+        "lift": 6.4262,
+        "f1": 0.6486,
+        "unexplained_buys": 0.2741
+      },
+      "rows": 18955,
+      "buys": 1729
+    },
+    "holdout": {
+      "rules": {
+        "Busy tweet coin, mid-curve": {
+          "says_yes": 563,
+          "of_which_bought": 324,
+          "precision": 0.5755,
+          "recall": 0.4836,
+          "lift": 6.3261
+        },
+        "Big dev buy with a tweet": {
+          "says_yes": 207,
+          "of_which_bought": 136,
+          "precision": 0.657,
+          "recall": 0.203,
+          "lift": 7.2222
+        },
+        "Fresh launch from a third-party tool": {
+          "says_yes": 240,
+          "of_which_bought": 187,
+          "precision": 0.7792,
+          "recall": 0.2791,
+          "lift": 8.565
+        }
+      },
+      "playbook": {
+        "says_yes": 811,
+        "of_which_bought": 486,
+        "precision": 0.5993,
+        "recall": 0.7254,
+        "lift": 6.5874,
+        "f1": 0.6563,
+        "unexplained_buys": 0.2746
+      },
+      "rows": 7365,
+      "buys": 670
+    },
+    "problems": {}
+  }
+}

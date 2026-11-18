@@ -1,0 +1,238 @@
+{
+  "wallet": "fhbh",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "non_sol",
+      "code": "def feature(row):\n    q = row.get('coin_quote')\n    return q is not None and q != 'SOL'",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "non_sol",
+      "description": "priced in a token other than SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    return q is not None and q!='SOL'",
+      "points": 3
+    },
+    {
+      "name": "last_trade_now",
+      "description": "last trade within 1 block",
+      "code": "def rule(row):\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=1",
+      "points": 2
+    },
+    {
+      "name": "big_buy_now",
+      "description": "a buy of 0.5+ SOL in the same or previous block",
+      "code": "def rule(row):\n    v=row.get('lead_big_sol'); s=row.get('lead_big_slots_before')\n    return v is not None and v>=0.5 and s is not None and s<=1",
+      "points": 2
+    },
+    {
+      "name": "same_block",
+      "description": "another buy lands in the same block just ahead (bot-only signal)",
+      "code": "def rule(row):\n    v=row.get('lead_same_block_buys')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "followed_wallet",
+      "description": "biggest recent buyer is a wallet it followed before",
+      "code": "def rule(row):\n    v=row.get('lead_big_wallet_followed')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "fresh",
+      "description": "coin 3 s old or less",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<=3",
+      "points": 1
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet (9qz7, cented, decu, truno) already bought",
+      "code": "def rule(row):\n    v=row.get('who_known_buyers')\n    return v is not None and v>=1",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "non_sol",
+      "description": "priced in a token other than SOL",
+      "code": "def rule(row):\n    q=row.get('coin_quote')\n    return q is not None and q!='SOL'",
+      "points": 3
+    },
+    {
+      "name": "last_trade_now",
+      "description": "last trade within 1 block",
+      "code": "def rule(row):\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=1",
+      "points": 2
+    },
+    {
+      "name": "big_buy_now",
+      "description": "a buy of 0.5+ SOL in the same or previous block",
+      "code": "def rule(row):\n    v=row.get('lead_big_sol'); s=row.get('lead_big_slots_before')\n    return v is not None and v>=0.5 and s is not None and s<=1",
+      "points": 2
+    },
+    {
+      "name": "same_block",
+      "description": "another buy lands in the same block just ahead (bot-only signal)",
+      "code": "def rule(row):\n    v=row.get('lead_same_block_buys')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "followed_wallet",
+      "description": "biggest recent buyer is a wallet it followed before",
+      "code": "def rule(row):\n    v=row.get('lead_big_wallet_followed')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "fresh",
+      "description": "coin 3 s old or less",
+      "code": "def rule(row):\n    v=row.get('coin_age_s')\n    return v is not None and v<=3",
+      "points": 1
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet (9qz7, cented, decu, truno) already bought",
+      "code": "def rule(row):\n    v=row.get('who_known_buyers')\n    return v is not None and v>=1",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 6.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "final_thresholds": {
+    "buy_at": 6.0,
+    "pick_at": 1.0,
+    "tie": "tape_sol_in_5s"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.8909,
+      "one_pick_f1": 0.9556
+    },
+    {
+      "each_coin_alone_f1": 0.9308,
+      "one_pick_f1": 0.9762
+    },
+    {
+      "each_coin_alone_f1": 0.9354,
+      "one_pick_f1": 0.97
+    },
+    {
+      "each_coin_alone_f1": 0.9298,
+      "one_pick_f1": 0.9795
+    },
+    {
+      "each_coin_alone_f1": 0.9305,
+      "one_pick_f1": 0.977
+    },
+    {
+      "each_coin_alone_f1": 0.9164,
+      "one_pick_f1": 0.976
+    },
+    {
+      "each_coin_alone_f1": 0.9365,
+      "one_pick_f1": 0.9787
+    },
+    {
+      "each_coin_alone_f1": 0.9365,
+      "one_pick_f1": 0.973
+    },
+    {
+      "each_coin_alone_f1": 0.9348,
+      "one_pick_f1": 0.9778
+    },
+    {
+      "each_coin_alone_f1": 0.937,
+      "one_pick_f1": 0.9778
+    },
+    {
+      "each_coin_alone_f1": 0.9369,
+      "one_pick_f1": 0.9803
+    },
+    {
+      "each_coin_alone_f1": 0.9313,
+      "one_pick_f1": 0.9812
+    },
+    {
+      "each_coin_alone_f1": 0.9369,
+      "one_pick_f1": 0.9803
+    }
+  ],
+  "suggested": {
+    "signs": [
+      {
+        "name": "lead_same_block_sol_ge_0p0005",
+        "description": "lead_same_block_sol >= 0.0005",
+        "code": "def rule(row):\n    v = row.get('lead_same_block_sol')\n    return v is not None and v >= 0.0005",
+        "points": 1
+      },
+      {
+        "name": "lead_big_sol_ge_0p23",
+        "description": "lead_big_sol >= 0.23",
+        "code": "def rule(row):\n    v = row.get('lead_big_sol')\n    return v is not None and v >= 0.23",
+        "points": 1
+      },
+      {
+        "name": "lead_prev_wallet_followed_ge_1p0",
+        "description": "lead_prev_wallet_followed >= 1",
+        "code": "def rule(row):\n    v = row.get('lead_prev_wallet_followed')\n    return v is not None and v >= 1.0",
+        "points": 1
+      },
+      {
+        "name": "lead_prev_slots_before_lt_2p0",
+        "description": "lead_prev_slots_before < 2",
+        "code": "def rule(row):\n    v = row.get('lead_prev_slots_before')\n    return v is not None and v < 2.0",
+        "points": 1
+      },
+      {
+        "name": "coin_quote_to_sol_lt_1p0",
+        "description": "coin_quote_to_sol < 1",
+        "code": "def rule(row):\n    v = row.get('coin_quote_to_sol')\n    return v is not None and v < 1.0",
+        "points": 1
+      },
+      {
+        "name": "lead_prev_sol_ge_0p37",
+        "description": "lead_prev_sol >= 0.37",
+        "code": "def rule(row):\n    v = row.get('lead_prev_sol')\n    return v is not None and v >= 0.37",
+        "points": 1
+      },
+      {
+        "name": "tape_secs_since_last_trade_lt_1p0",
+        "description": "tape_secs_since_last_trade < 1",
+        "code": "def rule(row):\n    v = row.get('tape_secs_since_last_trade')\n    return v is not None and v < 1.0",
+        "points": 1
+      },
+      {
+        "name": "waiters_failed_txs_lt_38p0",
+        "description": "waiters_failed_txs < 38",
+        "code": "def rule(row):\n    v = row.get('waiters_failed_txs')\n    return v is not None and v < 38.0",
+        "points": 1
+      },
+      {
+        "name": "info_tweet_author_bought_before_ge_0p0",
+        "description": "info_tweet_author_bought_before >= 0",
+        "code": "def rule(row):\n    v = row.get('info_tweet_author_bought_before')\n    return v is not None and v >= 0.0",
+        "points": 1
+      },
+      {
+        "name": "lead_big_slots_before_ge_0p0",
+        "description": "lead_big_slots_before >= 0",
+        "code": "def rule(row):\n    v = row.get('lead_big_slots_before')\n    return v is not None and v >= 0.0",
+        "points": 1
+      }
+    ],
+    "thresholds": {
+      "buy_at": 7.0,
+      "pick_at": 3.0,
+      "tie": "tape_sol_in_5s"
+    },
+    "validation": {
+      "each_coin_alone_f1": 0.8991,
+      "one_pick_f1": 0.9615
+    }
+  }
+}

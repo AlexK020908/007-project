@@ -1,0 +1,532 @@
+[
+  {
+    "wallet": "decu",
+    "kind": "human",
+    "columns_given": 100,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.8832,
+        "precision_at_agent_recall": 0.8130081300813008
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.8882,
+        "precision_at_agent_recall": 0.8163265306122449
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.8919,
+        "precision_at_agent_recall": 0.8183306055646481
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.897,
+        "precision_at_agent_recall": 0.8136696501220505
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.8868,
+        "precision_at_agent_recall": 0.819000819000819
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.8836666666666667,
+        "precision_at_agent_recall": 0.8136700092534515
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.8848333333333334,
+        "precision_at_agent_recall": 0.8183419178309695
+      },
+      "+ the agent's features": {
+        "picks": 0.8836666666666667,
+        "precision_at_agent_recall": 0.8136700092534515
+      },
+      "+ both": {
+        "picks": 0.8848333333333334,
+        "precision_at_agent_recall": 0.8183419178309695
+      }
+    },
+    "agent_features": []
+  },
+  {
+    "wallet": "5yrg",
+    "kind": "human",
+    "columns_given": 100,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.6307,
+        "precision_at_agent_recall": 0.47533632286995514
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.6165,
+        "precision_at_agent_recall": 0.5023696682464455
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.6449,
+        "precision_at_agent_recall": 0.4930232558139535
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.6364,
+        "precision_at_agent_recall": 0.5145631067961165
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.6903,
+        "precision_at_agent_recall": 0.4181459566074951
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.6382666666666666,
+        "precision_at_agent_recall": 0.48795822593532073
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.6354,
+        "precision_at_agent_recall": 0.4945783291046458
+      },
+      "+ the agent's features": {
+        "picks": 0.6354,
+        "precision_at_agent_recall": 0.49628262683087665
+      },
+      "+ both": {
+        "picks": 0.6344666666666666,
+        "precision_at_agent_recall": 0.4954582941078045
+      }
+    },
+    "agent_features": [
+      "holders_bin",
+      "mcap_rank_in_moment_proxy",
+      "third_party_tool"
+    ]
+  },
+  {
+    "wallet": "3pwx",
+    "kind": "human",
+    "columns_given": 100,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.8284,
+        "precision_at_agent_recall": 0.9118279569892473
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.8313,
+        "precision_at_agent_recall": 0.9098712446351931
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.8537,
+        "precision_at_agent_recall": 0.9137931034482759
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.8463,
+        "precision_at_agent_recall": 0.9197396963123644
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.8358,
+        "precision_at_agent_recall": 0.9040511727078892
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.8338333333333333,
+        "precision_at_agent_recall": 0.9144566593954804
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.8597,
+        "precision_at_agent_recall": 0.9298275425420423
+      },
+      "+ the agent's features": {
+        "picks": 0.8428,
+        "precision_at_agent_recall": 0.9298335245182622
+      },
+      "+ both": {
+        "picks": 0.8696666666666667,
+        "precision_at_agent_recall": 0.9318891977010425
+      }
+    },
+    "agent_features": [
+      "lead_in_list",
+      "creator_in_list",
+      "any_list_in_buyers"
+    ]
+  },
+  {
+    "wallet": "3vun",
+    "kind": "human",
+    "columns_given": 100,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.7196,
+        "precision_at_agent_recall": 0.6178918169209431
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.7251,
+        "precision_at_agent_recall": 0.6032498307379824
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.7287,
+        "precision_at_agent_recall": 0.6301272984441302
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.7178,
+        "precision_at_agent_recall": 0.6166089965397924
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.7425,
+        "precision_at_agent_recall": 0.5912408759124088
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.7203666666666667,
+        "precision_at_agent_recall": 0.610734378906893
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.7258,
+        "precision_at_agent_recall": 0.6115518823051344
+      },
+      "+ the agent's features": {
+        "picks": 0.7222,
+        "precision_at_agent_recall": 0.6121141455627569
+      },
+      "+ both": {
+        "picks": 0.7183,
+        "precision_at_agent_recall": 0.6122708369574597
+      }
+    },
+    "agent_features": [
+      "mcap_band",
+      "top10_band",
+      "pullback",
+      "recent_trade"
+    ]
+  },
+  {
+    "wallet": "pxgq",
+    "kind": "human",
+    "columns_given": 100,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.5424,
+        "precision_at_agent_recall": 0.6303571428571428
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.5256,
+        "precision_at_agent_recall": 0.631484794275492
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.5642,
+        "precision_at_agent_recall": 0.6685606060606061
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.5525,
+        "precision_at_agent_recall": 0.6303571428571428
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.5214,
+        "precision_at_agent_recall": 0.5101156069364162
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.5348333333333334,
+        "precision_at_agent_recall": 0.6277499276408828
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.5317333333333333,
+        "precision_at_agent_recall": 0.6210780079517823
+      },
+      "+ the agent's features": {
+        "picks": 0.5239333333333333,
+        "precision_at_agent_recall": 0.6151024584415882
+      },
+      "+ both": {
+        "picks": 0.5278333333333333,
+        "precision_at_agent_recall": 0.6132049653133529
+      }
+    },
+    "agent_features": [
+      "mcap_band",
+      "creator_buy_ratio"
+    ]
+  },
+  {
+    "wallet": "truno",
+    "kind": "human",
+    "columns_given": 100,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.8727,
+        "precision_at_agent_recall": 0.7547864506627393
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.8743,
+        "precision_at_agent_recall": 0.7498171177761521
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.8783,
+        "precision_at_agent_recall": 0.7531227038941954
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.8743,
+        "precision_at_agent_recall": 0.7536764705882353
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.8871,
+        "precision_at_agent_recall": 0.7570162481536189
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.8748333333333332,
+        "precision_at_agent_recall": 0.7505664301234463
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.8715,
+        "precision_at_agent_recall": 0.7449445294923868
+      },
+      "+ the agent's features": {
+        "picks": 0.8745666666666668,
+        "precision_at_agent_recall": 0.7487483292220358
+      },
+      "+ both": {
+        "picks": 0.8716333333333334,
+        "precision_at_agent_recall": 0.7474494170004764
+      }
+    },
+    "agent_features": [
+      "familiar",
+      "third_party_tool",
+      "holders_gain_60s"
+    ]
+  },
+  {
+    "wallet": "buek",
+    "kind": "copytrader",
+    "columns_given": 100,
+    "settings": {},
+    "columns": {
+      "the study's columns": {
+        "picks": 0.9974999999999999,
+        "precision_at_agent_recall": 0.9965780621999939
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.9975999999999999,
+        "precision_at_agent_recall": 0.9973095856810769
+      },
+      "+ the agent's features": {
+        "picks": 0.9968666666666667,
+        "precision_at_agent_recall": 0.996577883594811
+      },
+      "+ both": {
+        "picks": 0.9968666666666666,
+        "precision_at_agent_recall": 0.9966997593187005
+      }
+    },
+    "agent_features": [
+      "followed_max",
+      "big_buy_close",
+      "profile_tool_tweet",
+      "followed_close",
+      "top_leader_close"
+    ]
+  },
+  {
+    "wallet": "cented",
+    "kind": "human",
+    "columns_given": 100,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.8112,
+        "precision_at_agent_recall": 0.6831306990881459
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.812,
+        "precision_at_agent_recall": 0.6862595419847328
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.8183,
+        "precision_at_agent_recall": 0.6836501901140685
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.8191,
+        "precision_at_agent_recall": 0.6910069177555727
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.8112,
+        "precision_at_agent_recall": 0.6744186046511628
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.8099,
+        "precision_at_agent_recall": 0.6845406728478952
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.8138666666666667,
+        "precision_at_agent_recall": 0.6871650282240012
+      },
+      "+ the agent's features": {
+        "picks": 0.8114666666666667,
+        "precision_at_agent_recall": 0.6903076899239533
+      },
+      "+ both": {
+        "picks": 0.8191,
+        "precision_at_agent_recall": 0.6919396139743229
+      }
+    },
+    "agent_features": [
+      "neg_age",
+      "creator_buy_rate",
+      "tweet_fresh",
+      "lead_listed",
+      "same_block_follow"
+    ]
+  },
+  {
+    "wallet": "fhbh",
+    "kind": "copytrader",
+    "columns_given": 100,
+    "settings": {},
+    "columns": {
+      "the study's columns": {
+        "picks": 0.9923666666666667,
+        "precision_at_agent_recall": 0.9729738898626646
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.9916,
+        "precision_at_agent_recall": 0.9748285879795269
+      },
+      "+ the agent's features": {
+        "picks": 0.9916333333333333,
+        "precision_at_agent_recall": 0.9759450171821306
+      },
+      "+ both": {
+        "picks": 0.992,
+        "precision_at_agent_recall": 0.9752012284290572
+      }
+    },
+    "agent_features": [
+      "non_sol"
+    ]
+  },
+  {
+    "wallet": "9qz7",
+    "kind": "bot",
+    "columns_given": 100,
+    "settings": {},
+    "columns": {
+      "the study's columns": {
+        "picks": 0.9946,
+        "precision_at_agent_recall": 0.9952611103926894
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.9955333333333334,
+        "precision_at_agent_recall": 0.9943195193055215
+      },
+      "+ the agent's features": {
+        "picks": 0.9937333333333332,
+        "precision_at_agent_recall": 0.9943181818181818
+      },
+      "+ both": {
+        "picks": 0.9941666666666666,
+        "precision_at_agent_recall": 0.9938480550182677
+      }
+    },
+    "agent_features": [
+      "lead_is_creator",
+      "prev_is_creator",
+      "score5"
+    ]
+  },
+  {
+    "wallet": "tried",
+    "kind": "human",
+    "columns_given": 101,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.9268,
+        "precision_at_agent_recall": 0.88
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.9268,
+        "precision_at_agent_recall": 0.9166666666666666
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.9268,
+        "precision_at_agent_recall": 0.88
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.9268,
+        "precision_at_agent_recall": 0.88
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.9268,
+        "precision_at_agent_recall": 0.88
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.9268,
+        "precision_at_agent_recall": 0.9044444444444445
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.9186666666666666,
+        "precision_at_agent_recall": 0.9166666666666666
+      },
+      "+ the agent's features": {
+        "picks": 0.9268,
+        "precision_at_agent_recall": 0.9166666666666666
+      },
+      "+ both": {
+        "picks": 0.9268,
+        "precision_at_agent_recall": 0.9166666666666666
+      }
+    },
+    "agent_features": [
+      "behind_big_buy",
+      "prev_within_1_block"
+    ]
+  },
+  {
+    "wallet": "sneakky",
+    "kind": "human",
+    "columns_given": 100,
+    "settings": {
+      "the study's (300 trees, depth 4)": {
+        "picks": 0.8448,
+        "precision_at_agent_recall": 0.7101449275362319
+      },
+      "shallower (600 trees, depth 3)": {
+        "picks": 0.8276,
+        "precision_at_agent_recall": 0.6805555555555556
+      },
+      "deeper (800 trees, depth 6)": {
+        "picks": 0.8276,
+        "precision_at_agent_recall": 0.6533333333333333
+      },
+      "larger (1,500 trees, depth 5)": {
+        "picks": 0.8448,
+        "precision_at_agent_recall": 0.6805555555555556
+      },
+      "ranking objective (pairwise, 300 trees, depth 4)": {
+        "picks": 0.8621,
+        "precision_at_agent_recall": 0.765625
+      }
+    },
+    "columns": {
+      "the study's columns": {
+        "picks": 0.8390666666666666,
+        "precision_at_agent_recall": 0.6904186795491144
+      },
+      "+ launch tool and quote token": {
+        "picks": 0.8447999999999999,
+        "precision_at_agent_recall": 0.6873111199347054
+      },
+      "+ the agent's features": {
+        "picks": 0.8390666666666666,
+        "precision_at_agent_recall": 0.6904186795491144
+      },
+      "+ both": {
+        "picks": 0.8447999999999999,
+        "precision_at_agent_recall": 0.6873111199347054
+      }
+    },
+    "agent_features": []
+  }
+]

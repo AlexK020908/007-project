@@ -1,0 +1,50 @@
+{
+  "wallet": "fhbh",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "Fresh non-SOL pair in its first 2 seconds",
+      "description": "Buy a coin priced in a token other than SOL (SPCX, PUMP, xStocks and similar), without mayhem mode, while it is at most 2 seconds old, once at least 0.7 SOL has gone in (usually just the creator's launch buy). This is a sniper pattern on non-SOL launches.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if q is None or q == 'SOL':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    sol = row.get('tape_sol_in') or 0\n    return age is not None and age <= 2 and sol >= 0.7\n"
+    },
+    {
+      "name": "Non-SOL pair whose creator bought and is still holding",
+      "description": "Coin priced in a non-SOL token, not mayhem, at most 20 seconds old. The creator bought at least 0.7 SOL in its own launch block and still holds more than 1% of supply. The many skipped non-SOL coins usually had a dev who had already sold, or only a dust dev buy.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if q is None or q == 'SOL':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    if age is None or age > 20:\n        return False\n    dev = row.get('launch_dev_buy_sol') or 0\n    cs = row.get('holders_creator_share') or 0\n    return dev >= 0.7 and cs > 0.01\n"
+    },
+    {
+      "name": "Non-SOL pair already running up the curve",
+      "description": "Coin priced in a non-SOL token, not mayhem, at most 20 seconds old, with bonding-curve progress already at 30% or more and at least 8 SOL bought in. These are fast movers on non-SOL launches.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if q is None or q == 'SOL':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    if age is None or age > 20:\n        return False\n    cp = row.get('tape_curve_progress') or 0\n    sol = row.get('tape_sol_in') or 0\n    return cp >= 0.3 and sol >= 8\n"
+    },
+    {
+      "name": "Known wallets cented or decu already in",
+      "description": "Buy any young coin (at most 30 seconds old, not mayhem) where the known wallets 'cented' or 'decu' have already bought. These names show up only on coins it bought, never on coins it skipped. 9qz7 appears on both, so it is not a signal.",
+      "code": "def rule(row):\n    names = (row.get('who_known_names') or '').lower()\n    if 'cented' not in names and 'decu' not in names:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    return age is not None and age <= 30\n"
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "Fresh non-SOL pair in its first 2 seconds",
+      "description": "Buy a coin priced in a token other than SOL (SPCX, PUMP, xStocks and similar), without mayhem mode, while it is at most 2 seconds old, once at least 0.7 SOL has gone in (usually just the creator's launch buy). This is a sniper pattern on non-SOL launches.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if q is None or q == 'SOL':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    sol = row.get('tape_sol_in') or 0\n    return age is not None and age <= 2 and sol >= 0.7\n"
+    },
+    {
+      "name": "Non-SOL pair whose creator bought and is still holding",
+      "description": "Coin priced in a non-SOL token, not mayhem, at most 20 seconds old. The creator bought at least 0.7 SOL in its own launch block and still holds more than 1% of supply. The many skipped non-SOL coins usually had a dev who had already sold, or only a dust dev buy.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if q is None or q == 'SOL':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    if age is None or age > 20:\n        return False\n    dev = row.get('launch_dev_buy_sol') or 0\n    cs = row.get('holders_creator_share') or 0\n    return dev >= 0.7 and cs > 0.01\n"
+    },
+    {
+      "name": "Non-SOL pair already running up the curve",
+      "description": "Coin priced in a non-SOL token, not mayhem, at most 20 seconds old, with bonding-curve progress already at 30% or more and at least 8 SOL bought in. These are fast movers on non-SOL launches.",
+      "code": "def rule(row):\n    q = row.get('coin_quote')\n    if q is None or q == 'SOL':\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    if age is None or age > 20:\n        return False\n    cp = row.get('tape_curve_progress') or 0\n    sol = row.get('tape_sol_in') or 0\n    return cp >= 0.3 and sol >= 8\n"
+    },
+    {
+      "name": "Known wallets cented or decu already in",
+      "description": "Buy any young coin (at most 30 seconds old, not mayhem) where the known wallets 'cented' or 'decu' have already bought. These names show up only on coins it bought, never on coins it skipped. 9qz7 appears on both, so it is not a signal.",
+      "code": "def rule(row):\n    names = (row.get('who_known_names') or '').lower()\n    if 'cented' not in names and 'decu' not in names:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    age = row.get('coin_age_s')\n    return age is not None and age <= 30\n"
+    }
+  ]
+}

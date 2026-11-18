@@ -5,7 +5,7 @@ prompt, and the agent without each column group. Finished conditions are skipped
     python experiments/run_study.py [--only decu,truno] [--repeats 2] [--watch]
 
 Needs ANTHROPIC_API_KEY in .env, and the launch index (Qdrant) running for the agent's similar_launches
-tool (docs/tutorial.md); agent runs wait while either is missing. About $0.61 and 3 minutes per agent run.
+tool (docs/tutorial.md); agent runs wait while either is missing. About $1.20 and 6 minutes per agent run.
 Same as `python -m study.run_all`.
 """
 import os, sys

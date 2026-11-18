@@ -1,0 +1,119 @@
+{
+  "features": [],
+  "rules": [
+    {
+      "name": "Fresh launch with a fast crowd",
+      "description": "A non-mayhem coin no more than 12 seconds old where at least 5 wallets have already bought and the bonding curve is 15% to 80% filled (roughly 35 to 150 SOL market cap). This is the wallet's core pattern: it buys new pairs in the first seconds once real money has piled in, and does not chase coins that have already graduated.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    cp = row.get('tape_curve_progress')\n    buyers = row.get('tape_buyers') or 0\n    if age is None or cp is None:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return age <= 12 and 0.15 <= cp <= 0.8 and buyers >= 5\n"
+    },
+    {
+      "name": "Young coin with 8+ SOL in and a rising market cap",
+      "description": "A non-mayhem coin up to 15 seconds old with at least 8 SOL of buys in the last 30 seconds and a market cap of 35 to 200 SOL. This catches buys where few wallets but large amounts have come in, such as dev or sniper launches of 3 to 10 SOL.",
+      "code": "def rule(row):\n    age = row.get('coin_age_s')\n    sol30 = row.get('tape_sol_in_30s') or 0\n    mcap = row.get('tape_mcap_sol') or 0\n    if age is None:\n        return False\n    if row.get('coin_mayhem') in (True, 'True', 'true', 1):\n        return False\n    return age <= 15 and sol30 >= 8 and 35 <= mcap <= 200\n"
+    },
+    {
+      "name": "Copy-bot wallets already in",
+      "description": "A known copy-trading wallet (fhbh_copybot or 9qz7) has already bought, the coin is no more than 15 seconds old, and at least 5 SOL has come in. The wallet often lands in the same coins as these bots. Bots act on the same signal, so a person would usually see this only after the fact.",
+      "code": "def rule(row):\n    names = str(row.get('who_known_names') or '')\n    age = row.get('coin_age_s')\n    sol = row.get('tape_sol_in') or 0\n    if age is None:\n        return False\n    return ('fhbh' in names or '9qz7' in names) and age <= 15 and sol >= 5\n"
+    },
+    {
+      "name": "Right behind a wallet it often follows",
+      "description": "The buy just before, or the biggest buy in the 2 seconds before, came from a wallet this trader has followed 5 or more times, on a coin under 60 seconds old. This depends on seeing that buy in the same or the next block, which only a bot can do in time.",
+      "code": "def rule(row):\n    a = row.get('lead_prev_wallet_followed') or 0\n    b = row.get('lead_big_wallet_followed') or 0\n    age = row.get('coin_age_s')\n    if age is None:\n        return False\n    return max(a, b) >= 5 and age <= 60\n"
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "Fresh launch with a fast crowd": {
+          "says_yes": 5555,
+          "of_which_bought": 2951,
+          "precision": 0.5312,
+          "recall": 0.5583,
+          "lift": 5.7814
+        },
+        "Young coin with 8+ SOL in and a rising market cap": {
+          "says_yes": 6177,
+          "of_which_bought": 3021,
+          "precision": 0.4891,
+          "recall": 0.5715,
+          "lift": 5.3225
+        },
+        "Copy-bot wallets already in": {
+          "says_yes": 356,
+          "of_which_bought": 199,
+          "precision": 0.559,
+          "recall": 0.0376,
+          "lift": 6.0834
+        },
+        "Right behind a wallet it often follows": {
+          "says_yes": 1187,
+          "of_which_bought": 515,
+          "precision": 0.4339,
+          "recall": 0.0974,
+          "lift": 4.7217
+        }
+      },
+      "playbook": {
+        "says_yes": 7551,
+        "of_which_bought": 3396,
+        "precision": 0.4497,
+        "recall": 0.6425,
+        "lift": 4.8945,
+        "f1": 0.5291,
+        "unexplained_buys": 0.3575
+      },
+      "rows": 57527,
+      "buys": 5286
+    },
+    "holdout": {
+      "rules": {
+        "Fresh launch with a fast crowd": {
+          "says_yes": 1248,
+          "of_which_bought": 679,
+          "precision": 0.5441,
+          "recall": 0.5363,
+          "lift": 5.9684
+        },
+        "Young coin with 8+ SOL in and a rising market cap": {
+          "says_yes": 1385,
+          "of_which_bought": 709,
+          "precision": 0.5119,
+          "recall": 0.56,
+          "lift": 5.6157
+        },
+        "Copy-bot wallets already in": {
+          "says_yes": 121,
+          "of_which_bought": 68,
+          "precision": 0.562,
+          "recall": 0.0537,
+          "lift": 6.1649
+        },
+        "Right behind a wallet it often follows": {
+          "says_yes": 249,
+          "of_which_bought": 115,
+          "precision": 0.4618,
+          "recall": 0.0908,
+          "lift": 5.0665
+        }
+      },
+      "playbook": {
+        "says_yes": 1680,
+        "of_which_bought": 796,
+        "precision": 0.4738,
+        "recall": 0.6288,
+        "lift": 5.1977,
+        "f1": 0.5404,
+        "unexplained_buys": 0.3712
+      },
+      "rows": 13888,
+      "buys": 1266
+    },
+    "problems": {}
+  }
+}
