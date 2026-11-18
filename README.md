@@ -101,7 +101,7 @@ docs/
   experiments.md        follow-up analyses (what we tried, what it showed) and what to explore next
 report/                 the final report (IEEE LaTeX; compile main.tex on Overleaf)
 slides/
-  presentation.pdf      the presentation slides (16 slides)
+  presentation.pdf      the presentation slides (22 slides)
 tests/                  45 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
