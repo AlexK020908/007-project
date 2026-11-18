@@ -31,33 +31,31 @@
 \maketitle
 
 \begin{abstract}
-Every memecoin trade on the Solana blockchain is public and tied to a wallet (a pseudonymous account),
-so people copy profitable wallets without knowing why those wallets buy. We ask whether a large language
-model (LLM) agent with tools can turn a wallet's trade history into a short \emph{playbook} that a person
-can read, and we test each playbook on weeks the agent never saw. For each coin a wallet bought, our
-pipeline also describes about ten coins it could have bought at the same moment, using only information
-available before the buy. An agent built on Claude Opus 5.5 explores this table through eight tools and
-writes a checklist of up to twelve signs, each worth one to three points. Fixed code runs the signs, sets
-the score at which a coin counts as a buy, and scores the result. On twelve wallets, the playbooks
-explain almost all of a bot's or copy trader's buying (93--98\% precision, 92--94\% recall) and about two
-thirds of a human
-trader's (\MeanHeldAloneHumanAgentP\% precision, \MeanHeldAloneHumanAgentR\% recall; chance is about
-9\%). Asked for one coin per moment, as a trader buys, the human playbooks reach
-\MeanHeldPickHumanAgentP\% precision at \MeanHeldPickHumanAgentR\% recall; XGBoost, an accurate model
-that nobody can read, reaches \MeanHeldPickHumanModel\% at the same recall. Hiding who bought just before costs the copy bot 19
-points of F1 (precision and recall combined); hiding coin descriptions and links changes little. The
-agent
-beats the same model given a single prompt on \TestHeldPickAgentVsSingleWins{} of
-\TestHeldPickAgentVsSingleN{} wallets, most clearly on the bots. A simple rule learner without an LLM is
-about as accurate as the agent, so the accuracy comes from the checklist form and from testing on data;
-the LLM adds signs that no single column holds, and the explanation. On four weeks collected after the
-study the playbooks score about the same, and the agent beats the single prompt on all
-\TestLaterPickAgentVsSingleN{} wallets with enough buys. A run costs about \$\CostFull.
+Every memecoin trade on the Solana blockchain is public and tied to a wallet, so people copy profitable
+wallets without knowing why those wallets buy. We ask whether a large language model (LLM) agent with
+tools can turn a wallet's trade history into a short \emph{playbook}: a checklist a person can read,
+tested on weeks the agent never saw. For every coin a wallet bought, our pipeline also describes about ten
+coins it could have bought at that moment, using only what was known before the buy. An agent built on
+Claude Opus 5.5 explores this table through eight tools and writes up to twelve signs, each worth one to
+three points; fixed code sets the cut-offs and scores the result. On twelve wallets, the playbooks explain
+almost all of a bot's or copy trader's buying (93--98\% precision, 92--94\% recall) and about two thirds of
+a human trader's (\MeanHeldAloneHumanAgentP\% precision and \MeanHeldAloneHumanAgentR\% recall, where
+chance is about 9\%). Picking one coin per moment, as a trader does, the human playbooks reach
+\MeanHeldPickHumanAgentP\% precision; XGBoost, an accurate model nobody can read, reaches
+\MeanHeldPickHumanModel\% at the same recall. The agent beats the same model given a single prompt on
+\TestHeldPickAgentVsSingleWins{} of \TestHeldPickAgentVsSingleN{} wallets, most clearly on the bots. Yet a
+simple rule learner without an LLM is about as accurate, so the accuracy comes from the checklist form and
+from testing on data; the LLM adds signs that no single column holds, and an explanation in words. Who
+bought just before decides the bots. For people no single kind of information we had decides, and the main
+gap we see is what was trending on social media, which we could not collect. The results hold on four
+weeks collected after the study, and a run costs about \$\CostFull.
 \end{abstract}
 
 \section{Introduction}
 
-Memecoins are joke-themed crypto tokens with no product behind them; their price moves on attention.
+Memecoins are joke-themed crypto tokens with no product behind them, so their price moves on attention:
+a post on social media, a news story, the price itself starting to climb, or a well-known trader buying
+in.
 Most are launched on the Solana blockchain through pump.fun~\cite{pumpfun}, a website where anyone can
 create a coin in seconds. Tens of thousands launch every day; most stop trading within hours, and a few
 rise a hundredfold. Every trade is public and tied to a \emph{wallet}, an account known by its address
@@ -71,9 +69,7 @@ transactions or detects market manipulation~\cite{kamps2018moon,xu2019anatomy,da
 target \emph{understanding}: a playbook of a few rules a person can read, such as ``a coin made from a
 tweet by a creator this wallet has bought from before, bought while buying is still heavy'', each with
 its precision and recall on weeks the rules were not written on. Table~\ref{tab:terms} explains the
-market's terms.
-
-\textbf{Research questions.}
+market's terms. Three questions guide the study:
 \begin{itemize}
 \item \textbf{RQ1.} How much of a wallet's buying can readable rules, written by a large language model
 (LLM) agent, explain on held-out time, and how close do they come to an unreadable model on the same
@@ -89,7 +85,8 @@ outside the chain; (H2) the agent to beat the single prompt mainly because it ca
 submitting them; and (H3) copy-trading columns to matter most for copy bots and off-chain columns for
 people who trade coins launched from tweets.
 
-\textbf{Contributions.}
+No service provides the data these questions need, so most of the work went into building it and into a
+harness that keeps the test fair. Our contributions are:
 \begin{itemize}
 \item \textbf{A data pipeline} that turns a wallet address into a table of its decisions: each coin it
 bought beside coins it skipped at the same moment, built only from information available before the buy
@@ -100,16 +97,15 @@ tests every change on weeks its other tools cannot see, and a fixed judge scores
 held-out weeks (Sec.~\ref{sec:method}).
 \item \textbf{An evaluation on twelve wallets} against XGBoost (an accurate model that nobody can read),
 a single prompt, a rule learner that uses no language model, and two ablations (the agent with one group
-of columns hidden). It includes uncertainty ranges, repeated runs, tests across wallets and a second
-test on weeks collected after the study (Sec.~\ref{sec:results}), and case studies that include failures
-(Sec.~\ref{sec:cases}).
+of columns hidden), with uncertainty ranges, two runs per wallet, a second test on weeks collected after
+the study (Sec.~\ref{sec:results}), and case studies, failures included (Sec.~\ref{sec:cases}).
 \item \textbf{Follow-up analyses} of why the human playbooks stop where they do
 (Sec.~\ref{sec:followup}).
 \end{itemize}
 
 \section{Background and Related Work}
 
-\textbf{The market.} Table~\ref{tab:terms} explains the terms this report uses. In short, a new coin on
+\textbf{The market.} In short, a new coin on
 pump.fun starts cheap and its price rises with every buy. Most of the buying happens in a coin's first
 seconds or minutes, and much of it is done by bots: some buy the instant a coin is created, and some copy
 chosen wallets faster than a person could.
@@ -172,9 +168,12 @@ never computes a precision itself. The agent's data access goes through the Mode
 (MCP)~\cite{anthropic2024mcp}, which keeps it limited and auditable. Name similarity between coins
 (``metas'', bursts of coins on one theme, and ``vamps'', copies of a coin that is taking off) is a
 retrieval problem over millions of recent launches, which we serve from a vector index with time
-filters~\cite{qdrant} over text embeddings~\cite{openai2024embeddings}.
+filters~\cite{qdrant} over text embeddings~\cite{openai2024embeddings}. What none of this work provides is
+the data itself: a record of each decision a wallet made, next to the choices it passed over.
 
 \section{Data}\label{sec:data}
+Asking why a wallet bought a coin only makes sense next to the coins it passed over at that moment. We
+build that comparison from public data, and check it before any run.
 
 \subsection{Sources and window}
 Trades come from Dune~\cite{dune}, a service that publishes the chain's transactions as tables. Each
@@ -254,6 +253,9 @@ millions of failed transactions name its accounts, too many to list from a publi
 almost never reappear as skipped coins (at most four rows per wallet).
 
 \section{Method}\label{sec:method}
+With the moments built, the method has one rule: the LLM proposes and code verifies. The agent sees
+only the training weeks, and only through tools; fixed code sets the cut-offs; and a separate judge
+scores the result on weeks held out from the start (Fig.~\ref{fig:pipeline}).
 
 \begin{figure*}[t]
 \centering
@@ -289,13 +291,11 @@ of the same name embeddings), and its Python runs in a sandbox. The judge runs i
 \end{figure*}
 
 \subsection{Held-out split}
-A fixed program, the scorekeeper, holds out a random 20\% of whole weeks per wallet (days when the window
-has fewer than five weeks, hours when it has fewer than five days). The seed is fixed, so every system is
-scored on the same weeks. We hold out random weeks, not the last weeks, so that a change of strategy late
-in the window does not decide the score. One wallet's buys bunch into a few weeks, and the weeks drawn
-for it held 2 of its 142 buys; in such a case more weeks are added in the same random order until they
-hold 20\%. The held-out rows are removed before the agent's tools start and are read only by the judge
-(Fig.~\ref{fig:pipeline}).
+A fixed program, the scorekeeper, holds out a random 20\% of whole weeks per wallet (days or hours for
+the bots' shorter windows), with a fixed seed, so every system is scored on the same weeks. Random weeks
+rather than the last ones keep a late change of strategy from deciding the score. When the weeks drawn
+hold too few buys (2 of 142 for one wallet), more weeks are added in the same random order until they
+hold 20\%. The held-out rows are removed before the agent's tools start, and only the judge reads them.
 
 \subsection{XGBoost baseline}
 XGBoost~\cite{chen2016xgboost}, a gradient-boosted tree model, is our accuracy ceiling. It is trained on
@@ -359,15 +359,18 @@ We did not use it, because it gives the model file and shell access, which would
 rows.
 
 \subsection{Comparisons}\label{sec:comparisons}
+Each comparison changes how the signs are found and keeps everything else: the same cut-off code, the
+same judge and the same weeks.
+
 \textbf{Single prompt.} The same model and instructions, but no tools. The prompt contains 40 buy moments
 drawn at random from the training weeks, each with its skipped coins (about 440 rows). The model writes
-its checklist in one reply. The same code then sets the cut-offs, and the same judge scores it.
+its checklist in one reply.
 
 \textbf{Rule learner without an LLM.} To see how much of the result needs a language model at all, we
 wrote a simple rule learner. For each numeric column it picks one round threshold, such as ``10 or more
 holders''. It then adds these signs one at a time, up to ten, each time the sign that most improves how
-well the count of signs ranks the training rows. Every sign is worth one point, and the same code sets
-the cut-offs. Its checklist is also what \texttt{suggest\_checklist} gives the agent as a starting point.
+well the count of signs ranks the training rows. Every sign is worth one point. Its checklist is also
+what \texttt{suggest\_checklist} gives the agent as a starting point.
 
 \textbf{Busiest coin.} A floor for the one-pick question, with no rules at all: at each moment, take the
 coin that leads on one buying column (for example the SOL bought in the last 5~s), the column chosen on
@@ -401,6 +404,8 @@ held-out weeks are not a fully clean test of it. We therefore collected every wa
 unchanged, with XGBoost still fitted on the study's training weeks.
 
 \section{Results}\label{sec:results}
+We take the three questions in order. The test on later weeks comes after the second, since it repeats
+the same comparisons on new data.
 
 \input{tables/main}
 
@@ -430,9 +435,7 @@ So H1 holds.
 \input{tables/compare}
 
 Table~\ref{tab:compare} compares the agent with its baselines by kind of wallet;
-Fig.~\ref{fig:single} and Table~\ref{tab:comparewallets} show each wallet. The single prompt, the rule
-learner and the agent write the same kind of checklist, and the same code sets their cut-offs, so the
-systems differ only in how the signs are found.
+Fig.~\ref{fig:single} and Table~\ref{tab:comparewallets} show each wallet.
 
 \begin{figure*}[t]
 \centering
@@ -511,8 +514,7 @@ learner is again about as accurate as the agent, which is ahead on \TestLaterPic
 coin is judged alone. XGBoost stays ahead on the humans (\MeanLaterPickHumanModel\% precision at the
 agent's recall).
 
-So the playbooks keep working on new weeks, and the comparison between the systems does not depend on
-the weeks we had looked at.
+So the comparison does not depend on the weeks we had looked at.
 
 \subsection{Which information matters (RQ3)}\label{sec:rqthree}
 \input{tables/ablations}
@@ -567,17 +569,16 @@ Table~\ref{tab:cost} gives the cost per run. A run of the agent costs about \$\C
 minutes. The single prompt costs about \$\CostSingle{}, because its example rows make a long prompt, and
 it finishes in about two minutes.
 
-In total, the study's 60 Claude runs cost \$71: \$\SpendFull{} for the agent's 24 runs,
-\$\SpendNoOffchain{} and \$\SpendNoCopy{} for the two ablations, and \$\SpendSingle{} for the single
-prompt. Development, which includes earlier versions of the agent and of the single prompt, cost about
-\$82 more, so all Claude use came to about \$153. Collecting the data used about 10{,}600 Dune credits
-for the study window, \LaterCredits{} for the weeks after it and 1{,}684 for the wider comparison set of
-Sec.~\ref{sec:followup}, on a plan of 25{,}000 credits a month. Fetching the launch files takes hours
-per wallet. Collection, not the agent, is what limits scaling to more wallets.
+In total the study's 60 Claude runs cost \$71, and all Claude use, development included, about \$153.
+The data cost more effort: about 10{,}600 Dune credits for the study window, \LaterCredits{} for the
+weeks after it and 1{,}684 for the wider comparison set (Sec.~\ref{sec:followup}), on a plan of
+25{,}000 a month, and hours per wallet to fetch the launch files. Collection, not the agent, limits
+scaling to more wallets.
 
 \section{Case Studies and Error Analysis}\label{sec:cases}
-The examples come from the agent's playbooks (Appendix~A lists one per wallet). The two numbers after a
-sign are its own precision and recall on the held-out weeks, when it is used alone.
+The numbers above say how much the playbooks explain, not what they say. The cases below show both,
+including where the agent goes wrong. They come from its playbooks (Appendix~A lists one per wallet);
+the two numbers after a sign are its own precision and recall on the held-out weeks, used alone.
 
 \textbf{A copy bot (buek).} One of its two playbooks names how the bot works in four signs. The strongest,
 worth 3 points, is ``the last or the biggest recent buyer is a wallet it has followed ten or more times,
@@ -622,23 +623,17 @@ Many skipped coins also have traction, and about a quarter of these two wallets'
 early coins that look like any other. Judging each coin alone, their playbooks reach only 34--46\%
 precision. XGBoost is weakest here too.
 
-\textbf{Recurring errors.} Four kinds of error recur across playbooks:
-\begin{itemize}
-\item \textbf{Signs that most skipped coins also show.} ``Not in mayhem mode'' covers every buy of
-several wallets, but also about 70--80\% of the skipped coins. Such a sign adds a point without
-separating much.
-\item \textbf{Looking ahead.} The lists of followed wallets, and the counts of how often a wallet was
-followed, are built on the whole training period. The agent says so in its caveats.
-\item \textbf{Recall falls on new weeks.} For the humans, judging each coin alone, recall is 74\% on the
-training weeks and 64\% on the held-out weeks, while precision holds (62\% and 61\%). The cut-offs are
-set on the training weeks.
-\item \textbf{Differences between runs}, which can be as large as the effects we want to measure
-(Sec.~\ref{sec:spread}).
-\end{itemize}
+\textbf{Weaknesses of the agent itself.} Two recur. Its playbooks fit the weeks it explores a little
+too well: for the humans, judging each coin alone, recall is 74\% on the training weeks and 64\% on the
+held-out weeks, while precision holds (62\% and 61\%). And two runs can strike a different balance
+between precision and recall (Sec.~\ref{sec:spread}). Two smaller habits matter less. It keeps signs
+that most skipped coins also show, such as ``not in mayhem mode'' (true of 70--80\% of them), which add
+a point without separating much. And it builds its lists of followed wallets on the whole training
+period, which flatters its scores on those weeks but not on the held-out ones; it says so in its caveats.
 
 \section{Follow-up Analyses}\label{sec:followup}
-After the main study we asked why the human playbooks stop where they do, and whether more data would
-close the gap to XGBoost. Each analysis is a script in the repository, listed with its command in
+The human playbooks stop at about two thirds, and the slow traders lower still. After the main study we
+asked why, and whether more data would close the gap to XGBoost. Each analysis is a script in the repository, listed with its command in
 \texttt{docs/experiments.md}. None uses held-out rows to make a choice.
 
 \textbf{A short playbook cannot hold what XGBoost knows.} We squeezed XGBoost into a small decision tree,
@@ -696,9 +691,8 @@ coins are easy to reject.
 \item \textbf{The recovered buys are a separate habit.} The playbooks say yes to only 19--28\% of the
 buys that came back for 5yrg and pxgq (33\% for sneakky).
 \end{itemize}
-A score depends on what it is compared with. For these traders a fairer set would draw skipped coins that
-match the bought coins' age and activity, instead of widening the pool, and the coins without a launch on
-record need launch lists from more sources.
+For these traders a fairer set would draw skipped coins that match the bought coins' age and activity,
+instead of widening the pool.
 
 \section{Limitations}
 The agent reasons only through its tools, so the data behind them sets its ceiling: even XGBoost, with
@@ -720,11 +714,10 @@ moments compare a bought coin with other coins, not with the leader buys the wal
 design cannot answer this.
 \item \textbf{Coverage.} Dune does not decode a newer Solana transaction format, so up to 7.5\% of a
 wallet's first buys are missing. Missing buys almost never appear as skipped coins, but the playbooks
-are learned from the rest. Coin details come from launch files, and from Codex when the file is gone:
-for about a quarter of skipped coins and a fifth to over half of bought coins, because the launch tools
-these wallets favour delete old files. Codex answers as of today, not as of the buy; a link we checked on
-479 coins was never newer than the launch file, but that is not proof for all. Holders are counted from
-trades, which misses transfers between wallets.
+are learned from the rest. When a launch file is gone (for a quarter of skipped coins and a fifth to
+over half of bought coins), coin details come from Codex, which answers as of today; on 479 coins we
+checked, its link was never newer than the launch file. Holders are counted from trades, which misses
+transfers between wallets.
 \item \textbf{Design.} Skipped coins are matched to the bought coin's age on one side only. For slow
 traders, a coin's age and what comes with it therefore separate bought from skipped coins partly by
 construction, and a wider pool of skipped coins does not fix this (Sec.~\ref{sec:followup}). At the other
@@ -737,8 +730,7 @@ and one of every other condition. Two wallets have only 41 and 58 held-out buys.
 days were held out, not the spread between runs. The single prompt saw one random sample of 40 moments
 per wallet. We did not test the agent's parts one by one (the validation weeks, the rule learner's
 starting point, XGBoost's view after each test), so which of them matters is known only as far as the
-rule learner shows. We looked at held-out scores during development, which is why we also test on later
-weeks, where one wallet (tried) has too few buys to count.
+rule learner shows. We looked at held-out scores during development, hence the test on later weeks.
 \item \textbf{No user study.} We did not test whether the playbooks are useful to traders (an extension in
 the proposal). We claim readability only in the sense that signs are short conditions on named columns
 with round thresholds.
@@ -768,9 +760,9 @@ single column holds, the description in words and the caveats.
 
 On which information matters: who bought just before decides the copy bot and the sniper bot, which lose
 19 and 17 points of F1 without it, and the coins' descriptions and links add little. For the humans the
-limit is the data, not the agent.
-Sixteen more sources of public information (the image and tweet the proposal listed as extensions among
-them) add nothing, and XGBoost itself picks their bought coin only \PicksHuman\% of the time.
+limit is the data, not the agent: sixteen more sources of public information add nothing, XGBoost itself
+picks their bought coin only \PicksHuman\% of the time, and the most likely missing piece, what was
+trending on social media at the moment, could not be collected.
 
 Next steps, in order: test each part of the agent alone (the validation weeks, the starting checklist,
 XGBoost's view after each test); for slow traders, draw skipped coins that match the bought coins' age
