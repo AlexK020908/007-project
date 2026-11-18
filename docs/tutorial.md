@@ -96,7 +96,7 @@ Full playbook: ...\results\tried\agent-20261117-221357\playbook.md
 Agent: 21 turns, $0.99, 297 s
 
 What the signs caught: real buys from held-out time, read from the data, not written by the model.
-(result: SOL it got back from the coin minus SOL it put in, unsold counting as nothing; each block opens on Solscan)
+(the SOL figure is its first buy; result: SOL it got back minus all the SOL it put into the coin, including later buys, unsold counting as nothing; each block opens on Solscan)
 
   flow_30s: caught 35 of 41 held-out buys
     2026-09-07 02:38  $Anthropic                     4.94 SOL  result -5.82 SOL    https://solscan.io/block/444953708

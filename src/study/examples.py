@@ -216,7 +216,8 @@ def example_lines(e):
 def text_lines(found):
     """The examples for a terminal: one line per buy, one more per wallet it followed or known traders in."""
     out = ["", "What the signs caught: real buys from held-out time, read from the data, not written by the model.",
-           "(result: SOL it got back from the coin minus SOL it put in, unsold counting as nothing; each block opens on Solscan)"]
+           "(the SOL figure is its first buy; result: SOL it got back minus all the SOL it put into the coin,",
+           " including later buys, unsold counting as nothing; each block opens on Solscan)"]
     for r in found["rules"]:
         out.append(f"\n  {r['name']}: caught {r['caught']} of {found['buys']} held-out buys")
         for e in r["examples"]:
