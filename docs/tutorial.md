@@ -164,8 +164,8 @@ named `superseded-*` are runs of earlier forms of the playbook and of the single
 
 ### 4.4 Collect and audit a new wallet
 
-1. Add it to `experiments/config.toml` (`[[wallets]]` with `name`, `kind`, `address`; a bot gets its own
-   short `start` and `end`, since it trades thousands of times a day).
+1. Add it to `experiments/config.toml` (`[[wallets]]` with `name`, `kind`, `address`; a very active wallet,
+   such as a sniper, can get its own short `start` and `end`, since Dune charges by the row).
 2. `.venv\Scripts\python -m collect.run --show-sql --wallet <name>` prints the Dune queries and spends nothing.
 3. `.venv\Scripts\python -m collect.run --wallet <name>` collects it (the shared launch list is reused).
 4. `.venv\Scripts\python -m collect.audit --wallet <name> --chain` checks it, including Dune against the

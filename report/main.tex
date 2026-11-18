@@ -105,7 +105,7 @@ the study (Sec.~\ref{sec:results}), and case studies, failures included (Sec.~\r
 
 \section{Background and Related Work}
 
-\textbf{The market.} In short, a new coin on
+\textbf{The market.} A new coin on
 pump.fun starts cheap and its price rises with every buy. Most of the buying happens in a coin's first
 seconds or minutes, and much of it is done by bots: some buy the instant a coin is created, and some copy
 chosen wallets faster than a person could.
@@ -167,8 +167,9 @@ the agent writes features and signs as Python, fixed code runs them and returns 
 never computes a precision itself. The agent's data access goes through the Model Context Protocol
 (MCP)~\cite{anthropic2024mcp}, which keeps it limited and auditable. Name similarity between coins
 (``metas'', bursts of coins on one theme, and ``vamps'', copies of a coin that is taking off) is a
-retrieval problem over millions of recent launches, which we serve from a vector index with time
-filters~\cite{qdrant} over text embeddings~\cite{openai2024embeddings}. What none of this work provides is
+retrieval problem over millions of recent launches. We compute it from text embeddings of the
+names~\cite{openai2024embeddings}, and the agent searches the same embeddings in a vector index with time
+filters~\cite{qdrant}. What none of this work provides is
 the data itself: a record of each decision a wallet made, next to the choices it passed over.
 
 \section{Data}\label{sec:data}
@@ -178,7 +179,7 @@ build that comparison from public data, and check it before any run.
 \subsection{Sources and window}
 Trades come from Dune~\cite{dune}, a service that publishes the chain's transactions as tables. Each
 coin's description, image and links come from the small file its creator publishes at launch (the launch
-file, which also shows the launch tool), with Codex~\cite{codex}, a market-data service, as a fallback
+file; the site that hosts it shows which launch tool made the coin), with Codex~\cite{codex}, a market-data service, as a fallback
 when the file is gone. A public Solana node is used only to check Dune's coverage. The window is 24
 August to 21 October 2026 (eight weeks). Launches are indexed from a week before the window: 2.6 million
 coins, each stored as an embedding of its name with plain fields beside it: its launch time, and when it
@@ -193,8 +194,9 @@ three profitable wallets from a public roster, and labelled each by type before 
 \emph{human} (a person, possibly with tools), \emph{copytrader} (buys right behind other wallets) and
 \emph{bot} (a sniper). Two wallets were excluded after collection: one bot creates the coins it buys
 (its ``decision'' is its own launch), and one human had only 63 buys and 17\% of them missing from Dune.
-Table~\ref{tab:wallets} lists the twelve that remain: nine humans, two copy traders and one bot. Bots get
-shorter windows (two weeks, four days) because they trade thousands of times a day.
+Table~\ref{tab:wallets} lists the twelve that remain: nine humans, two copy traders and one sniper bot;
+``the bots'' below means these three. Two of them buy far more often and get shorter windows: the copy
+trader fhbh, about 500 new coins a day (two weeks), and the sniper, about 1{,}000 a day (four days).
 
 \input{tables/wallets}
 
@@ -221,8 +223,8 @@ links, and the tweet's age.
 how often the wallet has followed that buyer before, known wallets already in, and bots whose failed
 transactions show they were waiting for the coin.
 \end{itemize}
-Trades in the same block are kept in their own columns. For a copy bot they are the trigger, and the
-agent is told that a person could not see them in time. What happened after the buy (profit, the coin's
+Earlier trades in the same block count too, and they also have columns of their own: for a copy bot
+they are the trigger. The agent is told that a person could not have seen them in time. What happened after the buy (profit, the coin's
 later price) is in the file but never offered as a feature.
 
 \subsection{Moments set aside}\label{sec:setaside}
@@ -231,7 +233,7 @@ the comparison, not a finding. Skipped coins come only from the launch list and 
 last minute. So a bought coin that is older than every skipped coin, has no launch on record, had no
 trade before the buy, or had been quiet for longer than any skipped coin can be told apart without
 knowing anything about the trader. We drop such moments from training and scoring and report how many
-(Table~\ref{tab:wallets}): 5--8\% for most wallets, but 29--37\% for the four slower traders (5yrg, pxgq,
+(Table~\ref{tab:wallets}): 5--8\% for most wallets (12\% for 3vun), but 29--37\% for the four slower traders (5yrg, pxgq,
 tried, sneakky), who buy older coins than this design compares. A wider pool of skipped coins brings back
 only part of them (Sec.~\ref{sec:followup}).
 
@@ -246,8 +248,8 @@ buyers of its own moment, and that no skipped coin was bought soon after;
 is empty only for skipped coins gives the answer away~\cite{kaufman2012leakage};
 \item that no single column separates bought from skipped coins almost perfectly.
 \end{itemize}
-The audit found one such leak (a creator-history count left empty for creators the wallet had never
-bought from) and the set-aside flaw above; both are fixed. It also showed that Dune lacks transactions in
+The audit found one column that was empty mostly for skipped coins (a creator-history count, left empty
+for creators the wallet had never bought from) and the set-aside flaw above; both are fixed. It also showed that Dune lacks transactions in
 a newer Solana transaction format. This removes under 4\% of first buys for nine wallets, and 5\% and
 7.5\% for two others (Table~\ref{tab:wallets}). The copy bot buek could not be checked, because tens of
 millions of failed transactions name its accounts, too many to list from a public node. Missing buys
@@ -292,8 +294,8 @@ of the same name embeddings), and its Python runs in a sandbox. The judge runs i
 \end{figure*}
 
 \subsection{Held-out split}
-A fixed program, the scorekeeper, holds out a random 20\% of whole weeks per wallet (days or hours for
-the bots' shorter windows), with a fixed seed, so every system is scored on the same weeks. Random weeks
+The judge, a fixed program, holds out a random 20\% of whole weeks per wallet (whole days for fhbh's two
+weeks, hours for the sniper's four days), with a fixed seed, so every system is scored on the same weeks. Random weeks
 rather than the last ones keep a late change of strategy from deciding the score. When the weeks drawn
 hold too few buys (2 of 142 for one wallet), more weeks are added in the same random order until they
 hold 20\%. The held-out rows are removed before the agent's tools start, and only the judge reads them.
@@ -360,8 +362,8 @@ We did not use it, because it gives the model file and shell access, which would
 rows.
 
 \subsection{Comparisons}\label{sec:comparisons}
-Each comparison changes how the signs are found and keeps everything else: the same cut-off code, the
-same judge and the same weeks.
+The same judge scores every system on the same held-out weeks, and every checklist, whoever writes it,
+gets its cut-offs from the same code.
 
 \textbf{Single prompt.} The same model and instructions, but no tools. The prompt contains 40 buy moments
 drawn at random from the training weeks, each with its skipped coins (about 440 rows). The model writes
@@ -393,7 +395,7 @@ coins are the plausible alternatives at that moment (new and still trading), not
 that day, of which a wallet buys far fewer than one in eleven.
 
 \textbf{Uncertainty.} Rows from one day share that day's market, so we resample whole held-out days
-(hours for the bot) 2{,}000 times~\cite{kunsch1989bootstrap,efron1993bootstrap} and report the middle
+(hours for the sniper) 2{,}000 times~\cite{kunsch1989bootstrap,efron1993bootstrap} and report the middle
 95\% of the results as a range. Every playbook of a wallet is scored on the same resamples, so the gap
 between two conditions has its own range. These ranges show the effect of which days were held out. They
 do not show how much two runs of the agent differ, which we report separately. Across wallets we compare
@@ -426,7 +428,8 @@ bought coin \PicksHuman\% of the time.
 
 \textbf{The humans differ a lot.} Four traders who buy fresh coins on momentum (decu, truno, cented,
 3pwx) reach 72--84\% precision and 73--83\% recall for one pick. Two slow traders who buy older coins
-(5yrg, pxgq) reach only 34--66\% and 30--59\%. XGBoost is weakest on the same two (63\% and 54\%), which
+reach far less: 66\% precision and 59\% recall for 5yrg, 34\% and 30\% for pxgq. XGBoost is weakest on the
+same two (its picks are right 63\% and 54\% of the time), which
 suggests that the shortfall is in the data, not in the agent: for these traders the reasons are not in
 the columns, and a third of their buys are set aside.
 
@@ -454,9 +457,10 @@ ordered by kind, then by the agent's one-pick F1.}
 (\TestHeldPickAgentVsSingleGap{} points, \TestHeldPickAgentVsSingleP).
 \begin{itemize}
 \item \textbf{Bots and copy traders: the loop helps a lot.} For one pick per moment the agent's F1 is
-98--99 and the single prompt's 74--88. What decides these wallets is a buy just ahead in the same block,
-often by a wallet they have followed before. The agent finds this with its \texttt{leaders} tool and by
-testing thresholds; 40 example moments in a prompt do not reveal it.
+98--99 and the single prompt's 74--88. What decides the copy bot buek and the sniper is a buy just ahead
+in the same block, for buek often by a wallet it has followed before; what marks fhbh's coins is the
+currency they are priced in. The agent finds such signs with its tools and by testing thresholds; 40
+example moments in a prompt do not reveal them.
 \item \textbf{Humans: the loop helps a little.} For one pick per moment the agent averages
 \MeanHeldPickHumanAgentP\% precision and \MeanHeldPickHumanAgentR\% recall, the single prompt
 \MeanHeldPickHumanSingleP\% and \MeanHeldPickHumanSingleR\%. The agent is ahead on seven of the nine
@@ -591,10 +595,9 @@ behind more than 6\% of its buys, and three of the wallets it follows most are h
 study (cented 6\%, decu and truno 4\% each). Hiding the copy-trading columns removes exactly this
 evidence (Sec.~\ref{sec:rqthree}).
 
-\textbf{A sniper bot, and a sign that scores well by construction (9qz7).} In one of its playbooks the
-bot buys in the same block as a buy of 0.5+~SOL (3 points; 95\%, 73\%) or in the coin's launch block (3
-points; 100\%, 59\%). The
-buyer it follows is often the coin's own creator. The agent warns that only a bot can see these signs in
+\textbf{A sniper bot, and a sign that scores well by construction (9qz7).} One of its playbooks gives 3
+points each for buying in the same block as a buy of 0.5+~SOL (95\%, 73\%) and for buying in the coin's
+launch block (100\%, 59\%). The buyer it follows is often the coin's own creator. The agent warns that only a bot can see these signs in
 time, and that skipped coins tend to be older, so its age signs ``partly mean younger''. The launch-block
 sign does score well partly because of our design: a buy at launch is compared with skipped coins up to
 30~s old, and only about 0.1\% of those are still in their first block.
@@ -604,9 +607,10 @@ that 3pwx buys right behind, usually in the same block, and made ``one of these 
 30~s'' a 3-point sign, with 100\% precision and 39\% recall on the held-out weeks. No single column holds
 this sign, so the rule learner cannot find it: its one-pick F1 for 3pwx is 64, the agent's 75. The rest
 of 3pwx's buying fits a person: coins linked to a fresh tweet, made with a launch tool, with heavy
-volume and a market cap of 30--60~SOL. The agent adds its own caveats. The eight wallets never appear
-among the skipped coins, so they may belong to the same operator, and the list was built on the training
-weeks, so it can go stale. The agent also describes truno and cented as bots. Our type labels are
+volume and a market cap of 30--60~SOL. The agent adds its own caveats. None of the eight bought any of
+the skipped coins in the 30~s before the moment, a pattern so clean that they may be wallets of the same
+operator, and the list was built on the training weeks, so it can go stale. The agent also calls truno a
+bot. Our type labels are
 therefore a guess that a playbook can contradict.
 
 \textbf{Momentum traders (decu, truno, cented).} Their checklists agree on a profile. The coin links to a
@@ -663,12 +667,12 @@ earlier coin used the same image), the kind of website and the age of its domain
 DexScreener, a price-chart site.
 \end{itemize}
 We gave each set to XGBoost and read its precision where it finds about two thirds of each trader's
-buys. None raises that precision by a point on the humans, alone or together (all sets that cover the
+buys. None raises the humans' average precision by a point, alone or together (all sets that cover the
 whole window: 70.9\% to 70.8\%, three seeds), and the shuffled-label test stays at chance for every set.
 Many of these columns do separate bought from skipped coins on their own, but XGBoost already sees the
 same thing in the coin's own trading counts. The one exception is the website: whether a coin has its
-own domain, and how recently the domain was registered, adds 1.4 to 3.8 points for the three slow
-traders and nothing for the others. We could not collect Telegram call channels, and pump.fun's comments
+own domain, and how recently the domain was registered, adds 1.4 to 3.8 points for 5yrg, pxgq and 3vun
+and little or nothing for the others. We could not collect Telegram call channels, and pump.fun's comments
 and livestreams cannot be read by scripts. So the unexplained third of human buys is not in the public
 data we could collect.
 
@@ -726,7 +730,8 @@ end, a launch snipe's skipped coins are almost never in their own launch block, 
 block'' scores well for the sniper bot partly by construction (Sec.~\ref{sec:cases}). The one-pick
 question compares a coin only with about ten comparable coins, at a moment when the wallet did buy; it
 does not say when a wallet buys at all.
-\item \textbf{Evaluation.} Two held-out weeks per wallet, one split, one model, two runs of the agent
+\item \textbf{Evaluation.} Two held-out weeks for most wallets (three days for fhbh, 19 hours for the
+sniper), one split, one model, two runs of the agent
 and one of every other condition. Two wallets have only 41 and 58 held-out buys. The ranges cover which
 days were held out, not the spread between runs. The single prompt saw one random sample of 40 moments
 per wallet. We did not test the agent's parts one by one (the validation weeks, the rule learner's

@@ -112,7 +112,7 @@ the moment, and gave it to XGBoost. Precision at the agent's recall, human walle
 
 | Set | Without → with | Note |
 |---|---|---|
-| `website` (own site, domain age) | 70.9 → 71.8 | 9 wallets, 3 seeds; +1.4 to +3.8 on the three slow traders (5yrg, pxgq, 3vun), nothing on the fast ones |
+| `website` (own site, domain age) | 70.9 → 71.8 | 9 wallets, 3 seeds; +1.4 to +3.8 on 5yrg, pxgq and 3vun, little or nothing on the others |
 | `price_path` (the last 1–5 min of trading) | 70.9 → 71.6 | 3 seeds; up on 7 of 9 wallets |
 | `fresh` (recent buyers' wallets under a day old) | 70.8 → 71.1 | |
 | `dev_sold` | 70.8 → 70.9 | |
