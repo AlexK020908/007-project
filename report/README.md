@@ -2,6 +2,8 @@
 
 IEEE conference format (`IEEEtran`), as the course recommends.
 
+`report.pdf` is the compiled report, as submitted. Recompile and replace it after any change to `main.tex`.
+
 ## Compile it
 1. On overleaf.com: New Project → Upload Project → upload a zip of this folder.
 2. Compile `main.tex` (pdfLaTeX; Overleaf runs BibTeX by itself).
