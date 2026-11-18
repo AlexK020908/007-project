@@ -6,7 +6,7 @@ flowchart LR
         dune[(Dune: trades,<br/>launch events)] --> build
         web[(Launch files on IPFS,<br/>Codex fallback)] --> build
         embed[Name embeddings<br/>text-embedding-3-small] --> qdrant[(Qdrant index<br/>2.6M launches)]
-        qdrant --> build
+        embed --> build
         build["build: one moment per first buy<br/>bought coin + ~10 skipped,<br/>~100 columns, pre-buy only"] --> final[(data/final/&lt;wallet&gt;.csv)]
         final --> audit[audit: chain coverage,<br/>leaks, structure]
     end

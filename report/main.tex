@@ -182,7 +182,10 @@ coin's description, image and links come from the small file its creator publish
 file, which also shows the launch tool), with Codex~\cite{codex}, a market-data service, as a fallback
 when the file is gone. A public Solana node is used only to check Dune's coverage. The window is 24
 August to 21 October 2026 (eight weeks). Launches are indexed from a week before the window: 2.6 million
-coins, each with an embedding of its name and the times it took off and graduated.
+coins, each with an embedding of its name and the times it took off and graduated. The pipeline stores
+one table of moments per wallet, a list of the wallets it buys right behind, and the launch list with
+its name embeddings. The same embeddings are loaded into a Qdrant index~\cite{qdrant}, which the agent
+searches through one of its tools (Table~\ref{tab:tools}).
 
 \subsection{Wallets}
 We selected wallets with Dune queries for consistent weekly activity and at least 100 first buys, plus
@@ -210,7 +213,7 @@ The columns fall into nine groups:
 \item \textbf{Holders:} how many there are and how concentrated they are.
 \item \textbf{The launch:} its first seconds, including snipers and the creator's own buy.
 \item \textbf{The creator:} how its earlier coins did.
-\item \textbf{Name similarity:} metas and vamps, from the vector index.
+\item \textbf{Name similarity:} metas and vamps, from the name embeddings.
 \item \textbf{The wallet's history} with this creator and with the author of the linked tweet.
 \item \textbf{Off-chain content:} the description, the image host, the Twitter, website and Telegram
 links, and the tweet's age.
@@ -264,7 +267,7 @@ almost never reappear as skipped coins (at most four rows per wallet).
 \node[box] (dune) {Dune trades\\launch events};
 \node[box, below=of dune] (web) {Launch files\\(IPFS), Codex};
 \node[fixed, right=of dune, yshift=-7mm] (build) {Build moments\\bought + 10 skipped\\about 100 columns, pre-buy};
-\node[fixed, above=of build] (qdrant) {Qdrant index\\2.6M launch names};
+\node[fixed, above=of build] (qdrant) {Name embeddings\\2.6M launches};
 \node[fixed, right=of build] (split) {Fixed split\\20\% of weeks held out};
 \node[llm, right=14mm of split, minimum width=40mm, minimum height=22mm] (agent) {\textbf{Agent} (Claude Opus 5.5)\\[2pt]compare $\cdot$ leaders $\cdot$ sample\\similar\_launches $\cdot$ add\_feature\\train\_xgb $\cdot$ suggest\_checklist $\cdot$ evaluate};
 \node[fixed, below=8mm of agent] (sandbox) {Sandbox: runs the agent's\\Python (no files, no network)};
@@ -280,8 +283,8 @@ almost never reappear as skipped coins (at most four rows per wallet).
 \draw[arr] (judge) -- (book);
 \end{tikzpicture}}
 \caption{The pipeline. Grey boxes are fixed code the agent cannot change. The agent sees only the
-training part, through eight MCP tools (one of them, \texttt{similar\_launches}, searches the Qdrant
-index), and its Python runs in a sandbox. The judge runs in a separate process after the agent submits.}
+training part, through eight MCP tools (one of them, \texttt{similar\_launches}, searches a Qdrant index
+of the same name embeddings), and its Python runs in a sandbox. The judge runs in a separate process after the agent submits.}
 \label{fig:pipeline}
 \end{figure*}
 
