@@ -181,8 +181,8 @@ coin's description, image and links come from the small file its creator publish
 file, which also shows the launch tool), with Codex~\cite{codex}, a market-data service, as a fallback
 when the file is gone. A public Solana node is used only to check Dune's coverage. The window is 24
 August to 21 October 2026 (eight weeks). Launches are indexed from a week before the window: 2.6 million
-coins, each stored as an embedding of its name, with its launch time and, as plain fields beside it, when
-it reached five times its first price and when it graduated, if it did. The pipeline stores
+coins, each stored as an embedding of its name with plain fields beside it: its launch time, and when it
+reached five times its starting price and when it graduated, if it did. The pipeline stores
 one table of moments per wallet, a list of the wallets it buys right behind, and the launch list with
 its name embeddings. The same embeddings are loaded into a Qdrant index~\cite{qdrant}, which the agent
 searches through one of its tools (Table~\ref{tab:tools}).
