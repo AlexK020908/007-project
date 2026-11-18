@@ -268,7 +268,7 @@ almost never reappear as skipped coins (at most four rows per wallet).
 \node[fixed, right=of build] (split) {Fixed split\\20\% of weeks held out};
 \node[llm, right=14mm of split, minimum width=40mm, minimum height=22mm] (agent) {\textbf{Agent} (Claude Opus 5.5)\\[2pt]compare $\cdot$ leaders $\cdot$ sample\\similar\_launches $\cdot$ add\_feature\\train\_xgb $\cdot$ suggest\_checklist $\cdot$ evaluate};
 \node[fixed, below=8mm of agent] (sandbox) {Sandbox: runs the agent's\\Python (no files, no network)};
-\node[fixed, right=of agent] (judge) {Judge\\scores the playbook\\on held-out weeks};
+\node[fixed, right=14mm of agent] (judge) {Judge\\scores the playbook\\on held-out weeks};
 \node[box, below=8mm of judge] (book) {Playbook\\signs, points, P/R};
 \draw[arr] (dune) -- (build); \draw[arr] (web) -- (build); \draw[arr] (qdrant) -- (build);
 \draw[arr] (build) -- (split);

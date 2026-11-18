@@ -210,7 +210,7 @@ def tools_table(every):
         "\\caption{The agent's eight tools, and how often each was called in %d agent runs (%s calls).}"
         % (every["runs"], f"{every['calls']:,}".replace(",", "{,}")),
         "\\label{tab:tools}", "\\small", "\\setlength{\\tabcolsep}{4pt}",
-        "\\begin{tabular}{p{0.34\\columnwidth}p{0.45\\columnwidth}r}", "\\toprule", "Tool & What it does & Calls \\\\", "\\midrule",
+        "\\begin{tabular}{p{0.385\\columnwidth}p{0.415\\columnwidth}r}", "\\toprule", "Tool & What it does & Calls \\\\", "\\midrule",
     ]
     for tool, note in sorted(TOOL_NOTES, key=lambda t: -every["per_tool"].get(t[0], 0)):
         lines.append(f"\\texttt{{{esc(tool)}}} & {note} & {every['per_tool'].get(tool, 0)} \\\\")
