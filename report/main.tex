@@ -702,6 +702,19 @@ record need launch lists from more sources.
 
 \section{Limitations}
 \begin{itemize}
+\item \textbf{No trend signal.} We cannot tell whether a coin was being talked about when a wallet bought
+it. A trader watching X sees, for example, a well-known account follow a coin's account; the agent sees only
+the buying that follows. Mentions of a coin on X before a given moment need X's full-archive search (about
+\$5{,}000 a month), and the trending lists of trading terminals (DexScreener, GMGN, Axiom) keep no history.
+We had planned a tool that shows the agent what was trending at each moment; without this data we could not
+build it. What we have is narrower: the reach of a linked tweet's author and the post's engagement, for part
+of the window, which added nothing (Sec.~\ref{sec:followup}). This may be part of the third of human buys
+that stays unexplained.
+\item \textbf{How copy traders filter.} The playbooks show whom a copy trader follows, not how it chooses
+among their buys. The copy bot buek buys right behind only 3.1\% of the big buys of the wallet it follows
+most often (231 of 7{,}405), and its own playbook lists the buys it lets pass as an open question. Our
+moments compare a bought coin with other coins, not with the leader buys the wallet did not copy, so the
+design cannot answer this.
 \item \textbf{Coverage.} Dune does not decode a newer Solana transaction format, so up to 7.5\% of a
 wallet's first buys are missing. Missing buys almost never appear as skipped coins, but the playbooks
 are learned from the rest. Coin details come from launch files, and from Codex when the file is gone:
