@@ -701,6 +701,9 @@ match the bought coins' age and activity, instead of widening the pool, and the 
 record need launch lists from more sources.
 
 \section{Limitations}
+The agent reasons only through its tools, so the data behind them sets its ceiling: even XGBoost, with
+every column, picks the humans' bought coin only \PicksHuman\% of the time. The largest gap in that data is
+social.
 \begin{itemize}
 \item \textbf{No trend signal.} We cannot tell whether a coin was being talked about when a wallet bought
 it. A trader watching X sees, for example, a well-known account follow a coin's account; the agent sees only
@@ -708,8 +711,8 @@ the buying that follows. Mentions of a coin on X before a given moment need X's 
 \$5{,}000 a month), and the trending lists of trading terminals (DexScreener, GMGN, Axiom) keep no history.
 We had planned a tool that shows the agent what was trending at each moment; without this data we could not
 build it. What we have is narrower: the reach of a linked tweet's author and the post's engagement, for part
-of the window, which added nothing (Sec.~\ref{sec:followup}). This may be part of the third of human buys
-that stays unexplained.
+of the window, which added nothing (Sec.~\ref{sec:followup}). It is the most likely place for the third of human
+buys that stays unexplained, though we could not test that.
 \item \textbf{How copy traders filter.} The playbooks show whom a copy trader follows, not how it chooses
 among their buys. The copy bot buek buys right behind only 3.1\% of the big buys of the wallet it follows
 most often (231 of 7{,}405), and its own playbook lists the buys it lets pass as an open question. Our
