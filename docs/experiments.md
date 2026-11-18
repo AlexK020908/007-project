@@ -1,61 +1,88 @@
 # Experiment log and what to explore next
 
 What we tried after the main study, what each showed, and the ideas still worth testing, ranked. Every
-number below is on held-out time, and each comes with the command that produces it. Main results:
-`results/evaluation.md` and `results/uncertainty.md`.
+number is on held-out weeks unless it says otherwise, and each comes with the command that produces it.
+Main results: `results/evaluation.md` and `results/uncertainty.md`. Every system side by side:
+`results/compare.md`.
 
-## Where the main study stands (2026-11-02)
+## Where the study stands (2026-11-17)
 
-| Wallets | XGBoost picks the bought coin | Agent precision / recall | Single prompt P / R |
-|---|---|---|---|
-| Bot (1) | 99% | 93% / 90% | 70% / 72% |
-| Copytraders (2) | 100% | 91% / 94% | 77% / 86% |
-| Humans (9) | 78% | 55% / 68% | 56% / 50% |
+One agent: Claude Opus 5.5 with eight tools. Its playbook is a checklist of up to twelve signs worth 1 to
+3 points each, and fixed code sets the two cut-offs (`docs/study_design.md`). The table gives precision /
+recall. *Each coin alone*: is this a coin the wallet buys? This is the proposal's metric. *One pick*: of
+the coins at a moment, which one does it take? *XGBoost*: its precision when it is cut at the agent's
+recall.
 
-Chance precision is about 9% (1 bought coin among ~11 per moment). The agent's recall beats the single
-prompt on 12 of 12 wallets (+16 points, p < 0.001); precision does not differ (p = 0.39). One line added
-to each playbook, one pick per moment (analysis 6), raises precision to 69% for humans (recall 57%), 98%
-for copytraders and 99% for the bot.
+| Wallets | Weeks, scored | Busiest coin (no rules) | Single prompt | Rule learner (no LLM) | Agent | XGBoost |
+|---|---|---|---|---|---|---|
+| Bot (1) | held-out, each coin alone | — | 77% / 56% | 90% / 97% | 96% / 94% | 99% |
+| Copytraders (2) | held-out, each coin alone | — | 71% / 81% | 92% / 91% | 95% / 92% | 99% |
+| Humans (9) | held-out, each coin alone | — | 57% / 61% | 60% / 61% | 61% / 64% | 72% |
+| Bot (1) | held-out, one pick | 54% / 54% | 73% / 74% | 99% / 99% | 99% / 99% | 100% |
+| Copytraders (2) | held-out, one pick | 69% / 69% | 87% / 87% | 97% / 97% | 98% / 99% | 100% |
+| Humans (9) | held-out, one pick | 52% / 53% | 66% / 66% | 70% / 68% | 70% / 69% | 83% |
+| Humans (8) | after the study, each coin alone | — | 52% / 61% | 60% / 60% | 58% / 65% | 70% |
+| Humans (8) | after the study, one pick | 50% / 51% | 60% / 61% | 67% / 66% | 69% / 68% | 80% |
+
+Chance precision is about 9% (1 bought coin among ~11 per moment). XGBoost picks the bought coin among
+the coins of its moment 99% of the time for the bot, 100% for the copytraders and 78% for the humans.
+
+- **The agent** explains the bot and the copytraders almost fully and people about two thirds. Judging
+  each coin alone, it leaves 6% of the bot's buys, 8% of the copytraders' and 36% of the humans'
+  unexplained.
+- **Against a single prompt** its F1 (precision and recall combined) is higher on 10 of 12 wallets, both
+  ways of scoring (sign test p = 0.039), and most on the bots (analysis 8).
+- **A rule learner with no language model** is about as accurate as the agent (analyses 11 and 12). The
+  accuracy comes from the playbook's form and from testing on data; the LLM adds signs that no single
+  column holds and the explanation in words.
+- **On the weeks after the study** (21 October to 15 November) the scores stay close to the held-out ones
+  and the systems keep their order (analysis 12).
+- **XGBoost stays ahead on the humans** by 11 to 13 points of precision (analysis 1).
+- **Ablations** (`results/uncertainty.md`): without the copy-trading columns the copy bot buek loses 19
+  points of F1 judging each coin alone and 10 for one pick, the sniper bot 9qz7 17 and 6, and 3pwx 10 and
+  11. Hiding descriptions and links has no consistent effect.
+- **Cost:** $1.22 and about 6 minutes a run of the agent; the study's 60 Claude runs cost $71.
 
 ## Follow-up analyses (done)
 
-### 1. Readable rules against XGBoost on the same question: readability costs ~16 points for humans
+### 1. A playbook against XGBoost on the same question: readability costs 11 points for humans
 `python -m study.rules_vs_model` → `results/rules_vs_model.md`
 
 XGBoost's usual score (pick the bought coin among ~11) answers an easier question than a playbook. Made
-to say yes/no per coin and set to the playbook's recall:
+to say yes/no per coin and set to the playbook's recall, each coin judged alone:
 
 | | Agent P | XGBoost P at the agent's recall | XGBoost recall at the agent's precision |
 |---|---|---|---|
-| Bot | 93% | 100% | 99% |
-| Copytraders | 91% | 98% | 99% |
-| Humans | 55% | 71% | 86% |
+| Bot | 96% | 99% | 98% |
+| Copytraders | 95% | 99% | 98% |
+| Humans | 61% | 72% | 81% |
 
-Bots' rules are near the model; humans' rules give up about 16 points of precision.
+The bots' checklists are within four points of the model; the humans' give up 11 points of precision.
+For one pick per moment the humans' gap is 13 points (70% against 83%, `results/compare.md`).
 
-### 2. Is 55% the ceiling for a short playbook? Yes
+### 2. Can a short list of rules hold what XGBoost knows? No
 `python -m study.distill_test` → `results/distill_test.md`
 
-XGBoost squeezed into a small decision tree of playbook size, at the agent's recall (humans, mean):
-XGBoost 71%; XGBoost as 8 rules 52%; as 16 rules 55%; 16 rules learned straight from the trades 55%;
-**the agent's 4–6 rules 55%**. However a short playbook is made, it lands near 55%: the model's extra
-accuracy is spread over many small interactions that do not fit in a few readable rules. One
-exception: 3pwx (16-rule translation 77% vs the agent's 66%).
+XGBoost squeezed into a small decision tree of playbook size, each coin judged alone at the agent's
+recall (humans, mean): XGBoost 72%; XGBoost as 8 rules 54%; as 16 rules 57%; 16 rules learned straight
+from the trades 56%; **the agent's checklists 61%**. A checklist with points holds a little more than a
+small tree: it is at or above the 16-rule translation on 8 of 9 wallets (pxgq is the exception, 34%
+against 38%). Neither comes near the model, whose extra accuracy is spread over many small interactions
+that do not fit in a dozen readable signs.
 
 ### 3. Do the playbooks buy recall by saying yes to everything? No
 `results/rules_vs_model.md` (columns *says yes*, *yes per real buy*)
 
-Humans: the playbooks say yes to 11.5% of coins when the wallets bought 9.1% (1.26 yes answers per real
-buy; saying yes to everything would give 11). Bots and copytraders: about 1.0. The agent says yes a little
-more often than the single prompt (11.5% vs 8.1% of coins for humans), which is part of its recall gain,
-at the same precision. Clearest trade: 3vun (15.8% vs 5.2% of coins; recall 74% vs 33%, precision 44% vs 57%).
-
-Pooled over all human coins: 10,181 yes answers, 5,184 right (51%), 2,396 of 7,580 buys missed. Per
-wallet: tried 69%, 3pwx 65%, decu 63%, sneakky 60%, truno 59%, cented 53%, 5yrg 47%, 3vun 43%, pxgq 30%.
+Judging each coin alone, the human playbooks say yes to 10% of coins when the wallets bought 9.1% (1.08
+yes answers per real buy; saying yes to everything would give 11). Bots and copytraders: about 1.0. Per
+human wallet it runs from 0.65 yes answers per real buy (tried) to 1.31 (5yrg).
 
 ### 4. Market-relative features: no gain (125 Dune credits)
 `python -m collect.market_rank fetch` then `build`, then `python -m study.feature_test --set market` →
 `results/feature_test_market.md`
+
+Run on 2 November and not rerun. "The agent's recall" below is the playbooks' recall on that day, about
+two thirds of each trader's buys. Today it is 64%, so a rerun gives slightly different numbers.
 
 Hypothesis (from the agent's own caveats on tried: "it seems to pick the single hottest coin"; "many false
 positives are the sibling copy it skipped"): people pick the hottest of several coins that fit their style,
@@ -75,6 +102,9 @@ rerun the agent with these columns.
 ### 5. Every other feature we could obtain: none adds a point (about 460 more Dune credits, no Anthropic spend)
 `python -m study.feature_test --set <set>` → `results/feature_test_<set>.md`; what each set holds and how it
 is built: Candidate features below
+
+Run on 2 and 3 November and not rerun: "the agent's recall" is again the playbooks' recall on those days,
+about two thirds of each trader's buys.
 
 Is the ~30% of human buying that XGBoost misses information we had not collected? We listed what a trader
 could have seen at the moment and we could still get with timestamps, on chain and off, built each as of
@@ -110,86 +140,197 @@ the moment, and gave it to XGBoost. Precision at the agent's recall, human walle
 - Combining the sets does worse than the best set alone: price_path's +0.7 disappears among 52 new
   columns, most of them noise to the model.
 
-### 6. One pick per moment: human precision 55% → 69%, free (no new runs)
-`python -m study.playbook_variants` → `results/playbook_variants.md`
+### 6. One pick per moment against each coin alone: humans 61% / 64% → 70% / 69%
+`python -m study.evaluate` → `results/evaluation.md` (both ways of scoring, per wallet)
 
-A wallet buys one coin at each moment, but the playbooks say yes to 1.26 coins per real buy (analysis 3),
-and at most one per moment can be right. One line added to every playbook: *if several coins fit, take
-the strongest rule's coin (the rule most precise in training), then the one with the most buying*, the
-buying column chosen on training time. Precision / recall on held-out time:
+A wallet buys one coin at each moment. Judged coin by coin, a checklist can say yes to several coins of
+a moment, or to none. So every playbook also answers a second question: of the coins at this moment,
+which one does the wallet take? It takes the top-scoring coin, if that coin's score reaches a second
+cut-off, which fixed code sets on the training weeks. Precision / recall on held-out weeks:
 
-| Wallets | As is | One pick | Busiest coin alone (no rules) | XGBoost, same question, same recall |
-|---|---|---|---|---|
-| Bot | 93% / 90% | 99% / 89% | 54% / 54% | 100% |
-| Copytraders | 91% / 94% | 98% / 93% | 69% / 69% | 100% |
-| Humans | 55% / 68% | 69% / 57% | 52% / 53% | 85% |
+| Wallets | Each coin alone | One pick per moment | Busiest coin of the moment, no rules |
+|---|---|---|---|
+| Bot | 96% / 94% | 99% / 99% | 54% / 54% |
+| Copytraders | 95% / 92% | 98% / 99% | 69% / 69% |
+| Humans | 61% / 64% | 70% / 69% | 52% / 53% |
 
-- Humans: precision up on all 9 wallets (+7 to +20 points), recall down 4 to 19 points. A trade, toward
-  the precision a reader of the playbook wants. Bots and copytraders: nearly free.
-- The rules carry the choice: the busiest coin alone gets 52%. Except tried, where it beats the playbook
-  on both counts (78% / 78% vs 69% / 65%), as the agent itself suspected ("it seems to pick the single
-  hottest coin").
-- Readability still costs about 15 points: XGBoost answering the same question at the same recall gets 85%.
-- Two other variants do not help: dropping rules that were weak in training (56% / 64%), and saying yes
-  only where both runs agree (60% / 61%).
-
-This changes the question from "would he buy this coin?" to "which coin did he pick, given that he bought
-one then", the question XGBoost's picks score answers. It compares a coin with the moment's other coins,
-which here are the study's sample of about ten comparable coins, not everything on the trader's screen.
-Not run: letting the agent compare coins within a moment while it writes rules, so it chooses its own
-tie-break (about $6 for one run per human wallet).
+- For eight of the nine humans the one-pick F1 is 4 to 17 points above the F1 of judging each coin
+  alone. pxgq is the exception: 32 both ways.
+- The signs do the choosing. Taking the busiest coin of each moment, with no rules, is right 52% of the
+  time for the humans (analysis 12).
+- One pick answers "which coin did he pick, given that he bought one then". It compares a coin with the
+  study's sample of about ten comparable coins, not with everything on the trader's screen, and it does
+  not say when a wallet buys at all.
 
 ### 7. A wider comparison set for the slow traders: few buys back, and an easier comparison (1,684 Dune credits)
-`experiments/config_slow_traders.toml`, then `python -m study.rescore wider --data <folder>` → `results/wider_set.md`
+`experiments/config_slow_traders.toml`, then `python -m study.rescore --data <folder>` → `results/wider_set.md`
 
 The four slow traders' study weeks collected again with skipped coins up to 3 days old (study: 1 day) and
 quiet up to 15 minutes (study: 60 s); the bought coins are the same. Playbooks scored as submitted;
-XGBoost refitted.
+XGBoost refitted. Agent P and R are for each coin judged alone.
 
-| Wallet | Set aside | New skipped coins older or quieter than any in the study | Agent P | R | Recovered buys the playbooks catch | XGBoost picks |
-|---|---|---|---|---|---|---|
-| 5yrg | 36% → 25% | 67% | 47% → 72% | 52% → 47% | 13% of 166 | 63% → 76% |
-| pxgq | 37% → 32% | 48% | 30% → 42% | 36% → 34% | 13% of 319 | 54% → 61% |
-| tried | 29% → 26% | 49% | 69% → 82% | 65% → 57% | 8% of 6 | 93% → 91% |
-| sneakky | 29% → 23% | 72% | 60% → 80% | 81% → 79% | 50% of 21 | 84% → 95% |
+| Wallet | Set aside | New skipped coins older or quieter than any in the study | Agent P | R | Agent, one pick P / R | Recovered buys the playbooks say yes to | XGBoost picks |
+|---|---|---|---|---|---|---|---|
+| 5yrg | 36% → 25% | 67% | 46% → 71% | 60% → 56% | 66% / 59% → 78% / 66% | 28% of 166 | 63% → 76% |
+| pxgq | 37% → 32% | 48% | 34% → 47% | 30% → 28% | 34% / 30% → 44% / 37% | 19% of 319 | 54% → 61% |
+| tried | 29% → 26% | 49% | 81% → 90% | 52% → 46% | 81% / 79% → 84% / 78% | 0% of 6 | 93% → 91% |
+| sneakky | 29% → 23% | 72% | 64% → 86% | 83% → 80% | 78% / 78% → 92% / 92% | 33% of 21 | 84% → 95% |
 
 - Few buys come back. What stays set aside is mostly not about the window: coins with no launch on record
   (8–12% of every wallet's buys), buys before any recorded trade (13% of pxgq's), coins older than 3 days
   (7–13% for 5yrg, sneakky, tried).
 - Precision rises, but not because the playbooks explain more: about half to two thirds of the skipped
   coins are now older or quieter than anything the study compared with, and those are easy to reject.
-- The recovered buys are a separate habit: the playbooks, written without them, catch 13% for 5yrg and pxgq.
-- Not run: the agent on this set (~$5). Its precision would be on an easier comparison and not comparable
-  with the study's. A fair set would draw skipped coins to match the bought coins' age and activity.
+- The recovered buys are a separate habit: the playbooks, written without them, say yes to 28% of 5yrg's
+  and 19% of pxgq's.
+- Not run: the agent on this set (about $5 for one run per wallet). Its precision would be on an easier
+  comparison and not comparable with the study's. A fair set would draw skipped coins to match the bought
+  coins' age and activity.
+
+### 8. The agent against a single prompt: higher F1 on 10 of 12 wallets, most on the bots (about $12)
+`python -m study.agent --wallet <name> --mode single-prompt`, then `python experiments/evaluate.py` →
+`results/uncertainty.md`
+
+The single prompt is the same model with the same instructions and no tools. It sees 40 buy moments drawn
+at random (seeded) from the training weeks, each with its skipped coins (about 440 rows), and writes the
+same kind of checklist in one reply. The same code sets its cut-offs, and the same judge scores it. The
+table at the top has both systems by kind of wallet.
+
+- F1: the agent is higher on 10 of 12 wallets, both ways of scoring (+8.7 points judging each coin alone,
+  +6.9 for one pick; sign test p = 0.039, Wilcoxon p = 0.021). Judging each coin alone, its precision is
+  higher on 8 of 12 and its recall on 9 of 12.
+- The gain is largest on the bot and the copytraders: +17 to +30 points of F1 judging each coin alone, +11
+  to +25 for one pick. The `leaders` tool shows whom they copy, which 40 moments in a prompt do not.
+- On the humans the gain is small. For one pick the agent is ahead on seven of nine; the single prompt is
+  ahead on tried and sneakky, the two wallets with the fewest held-out buys (41 and 58).
+- On the weeks after the study the agent is ahead on all 11 wallets that can be tested (analysis 12).
+
+### 9. How the agent worked: 24 turns and 17 tests a run
+`python -m study.run_audit` → `results/run_audit.md`
+
+Read from the saved tool calls of its 24 full runs:
+
+- It used 24 of its 40 turns on average (39 at most) and $1.22 of its $5 ($1.98 at most), in 6 minutes.
+- A run makes 31.5 tool calls: 16.6 tests of a checklist (`evaluate`), 5.9 `compare`, 2.7 `add_feature`,
+  2.2 `sample_examples`, and one each of `leaders`, `similar_launches`, `train_xgb` and
+  `suggest_checklist`.
+- It calls `train_xgb` once a run, as its third to sixth tool call and always before its first test.
+  After that it reads the model's view in every test, which reports where XGBoost disagrees with the
+  checklist's picks.
+- In 265 of 375 cases a test is followed at once by another test, with nothing looked at between.
+- 20 of its 53 requests for example rows ask for skipped coins only, the rows that show why a sign says
+  yes too often.
+- A submitted playbook has 9.0 signs and 2.7 added features on average.
+- Over all 48 agent runs, the ablations included, it made 1,527 tool calls, 820 of them tests.
+
+The code around the agent is checked. Tests confirm that no tool returns a held-out row or a hidden
+column, and that the validation weeks stay apart from the rows the agent explores. Stored scores come out
+the same when playbooks are scored again, and XGBoost on shuffled labels stays at chance (3% to 13%).
+
+### 10. Is XGBoost a fair ceiling? Yes
+`python -m study.model_check` → `results/model_check.md`
+
+| Check (humans) | Picks the bought coin |
+|---|---|
+| The study's settings (300 trees, depth 4) | 78.4% |
+| Shallower, deeper and larger models; a ranking objective | 78.1% to 79.6% |
+| Also given the launch tool and the quote token | 78.5% → 78.7% |
+| Also given the agent's own features | 78.5% → 78.4% |
+
+XGBoost reads about 100 numeric and yes/no columns. Names, addresses, links and the launch tool are
+text, which only the agent reads. Other settings or more columns move it by about a point at most. The
+exception is 3pwx: +3.6 points with the launch tool, the quote token and the agent's features, among them
+its list of the wallets 3pwx follows.
+
+### 11. A rule learner with no language model: about as accurate as the agent
+`python -m study.checklist` → `results/checklist.md`
+
+The simplest learner of readable rules we could write. For each numeric column it takes one round
+threshold, a *sign* such as "10 or more holders". It adds signs one at a time, up to ten, each time the
+one that most improves how the count of signs ranks the training rows. A coin's score is the number of
+signs it shows, and fixed code sets the cut-offs on the training weeks. Its checklist is also the agent's
+starting point (the `suggest_checklist` tool).
+
+Humans: 60% / 61% judging each coin alone and 70% / 68% taking one pick (the agent: 61% / 64% and 70% /
+69%). Bots and copytraders: 90–92% / 91–97% judging each coin alone, 97–99% / 97–99% taking one pick.
+
+### 12. The agent beside its baselines, on held-out weeks and on weeks after the study (about $29)
+`python experiments/run_study.py` (the agent twice per wallet), then
+`python -m study.compare --later <folder>` → `results/compare.md`
+
+The agent has four parts beyond its exploring tools:
+
+1. **A points checklist.** Up to 12 signs worth 1 to 3 points; a coin's score is their sum. Fixed code
+   sets two cut-offs: the score at which a coin counts as a buy, and the score at which the top coin of a
+   moment is taken.
+2. **Validation weeks.** About a fifth of the training data, in whole weeks, is hidden from the exploring
+   tools. Every test reports both scores, and a change is kept only if the hidden weeks improve.
+3. **A starting point to beat:** the rule learner's checklist (the `suggest_checklist` tool).
+4. **XGBoost's view after every test:** how often the model picks the bought coin where the checklist
+   was wrong, and which columns separate its wrong picks from its right ones.
+
+A run takes 24 turns and 17 tests, for $1.22 and 6 minutes. The single prompt and the rule learner write
+the same kind of checklist and the same code sets their cut-offs, so the systems differ only in how the
+signs are found. The agent's F1 against each: wallets where it is higher, mean gap in points, sign test.
+
+| Agent against | Held-out, each coin alone | Held-out, one pick | Later weeks, each coin alone | Later weeks, one pick |
+|---|---|---|---|---|
+| Single prompt | 10 of 12, +8.7, p = 0.039 | 10 of 12, +6.9, p = 0.039 | 11 of 11, +10.5, p < 0.001 | 11 of 11, +10.3, p < 0.001 |
+| Rule learner | 9 of 12, +1.7, p = 0.15 | 6 of 12, +0.3, p = 1.0 | 7 of 11, +1.5, p = 0.55 | 6 of 11, +1.5, p = 1.0 |
+
+- **The later weeks** (21 October to 15 November 2026, collected after the study for about 3,600 Dune
+  credits) are the clean test: nothing in the study had seen them, while we looked at held-out scores
+  during development. The scores stay close. Humans, one pick: 69% / 68%, against 70% / 69% on the
+  held-out weeks; each coin alone 58% / 65%, against 61% / 64%. The bot's and the copytraders' one pick
+  is right 98% of the time. The largest change is the sniper bot's recall judged coin by coin, 94% → 85%.
+  Tried is left out there (3 buys).
+- **The rule learner is about as accurate as the agent.** So the accuracy comes from the form of the
+  playbook (points that add up, cut-offs set by code, one coin per moment) and from testing on data, not
+  from the language model.
+- **What the LLM adds:** signs that no single column holds (for 3pwx, the wallets it follows, as a
+  3-point sign; one-pick F1 75 against the learner's 64), the trader described in words, and caveats.
+- **The signs do the choosing.** Taking the busiest coin of each moment, with no rules, is right 52% of
+  the time for the humans, against 70% for the agent's playbooks.
+- **Limits.** XGBoost still leads on people (83% precision at the same recall, against 70%). pxgq is
+  explained by no system (one-pick F1 32). The agent's parts were not tested one by one. On people the
+  agent loses about 6 points of F1 between its training weeks and the held-out weeks and the rule learner
+  4 to 6 (`results/compare.json`), so that fall comes from weeks that differ, and the validation weeks did
+  not remove it.
 
 ### Earlier, on decu only (before the main study; notes in the original working folder)
 - Social features (tweet text, author activity) added nothing to the model; the tweet's age and whether
   the wallet had bought from the tweet's author before did help the rules.
-- "Model picks, rules explain": XGBoost as the picker reached 78% precision at 82% recall on decu, better
-  than any of its playbooks; the rules then serve as the explanation.
+- "Model picks, rules explain": XGBoost as the picker reached 78% precision at 82% recall on decu;
+  the rules then serve as the explanation.
 - Rules as trades: coins the rules flag returned +10% mean (−37% median) 5 minutes later; decu's own picks
   among them +30% mean. His edge was selection beyond the rules, and his exits.
 
 ### Data decisions along the way (each in the report or `docs/study_design.md`)
 Set-aside rule for moments no skipped coin could resemble; held-out top-up for wallets whose buys bunch
-into a few weeks; 13 agent runs redone after the vector index was down; two wallets excluded (a creator bot;
+into a few weeks; two wallets excluded (a creator bot;
 a wallet with 63 buys and 17% missing from Dune).
+
+## Runs kept for the record
+
+`results/<wallet>/superseded-*` holds runs from development: an earlier form of the playbook (3 to 8
+yes/no rules, a coin being a yes when any rule fired) and earlier single-prompt runs. No table or figure
+reads them. `python -m study.agent --wallet <name> --version 1` still runs that form.
 
 ## What to explore next (ranked)
 
-Rank weighs what each would show for the report and presentation against its cost. Budget left on
-2026-11-02: about $8 of Anthropic credit, about 14,000 Dune credits until Nov 21.
+Rank weighs what each would show for the report and presentation against its cost. The Dune plan ends
+about Nov 23, 2026, so anything that needs new data has to be collected before then.
 
 | # | Idea | Why (evidence) | Cost | What it would show |
 |---|---|---|---|---|
-| 1 | **Agent without the `evaluate` tool** | The claim that the agent beats the single prompt *because it can test rules before submitting* is untested. `evaluate` is its second most used tool (252 calls in 48 runs) | ~$7 (12 runs) | Whether testing is what lifts recall; directly supports or refutes the main finding |
+| 1 | **Each part of the agent alone: validation weeks, the starting checklist, XGBoost's view after each test** | The rule learner is about as accurate as the agent (analysis 12), so we know the checklist form matters, not which of the agent's other parts do | ~$15 per part (12 runs) | Which part carries the gain over the single prompt, and whether the agent can beat the rule learner without its head start |
 | 2 | **Would following a playbook make money?** | The `after_` columns (price 5 min and 1 h later) are already collected; never computed for the final playbooks | free | Practical impact: whether the rules pick coins that go up, against all skipped coins and against the wallet's own picks |
-| 3 | **Cheaper models (Sonnet 5.5, Haiku 5.5)** | Cost per run is $0.61 on Opus 5.5; the course grades resource efficiency | ~$3–8 | The quality/cost trade-off: can a smaller model write rules as good? |
-| 4 | **Precision-first playbooks: done (analysis 6)** | Broad catch-all rules lower precision (3vun 43%) | free | Dropping weak rules does not help (56% / 64%); one pick per moment does: humans 55% → 69% precision, recall 68% → 57% |
+| 3 | **Cheaper models (Sonnet 5.5, Haiku 5.5)** | Cost per run is $1.22 on Opus 5.5; the course grades resource efficiency | under $15 per model (12 runs) | The quality/cost trade-off: can a smaller model write signs as good? |
+| 4 | **Precision-first playbooks: done (analyses 6 and 12)** | A wallet buys one coin at a moment; judged coin by coin, a playbook cannot use that | free | One pick per moment is part of every playbook: humans 70% / 69%, against 61% / 64% judging each coin alone |
 | 5 | **Fairer comparison for slow traders: done (analysis 7)** | 36–37% of their buys set aside; even XGBoost is weak on them (63%, 54%); skipped coins are matched by age on one side only and must have traded in the last 60 s | 1,684 Dune credits | A wider pool brings back few buys (36% → 25% set aside at best) and makes the comparison easier; matching skipped coins to the bought coins' age and activity is the next try |
-| 6 | **Candidate features, one at a time** | The human gap (about 30% of buys unexplained even by XGBoost) may be information we have not collected; 17 candidates below | from free to heavy Dune; each tested with XGBoost first | Which information, if any, explains more of human buying |
-| 7 | **Stability over time** | Strategies drift; we hold out random weeks | free for XGBoost; ~$ for the agent | Train on early weeks, test on late weeks; how fast a playbook goes stale |
-| 8 | **More runs and split seeds** | Two runs differ by up to 14 points of precision; some ablation effects are that size | ~$20–40 | Firm ablation conclusions for 3pwx, fhbh, tried |
+| 6 | **Candidate features, one at a time** | XGBoost itself picks the humans' bought coin only 78% of the time; what is missing may be information we have not collected; 17 candidates below | from free to heavy Dune; each tested with XGBoost first | Which information, if any, explains more of human buying |
+| 7 | **Stability over time: done in part (analysis 12)** | Strategies drift; we hold out random weeks | about 3,600 Dune credits | Every finished playbook scored on the four weeks after the study: scores stay close to the held-out ones. Not done: how fast a playbook goes stale over months |
+| 8 | **More runs and split seeds** | Two runs on one wallet differ by up to 8 points of F1 (3pwx); some ablation effects are that size | ~$15 per extra run of one condition on all 12 wallets | Firm ablation conclusions for 3pwx, sneakky and tried |
 | 9 | **Exit rules** | A strategy is also when it sells; for decu, the edge was in exits | larger: sell-moment features | The other half of the playbook |
 | 10 | **Sniper launch-block artifact** | The agent flagged it: only 29 of ~29,500 skipped coins were in their launch block | Dune, small | Fair comparison for snipers (the bot is already explained, so low priority) |
 | 11 | **Fill Dune's gaps from the chain** | Dune misses a newer transaction format: 5% and 7.5% of buys for tried and sneakky | RPC reads, moderate | The two roster wallets complete |
@@ -197,7 +338,8 @@ Rank weighs what each would show for the report and presentation against its cos
 
 ### Not worth it (tested, or ruled out)
 - More market-relative columns (analysis 4).
-- Longer playbooks: a 16-rule translation of XGBoost does no better than the agent's 4–6 rules (analysis 2).
+- Longer lists of separate yes/no rules: XGBoost translated into 16 rules reaches 57% precision at the
+  agent's recall, below the agent's checklists at 61% (analysis 2).
 - The trader's own state at the moment (recent profit, how busy it is): identical for every coin of a
   moment, so it cannot separate the bought coin from the skipped ones.
 - More off-chain or social columns: hiding descriptions and links changed nothing consistent, and XGBoost
@@ -210,6 +352,9 @@ The rule for every candidate: it must be **as it was at the moment** of the buy.
 use sources with timestamps. A set that is the same for every coin of a moment (time of day, the
 wallet's own state, how busy the market is) cannot separate the bought coin from the skipped ones.
 
+The statuses below are from 2 and 3 November and were not rerun: "the agent's recall" in them is the
+playbooks' recall on those days, about two thirds of each trader's buys (today 64%).
+
 ### How to test a candidate
 1. Build `data/final/<wallet>_<set>.csv` for the human wallets: `decision_id`, `coin`, then the new
    columns (see `src/collect/market_rank.py` for an example).
@@ -219,7 +364,7 @@ wallet's own state, how busy the market is) cannot separate the bought coin from
    separates bought from skipped coins. Output: `results/feature_test_<set>.md`.
 3. Only if XGBoost gains (a point or more of precision at the agent's recall, on most wallets), add the
    columns to the study (`docs/data_columns.md`, a `GROUPS` entry in `src/study/data.py`) and rerun the agent
-   on the human wallets (about $5).
+   on the human wallets (about $11).
 4. Record the result in the table below and in Follow-up analyses above.
 
 ### Off-chain, with timestamps
@@ -267,5 +412,5 @@ for the slow traders), F3 (setup), F16 (Dune), then the heavy on-chain sets (F11
 only if pump.fun allows access; F9, F10, F14, F17 last.
 
 ## Suggested order before Dec 7
-Slides first. Then 2 (free) and 1 (~$7), which strengthen the two main claims; then 3 if credit allows.
-5, 6, 9 and 12 go in the report's future work.
+Slides and the demo rehearsal first. Then 2 (free), and 1 or 3 if credit allows. 5, 6, 9 and 12 go in the
+report's future work.

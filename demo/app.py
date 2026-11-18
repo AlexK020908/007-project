@@ -18,6 +18,10 @@ import argparse, json, os, shutil, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
+# The sample wallet is also one of the study's wallets. Its demo runs go to results/demo/, so that they
+# never mix with the study's own runs of it (the evaluation reads every run under results/<wallet>/).
+if "--sample" in sys.argv and not os.environ.get("TRADER_RESULTS_DIR"):
+    os.environ["TRADER_RESULTS_DIR"] = os.path.join(ROOT, "results", "demo")
 
 from project_paths import DATA_DIR, env_value  # noqa: E402
 from study import demo, examples  # noqa: E402
@@ -98,9 +102,10 @@ def main():
     ap.add_argument("--kind", default="unknown", choices=["human", "bot", "copytrader", "unknown"])
     ap.add_argument("--name", help="a short name for its files")
     ap.add_argument("--fake", action="store_true", help="a scripted stand-in for Claude: no key, no cost")
-    ap.add_argument("--budget-usd", type=float, default=3.0, help="the agent's spending cap (a run costs about $1.20)")
+    ap.add_argument("--budget-usd", type=float, default=3.0, help="the agent's spending cap (a run on the sample wallet costs about $1)")
     ap.add_argument("--max-turns", type=int, default=40,
-                    help="the agent's turn limit; lower it (say 20) for a shorter live run")
+                    help="the agent's turn limit; a full run on the sample wallet takes about 5 minutes, "
+                         "and --max-turns 10 about 3.5")
     a = ap.parse_args()
 
     samples = json.load(open(SAMPLES, encoding="utf-8"))["wallets"]

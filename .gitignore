@@ -21,3 +21,6 @@ results/evaluate_run.log
 # Candidate-feature logs (progress lines and warnings); their numbers are in results/feature_test_*.md
 results/candidates_*.log
 results/feature_test_*.log
+
+# Demo runs on the shipped sample wallet (demo/app.py --sample)
+results/demo/

@@ -314,7 +314,9 @@ the best F1 (the harmonic mean of precision and recall). With them the playbook 
 \item \textbf{Each coin alone:} is this coin one the wallet buys? Yes, if its score reaches the first
 cut-off.
 \item \textbf{One pick per moment:} of the coins at this moment, which one does the wallet take? The
-top-scoring coin, if its score reaches the second cut-off; ties go to the coin with more recent buying.
+top-scoring coin, if its score reaches the second cut-off. Ties go to the coin with the higher value of
+one column, usually a measure of how much buying the coin has had, which the agent names or the code
+picks.
 A wallet buys one coin at a moment, so this is the question a copier asks.
 \end{itemize}
 As an example, one checklist for truno gives 3 points for a bonding curve at least 15\% full, 2 points
@@ -336,7 +338,7 @@ on. \texttt{suggest\_checklist} returns a first checklist from a simple rule lea
 \item \textbf{Add what single columns cannot say}, as features written in Python: the wallets it follows,
 the creators it returns to, words in names.
 \item \textbf{Test every change} with \texttt{evaluate}. About a fifth of the training data, in whole
-weeks, is kept as \emph{validation weeks} and hidden from every other tool. Each test reports the
+weeks, is kept as \emph{validation weeks}, whose rows no tool shows. Each test reports the
 checklist's scores on the weeks the agent explores and on the validation weeks, and the agent keeps a
 change only if the validation score improves.
 \item \textbf{Read where XGBoost disagrees.} Each test also reports how often XGBoost picks the bought

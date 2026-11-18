@@ -9,11 +9,15 @@ The agent starts this itself. To use the same tools from Claude Code, add it as 
 channel. Calls go to --log, features and rules to --state.
 """
 import argparse
+import logging
 
 from mcp.server.mcpserver import MCPServer
 
 from .tools import MAX_COMPARE, MAX_RULES, MAX_SAMPLE, Study
 from .tools2 import MAX_POINTS, Study2
+
+# The launch index's client logs every HTTP request; keep those lines off the screen during a run.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 INSTRUCTIONS = (
     "Tools for studying one crypto wallet's buying decisions on pump.fun. Each row is a moment when the "

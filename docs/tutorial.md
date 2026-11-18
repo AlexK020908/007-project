@@ -8,7 +8,7 @@ From a fresh machine to a playbook, then to the study's full results. Commands a
 | Need | For | Cost |
 |---|---|---|
 | Python 3.12 and Git | everything | free |
-| An Anthropic API key | the agent and the single prompt | about $0.61 per agent run, $1.04 per single prompt |
+| An Anthropic API key | the agent and the single prompt | about $1.22 per agent run, $1.00 per single prompt |
 | Docker Desktop | the launch index (Qdrant) behind the `similar_launches` tool | free |
 | Dune, Codex and OpenRouter keys | collecting new wallets only | Dune Plus plan (the full study used ~10,600 credits); Codex free tier; ~$1 of embeddings |
 
@@ -23,7 +23,7 @@ cd trader-strategy-agent
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .          # makes src/ importable: python -m study..., python -m collect...
-.venv\Scripts\python -m pytest                    # 38 tests, about 25 s; all should pass
+.venv\Scripts\python -m pytest                    # 45 tests, about 40 s; all should pass
 ```
 
 The tests use made-up data and the shipped sample wallet only: no keys, no network. One of them
@@ -55,51 +55,80 @@ Settings for the study (the wallets, the window, how skipped coins are sampled, 
 ### 4.1 The demo: an address in, a playbook out
 
 ```bash
-.venv\Scripts\python demo/app.py --sample --fake    # no key, no cost: a scripted stand-in for Claude
-.venv\Scripts\python demo/app.py --sample           # the real agent (ANTHROPIC_API_KEY), about 3 minutes, ~$0.60
+.venv\Scripts\python demo/app.py --sample --fake           # no key, no cost: a scripted stand-in for Claude
+.venv\Scripts\python demo/app.py --sample                  # the real agent (ANTHROPIC_API_KEY)
+.venv\Scripts\python demo/app.py --sample --max-turns 10   # a shorter live run: about 3.5 minutes, $0.60
 ```
 
-Expected output of the first (the stand-in's two rules are fixed, so the numbers are always these):
+The real agent takes about 5 minutes and $1 on this wallet (a run averages 6 minutes and $1.22 over the
+study's wallets). A demo run on the sample wallet is saved under `results/demo/tried/`, so it never mixes
+with the study's own runs of this wallet in `results/tried/`. What it prints, shortened; the playbook is from one of the study's runs on this wallet
+(`results/tried/agent-20261117-221357`), and a new run writes its own signs, so its numbers will differ:
 
 ```
 == 1. The wallet: 4xP2DwRx5yEibFKZ9sRuf14SXanLPXMuAy4y35xCJPS (human)
    sample data for tried: copied to ...\data\final
 == 2. XGBoost baseline (the accuracy ceiling, and the leakage test)
    ...
-== 3. The agent (scripted stand-in, no API calls)
-  turn 1: compare  ($0.00)
+== 3. The agent (Claude Opus 5.5 with eight tools)
+  turn 1: compare, leaders  ($0.05)
+  turn 2: compare, compare  ($0.11)
+  turn 3: train_xgb, suggest_checklist  ($0.16)
+  turn 4: evaluate  ($0.19)
   ...
+
+This wallet doesn't buy fresh launches. It buys the coin that is already running hot: more than 5 SOL of buying in the last 30 seconds, ...
+
 The playbook, scored on 41 buys in held-out time the agent never saw:
-  rule     precision  recall  what it says
-  hot            47%     85%  more than 5 SOL bought in the last 30 seconds
-  crowded        23%     95%  30 or more buyers so far
-  any rule        21%     98%  (2% of its buys unexplained; chance precision is about 9%)
-  ...
-What the rules caught: real buys from held-out time, read from the data, not written by the model.
-  hot: caught 35 of 41 held-out buys
+  sign                  points  precision  recall  what it says
+  flow_30s                   2        47%     85%  5+ SOL bought in the last 30 s
+  recent_trade               1        18%     95%  a trade in the last 5 s
+  very_busy                  1        68%     32%  10+ SOL bought in the last 5 s
+  big_mcap                   2        29%     95%  market cap 50+ SOL (curve ~40%+ or graduated)
+  pumped                     1        34%     85%  price up 2x+ since first trade
+  bots_waiting               1        34%     66%  10+ wallets with failed txs waiting
+  pro_launch                 1        18%     66%  tweet link via third-party launch tool, OR creator with 3+ earlier coins that filled their
+  known_in                   1        33%     22%  a known wallet bought before
+  a score of 8 or more                84%     51%  each coin judged alone (49% of its buys unexplained; chance precision is about 9%)
+  one pick per moment                 80%     80%  the top-scoring coin of each moment, if it scores 1 or more, ties to the higher tape_sol_in_30s
+
+Full playbook: ...\results\tried\agent-20261117-221357\playbook.md
+Agent: 21 turns, $0.99, 297 s
+
+What the signs caught: real buys from held-out time, read from the data, not written by the model.
+(result: SOL it got back from the coin minus SOL it put in, unsold counting as nothing; each block opens on Solscan)
+
+  flow_30s: caught 35 of 41 held-out buys
     2026-09-07 02:38  $Anthropic                     4.94 SOL  result -5.82 SOL    https://solscan.io/block/444953708
     ...
-  no rule: 1 of 41 held-out buys, for example
-    2026-09-07 12:31  $Ultra (iPhone Ultra)          0.94 SOL  result -0.94 SOL    https://solscan.io/block/445065953
-Total: 20 s
+  below the cut-off: 20 of 41 held-out buys, for example
+    ...
 ```
 
-The last part lists, for each rule, up to three real held-out buys it caught (time, coin, size, what the
-wallet made or lost on the coin, and the block on Solscan), then buys no rule caught. When a rule looks at
-copy-trading signals, each buy also shows the wallet it bought behind (how much, how many blocks or places
-earlier, how often it followed that wallet before) or the known traders already in (for example "decu,
-33 s before it"). Fixed code picks these from the data (`src/study/examples.py`), never the model, so
-every line can be checked; `examples.md` in the run's folder has the same buys with every coin, block and
-wallet linked. For a finished run: `python -m study.examples --wallet tried`.
+The line before the table is the agent's own summary in one sentence. The table lists each sign with its
+points and its own precision and recall on the held-out weeks (a long description is cut at 90 characters).
+Its last two rows are the playbook's scores. *A score of N or more* judges each coin alone; the buys it says
+no to are unexplained. *One pick per moment* takes the top-scoring coin of a moment. Fixed code set both
+cut-offs on training rows.
 
-With the real agent the rules are its own: for this wallet, typically five rules around tweet-linked
-coins from third-party launch tools with heavy recent buying, at about 69% precision and 65% recall.
-The full playbook (`playbook.md` in the run's folder) has the agent's profile of the wallet, who it
-copies, each rule's precision and recall on held-out and training time, and the code of every rule.
+The last part lists, for each sign, up to three real held-out buys showing it (time, coin, size, what the
+wallet made or lost on the coin, and the block on Solscan), then buys below the playbook's cut-off. When a
+sign looks at copy-trading signals, each buy also shows the wallet it bought behind (how much, how many
+blocks or places earlier, how often it followed that wallet before) or the known traders already in (for
+example "decu, 33 s before it"). Fixed code picks these from the data (`src/study/examples.py`), never the
+model, so every line can be checked; `examples.md` in the run's folder has the same buys with every coin,
+block and wallet linked. For a finished run: `python -m study.examples --wallet tried`.
+
+With `--fake` the output has the same shape, without the summary line. The stand-in's two signs are fixed
+(`hot` and `crowded`, 1 point each), so its numbers are the same on every run. The real agent's signs are its
+own: on this wallet the study's two runs wrote 10 and 8 signs, and averaged 81% precision and 52% recall
+judging each coin alone and 81% / 79% for one pick per moment. The full playbook (`playbook.md` in the run's
+folder) has the agent's profile of the wallet, who it copies, each sign's precision and recall on held-out
+and training time, and the code of every sign.
 
 Any other wallet: `demo/app.py --address <address> --kind human` collects it first (Dune and Codex keys;
 minutes for a quiet wallet, hours for a busy one), then runs the same steps. `demo/sample_inputs.json`
-lists the study's wallets.
+lists four of the study's wallets.
 
 ### 4.2 Reproduce the report's tables and figures from the shipped results (no keys)
 
@@ -109,8 +138,8 @@ lists the study's wallets.
 ```
 
 Outputs: `results/evaluation.md` (the table), `results/uncertainty.md` (ranges, each run, significance
-tests), `results/figures/`, `results/report_tables/`. The notebook `notebooks/results_analysis.ipynb`
-walks through the same results.
+tests), `results/run_audit.md` (how the agent worked), `results/figures/`, `results/report_tables/`. The
+notebook `notebooks/results_analysis.ipynb` walks through the same results.
 
 ### 4.3 Run the study on collected wallets
 
@@ -118,14 +147,20 @@ walks through the same results.
 .venv\Scripts\python experiments/run_study.py                 # every condition for every wallet; skips finished ones
 .venv\Scripts\python experiments/run_study.py --only tried    # one wallet
 .venv\Scripts\python -m study.baseline --wallet tried          # one condition at a time:
-.venv\Scripts\python -m study.agent --wallet tried
+.venv\Scripts\python -m study.agent --wallet tried                       # the agent: about $1.20 and 6 minutes a run
 .venv\Scripts\python -m study.agent --wallet tried --mode single-prompt
 .venv\Scripts\python -m study.agent --wallet tried --hide offchain      # or --hide copytrading
+.venv\Scripts\python -m study.checklist                                 # the rule learner, no model, every wallet
+.venv\Scripts\python -m study.compare --later <folder>                  # every system side by side, on held-out and later weeks
+.venv\Scripts\python -m study.run_audit                                 # how the agent worked, from its saved tool calls
+.venv\Scripts\python -m study.model_check                               # is XGBoost a fair ceiling? (about 10 minutes)
+.venv\Scripts\python -m study.rescore --data <folder>                   # the slow traders' wider comparison set
 ```
 
-Each run writes `results/<wallet>/<condition>-<time>/`: `playbook.md` for people, `transcript.jsonl`
-(everything Claude wrote and every tool call), `tool_calls.jsonl`, `playbook.json`, `run.json` (turns,
-tokens, cost, time).
+`<folder>` is where a later collection was written (`data/README.md`). Each run writes
+`results/<wallet>/<condition>-<time>/`: `playbook.md` for people, `transcript.jsonl` (everything Claude wrote
+and every tool call), `tool_calls.jsonl`, `playbook.json`, `run.json` (turns, tokens, cost, time). Folders
+named `superseded-*` are runs of earlier forms of the playbook and of the single prompt; nothing reads them.
 
 ### 4.4 Collect and audit a new wallet
 
@@ -140,7 +175,7 @@ tokens, cost, time).
 
 ### 4.5 Explore a wallet yourself with the agent's tools
 
-The seven tools are an MCP server, so Claude Code (or any MCP client) can use them directly:
+The eight tools are an MCP server, so Claude Code (or any MCP client) can use them directly:
 
 ```bash
 claude mcp add trader-study -- <full path to .venv\Scripts\python.exe> -m study.mcp_server --wallet tried

@@ -80,7 +80,7 @@ src/
   project_paths.py      every path (config, .env, data, results)
 demo/
   app.py                the demo: an address in, a playbook out (CLI)
-  sample_inputs.json    the study's wallets; 'tried' ships with its data
+  sample_inputs.json    four of the study's wallets; 'tried' ships with its data
 experiments/
   config.toml           the experiment settings: wallets and their kinds, window, sampling, Dune credit caps
   config_after_window.toml, config_slow_traders.toml
@@ -119,7 +119,8 @@ python -m venv .venv
 ```
 
 With `ANTHROPIC_API_KEY` in `.env` (copy `.env.example`): `demo/app.py --sample` runs the real agent
-(about 6 minutes, about $1.20; add `--max-turns 20` for a run of about 3 minutes). `docs/tutorial.md`
+(about 5 minutes and $1 on this wallet; add `--max-turns 10` for a run of about 3.5 minutes). Demo runs
+on the sample wallet are saved under `results/demo/`, apart from the study's runs. `docs/tutorial.md`
 covers the rest: the launch index, collecting new wallets, every experiment command, and troubleshooting.
 
 ## Reproducing the results
