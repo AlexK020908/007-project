@@ -4,6 +4,7 @@ the fixed judge scores that playbook on held-out time.
     python -m study.agent --wallet decu                       # the agent (Claude Opus 5.5)
     python -m study.agent --wallet decu --hide offchain       # without description and links
     python -m study.agent --wallet decu --hide copytrading    # without who-bought-before and waiting bots
+    python -m study.agent --wallet decu --no-starter          # without the rule learner's first checklist
     python -m study.agent --wallet decu --mode single-prompt  # comparison: one prompt, no tools
     python -m study.agent --wallet decu --mode fake           # scripted stand-in for Claude: tests the plumbing, free
 
@@ -133,6 +134,9 @@ def service_error(e):
         return "The Claude API's rate limit was reached: wait a minute and run it again."
     if isinstance(e, anthropic.APIConnectionError):
         return "The Claude API could not be reached: check the network and run it again."
+    if isinstance(e, anthropic.APIStatusError) and "usage limits" in str(e.message):
+        return ("The Claude API account has reached its monthly usage limit: raise it at platform.claude.com -> "
+                "Settings -> Limits, or wait for the new month.")
     if isinstance(e, anthropic.APIStatusError):
         return f"The Claude API returned an error (HTTP {e.status_code}): {e.message}"
     return None
@@ -143,12 +147,12 @@ async def run_agent(args, folder, hide):
     server = StdioServerParameters(
         command=sys.executable,
         args=["-m", "study.mcp_server", "--wallet", args.wallet, "--hide", ",".join(hide), "--seed", str(args.seed),
-              "--state", state_path, "--log", log_path, "--version", str(args.version)],
+              "--state", state_path, "--log", log_path, "--version", str(args.version)] + (["--no-starter"] if args.no_starter else []),
         cwd=data.ROOT,
         env=child_env(),  # the default would drop TRADER_DATA_DIR and TRADER_RESULTS_DIR
     )
     model = Fake() if args.mode == "fake" else Claude(args.model, args.effort)
-    system = prompts.system_prompt(hide, turns=args.max_turns, version=args.version)
+    system = prompts.system_prompt(hide, turns=args.max_turns, version=args.version, starter=not args.no_starter)
     messages = [{"role": "user", "content": prompts.TASK.format(wallet=args.wallet)}]
     spent, turns, tokens, summary = 0.0, 0, {}, ""
     wrap_left = None  # turns left after the budget notice: one to submit, one to summarize
@@ -354,7 +358,11 @@ def main():
     parser.add_argument("--version", type=int, choices=[1, 2], default=2,
                         help="1: the earlier playbook form (3 to 8 yes/no rules, a coin is a yes if any rule says so), "
                              "kept so the runs under results/<wallet>/superseded-* can be reproduced")
+    parser.add_argument("--no-starter", action="store_true",
+                        help="without suggest_checklist, the rule learner's first checklist (study.no_starter)")
     args = parser.parse_args()
+    if args.no_starter and (args.mode == "single-prompt" or args.version == 1):
+        raise SystemExit("--no-starter is for the agent's own runs")
     hide = tuple(h for h in args.hide.split(",") if h)
     data.load_env()
     if args.mode != "fake" and not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
@@ -364,7 +372,7 @@ def main():
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     second = args.version == 2  # the playbook is a point-scored checklist
-    label = args.mode + ("" if second else "1")  # results/<wallet>/agent1-...: no table reads the earlier form
+    label = "no-starter" if args.no_starter and args.mode == "agent" else args.mode + ("" if second else "1")  # results/<wallet>/agent1-...: no table reads the earlier form
     folder = os.path.join(RESULTS_DIR, args.wallet, f"{label}{'-' + '-'.join(hide) if hide else ''}-{stamp}")
     os.makedirs(folder)
     print(f"{args.wallet}: {label}" + (f", hiding {', '.join(hide)}" if hide else "") + f" -> {folder}")
@@ -383,7 +391,7 @@ def main():
     thresholds = (state.get("final_thresholds") if state["final_rules"] else state.get("thresholds")) if second else None
     scores = judge.judge(args.wallet, hide, args.seed, state["features"], rules, thresholds)
     run.update({"wallet": args.wallet, "mode": args.mode, "version": args.version, "model": args.model if args.mode != "fake" else "fake",
-                "effort": args.effort, "hide": list(hide), "seed": args.seed, "seconds": round(time.time() - started, 1)})
+                "effort": args.effort, "hide": list(hide), "starter": not args.no_starter, "seed": args.seed, "seconds": round(time.time() - started, 1)})
     with open(os.path.join(folder, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=2, ensure_ascii=False)
     with open(os.path.join(folder, "playbook.json"), "w", encoding="utf-8") as f:

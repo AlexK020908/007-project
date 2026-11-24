@@ -31,7 +31,7 @@ CODE_HELP = (
 )
 
 
-def build(study):
+def build(study, starter=True):
     server = MCPServer(name="trader-study", instructions=INSTRUCTIONS)
 
     @server.tool(description=(
@@ -118,15 +118,16 @@ def build(study):
     def train_xgb(columns: list[str] | None = None) -> str:
         return study.call("train_xgb", columns=columns)
 
-    @server.tool(description=(
-        "A first checklist, built by a simple learner with no knowledge of the market: for each column the one "
-        "threshold that best separates bought from skipped coins, then up to `signs` of those added one at a time "
-        "while they help, 1 point each. Returns the signs as ready-to-use rules with their share among buys and "
-        "skipped coins, and the checklist's scores as evaluate would give them. This is the bar to beat on "
-        "validation. Call it again after adding features to let the learner use them."
-    ))
-    def suggest_checklist(signs: int = 10) -> str:
-        return study.call("suggest_checklist", signs=signs)
+    if starter:
+        @server.tool(description=(
+            "A first checklist, built by a simple learner with no knowledge of the market: for each column the one "
+            "threshold that best separates bought from skipped coins, then up to `signs` of those added one at a time "
+            "while they help, 1 point each. Returns the signs as ready-to-use rules with their share among buys and "
+            "skipped coins, and the checklist's scores as evaluate would give them. This is the bar to beat on "
+            "validation. Call it again after adding features to let the learner use them."
+        ))
+        def suggest_checklist(signs: int = 10) -> str:
+            return study.call("suggest_checklist", signs=signs)
 
     @server.tool(description=(
         f"Score a checklist: up to {MAX_RULES} signs, each {{name, description, code, points}} where code defines "
@@ -157,9 +158,10 @@ def main():
     parser.add_argument("--state", help="where features and rules are saved")
     parser.add_argument("--log", help="where every tool call is logged")
     parser.add_argument("--version", type=int, choices=[1, 2], default=2, help="1: the earlier tools (yes/no rules)")
+    parser.add_argument("--no-starter", action="store_true", help="without suggest_checklist")
     args = parser.parse_args()
     study = (Study2 if args.version == 2 else Study)(args.wallet, tuple(h for h in args.hide.split(",") if h), args.seed, args.state, args.log)
-    build(study).run("stdio")
+    build(study, not args.no_starter).run("stdio")
 
 
 if __name__ == "__main__":

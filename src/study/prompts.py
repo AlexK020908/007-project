@@ -67,6 +67,20 @@ SHAPE_V2 = ("Each sign in plain words with its points and the share of its buys 
 SYSTEM_V2 = SYSTEM.replace(PLAYBOOK_V1, PLAYBOOK_V2).replace(HOW_V1, HOW_V2).replace(SHAPE_V1, SHAPE_V2)
 assert PLAYBOOK_V1 not in SYSTEM_V2 and HOW_V1 not in SYSTEM_V2 and SHAPE_V1 not in SYSTEM_V2
 
+# The same instructions without the rule learner's first checklist (study.agent --no-starter).
+STARTER = [
+    (" suggest_checklist builds a first checklist with a simple learner, one threshold per column. That checklist is "
+     "the bar to beat. It knows only what single columns say outright, nothing about which wallets this one follows, "
+     "which creators it returns to, or what the names have in common.", ""),
+    ("3. Improve on it. Add features", "3. Write a checklist and improve on it. Add features"),
+    ("Call train_xgb or suggest_checklist again", "Call train_xgb again"),
+]
+SYSTEM_V2_NO_STARTER = SYSTEM_V2
+for _old, _new in STARTER:
+    assert SYSTEM_V2_NO_STARTER.count(_old) == 1
+    SYSTEM_V2_NO_STARTER = SYSTEM_V2_NO_STARTER.replace(_old, _new)
+assert "suggest_checklist" not in SYSTEM_V2_NO_STARTER
+
 TASK = "Study wallet {wallet}: what kind of new pairs does it buy, and when? Build its profile and playbook."
 
 WRAP_UP = ("Budget is used up. Call evaluate with final=true on your best playbook now, then reply with your "
@@ -87,7 +101,7 @@ Reply with only a JSON list of at most 12 signs, no other text: [{{"name": "..."
 {rows}"""
 
 
-def system_prompt(hide, skipped=10, turns=40, version=2):
+def system_prompt(hide, skipped=10, turns=40, version=2, starter=True):
     meanings = data.column_meanings()
     hidden = tuple(p for g in hide for p in data.GROUPS[g])
     lines = [
@@ -96,5 +110,6 @@ def system_prompt(hide, skipped=10, turns=40, version=2):
         and not (hidden and c.startswith(hidden))
     ]
     offchain = "" if "offchain" in hide else ", and its description and links"
-    return (SYSTEM_V2 if version == 2 else SYSTEM).format(skipped=skipped, offchain=offchain, turns=turns,
+    text = SYSTEM if version == 1 else SYSTEM_V2 if starter else SYSTEM_V2_NO_STARTER
+    return text.format(skipped=skipped, offchain=offchain, turns=turns,
                                                         columns="\n".join(lines))

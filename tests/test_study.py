@@ -352,3 +352,18 @@ def test_a_claude_api_failure_is_one_plain_sentence_even_inside_exception_groups
     assert "ANTHROPIC_API_KEY" in agent.service_error(wrapped)
     assert "network" in agent.service_error(anthropic.APIConnectionError(request=request))
     assert agent.service_error(ValueError("a bug of our own")) is None
+
+
+def test_the_agent_can_run_without_the_rule_learners_first_checklist():
+    from study import mcp_server, prompts
+    assert "suggest_checklist" in prompts.system_prompt(())
+    assert "suggest_checklist" not in prompts.system_prompt((), starter=False)
+
+    class Study:
+        version = 2
+
+    def names(starter):
+        import asyncio
+        return {t.name for t in asyncio.run(mcp_server.build(Study(), starter).list_tools())}
+
+    assert names(True) - names(False) == {"suggest_checklist"} and len(names(True)) == 8

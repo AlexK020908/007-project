@@ -103,7 +103,7 @@ report/                 the final report (IEEE LaTeX; compile main.tex on Overle
   report.pdf            the compiled report (15 pages)
 slides/
   presentation.pdf      the presentation slides (21 slides)
-tests/                  46 tests: collector, audit, study harness, and a demo smoke test
+tests/                  47 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
   sample/               one complete wallet (tried), so the demo and tests run without data keys
@@ -115,7 +115,7 @@ data/
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .
-.venv\Scripts\python -m pytest                      # 46 tests, ~40 s
+.venv\Scripts\python -m pytest                      # 47 tests, ~40 s
 .venv\Scripts\python demo/app.py --sample --fake    # the demo, no key and no cost (~25 s)
 ```
 
