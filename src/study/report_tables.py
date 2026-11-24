@@ -77,7 +77,7 @@ def wallets_table(cfg, ev):
         days = (date.fromisoformat(end) - date.fromisoformat(start)).days
         base = evaluate.baseline_of(w["wallet"]) or {}
         gaps = os.path.join(FINAL, f"{w['wallet']}_chain_gaps.txt")
-        miss = saved_misses.get(w["wallet"], "--").replace(r"%", "\%")  # without the collected data: the audit's saved figure
+        miss = saved_misses.get(w["wallet"], "--").replace("%", r"\%")  # without the collected data: the audit's saved figure
         if os.path.exists(gaps):
             m = re.search(r"([\d.]+)% missing", open(gaps, encoding="utf-8").read())
             miss = f"{float(m.group(1)):.1f}\\%" if m else "not checkable"
