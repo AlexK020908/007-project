@@ -100,7 +100,7 @@ docs/
   ta_feedback.md        TA feedback and the changes since the proposal
   experiments.md        follow-up analyses (what we tried, what it showed) and what to explore next
 report/                 the final report (IEEE LaTeX; compile main.tex on Overleaf)
-  report.pdf            the compiled report (15 pages)
+  report.pdf            the compiled report (16 pages)
 slides/
   presentation.pdf      the presentation slides (21 slides)
 tests/                  47 tests: collector, audit, study harness, and a demo smoke test
