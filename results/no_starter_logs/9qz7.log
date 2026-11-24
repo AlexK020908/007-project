@@ -1,0 +1,22 @@
+9qz7: no-starter -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\9qz7\no-starter-20261124-161953
+  turn 1: compare, leaders  ($0.05)
+  turn 2: compare, train_xgb  ($0.11)
+  turn 3: add_feature, add_feature, add_feature  ($0.15)
+  turn 4: sample_examples  ($0.16)
+  turn 5: evaluate  ($0.21)
+  turn 6: evaluate  ($0.24)
+  turn 7: evaluate  ($0.28)
+  turn 8: compare  ($0.30)
+  turn 9: evaluate  ($0.35)
+  turn 10: sample_examples  ($0.38)
+  turn 11: evaluate  ($0.44)
+  turn 12: evaluate  ($0.48)
+  turn 13: compare, similar_launches  ($0.52)
+  turn 14: evaluate  ($0.58)
+  turn 15: evaluate  ($0.63)
+  turn 16: evaluate  ($0.68)
+  turn 17: end_turn  ($0.77)
+  scoring the playbook on held-out time
+  held-out: precision 0.9428, recall 0.9301, unexplained 0.0699  (17 turns, $0.77)
+  held-out, one pick per moment: precision 0.9798, recall 0.9798
+  -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\9qz7\no-starter-20261124-161953\playbook.md

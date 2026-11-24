@@ -1,0 +1,21 @@
+tried: no-starter -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\tried\no-starter-20261124-170358
+  turn 1: compare, leaders  ($0.05)
+  turn 2: train_xgb, compare  ($0.11)
+  turn 3: sample_examples  ($0.14)
+  turn 4: evaluate  ($0.18)
+  turn 5: add_feature  ($0.21)
+  turn 6: sample_examples, sample_examples  ($0.23)
+  turn 7: evaluate  ($0.30)
+  turn 8: evaluate, evaluate  ($0.35)
+  turn 9: compare  ($0.39)
+  turn 10: similar_launches, evaluate  ($0.44)
+  turn 11: evaluate  ($0.50)
+  turn 12: evaluate  ($0.54)
+  turn 13: evaluate  ($0.59)
+  turn 14: evaluate  ($0.63)
+  turn 15: evaluate  ($0.68)
+  turn 16: end_turn  ($0.76)
+  scoring the playbook on held-out time
+  held-out: precision 0.7879, recall 0.6341, unexplained 0.3659  (16 turns, $0.76)
+  held-out, one pick per moment: precision 0.8293, recall 0.8293
+  -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\tried\no-starter-20261124-170358\playbook.md

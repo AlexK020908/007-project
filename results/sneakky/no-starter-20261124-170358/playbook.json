@@ -1,0 +1,187 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 1.0,
+    "tie": "tape_trades"
+  },
+  "features": [],
+  "rules": [
+    {
+      "name": "runner_mcap",
+      "description": "market cap 100 to 5000 SOL",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol')\n    return m is not None and 100<=m<=5000",
+      "points": 3
+    },
+    {
+      "name": "hot_30s",
+      "description": "3+ SOL bought in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_in_30s')\n    return v is not None and v>=3",
+      "points": 2
+    },
+    {
+      "name": "rising_30s",
+      "description": "price up 5%+ over last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>=0.05",
+      "points": 1
+    },
+    {
+      "name": "waiters",
+      "description": "10+ wallets with failed txs on it",
+      "code": "def rule(row):\n    v=row.get('waiters_failed_wallets')\n    return v is not None and v>=10",
+      "points": 2
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet bought",
+      "code": "def rule(row):\n    v=row.get('who_known_buyers')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "graduated",
+      "description": "already graduated to PumpSwap",
+      "code": "def rule(row):\n    return str(row.get('tape_on_amm'))=='True'",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "week",
+    "holdout_groups": [
+      "2026-09-28/2026-10-04",
+      "2026-10-05/2026-10-11"
+    ],
+    "train": {
+      "rules": {
+        "runner_mcap": {
+          "says_yes": 403,
+          "of_which_bought": 168,
+          "precision": 0.4169,
+          "recall": 0.8571,
+          "lift": 4.5856
+        },
+        "hot_30s": {
+          "says_yes": 503,
+          "of_which_bought": 170,
+          "precision": 0.338,
+          "recall": 0.8673,
+          "lift": 3.7177
+        },
+        "rising_30s": {
+          "says_yes": 289,
+          "of_which_bought": 106,
+          "precision": 0.3668,
+          "recall": 0.5408,
+          "lift": 4.0346
+        },
+        "waiters": {
+          "says_yes": 663,
+          "of_which_bought": 170,
+          "precision": 0.2564,
+          "recall": 0.8673,
+          "lift": 2.8205
+        },
+        "known_in": {
+          "says_yes": 221,
+          "of_which_bought": 88,
+          "precision": 0.3982,
+          "recall": 0.449,
+          "lift": 4.3801
+        },
+        "graduated": {
+          "says_yes": 484,
+          "of_which_bought": 139,
+          "precision": 0.2872,
+          "recall": 0.7092,
+          "lift": 3.1591
+        }
+      },
+      "playbook": {
+        "says_yes": 239,
+        "of_which_bought": 149,
+        "precision": 0.6234,
+        "recall": 0.7602,
+        "lift": 6.8577,
+        "f1": 0.685,
+        "unexplained_buys": 0.2398
+      },
+      "rows": 2156,
+      "buys": 196,
+      "one_pick": {
+        "says_yes": 196,
+        "of_which_bought": 160,
+        "precision": 0.8163,
+        "recall": 0.8163,
+        "lift": 8.9796,
+        "f1": 0.8163,
+        "unexplained_buys": 0.1837
+      }
+    },
+    "holdout": {
+      "rules": {
+        "runner_mcap": {
+          "says_yes": 118,
+          "of_which_bought": 51,
+          "precision": 0.4322,
+          "recall": 0.8793,
+          "lift": 4.7542
+        },
+        "hot_30s": {
+          "says_yes": 153,
+          "of_which_bought": 48,
+          "precision": 0.3137,
+          "recall": 0.8276,
+          "lift": 3.451
+        },
+        "rising_30s": {
+          "says_yes": 80,
+          "of_which_bought": 27,
+          "precision": 0.3375,
+          "recall": 0.4655,
+          "lift": 3.7125
+        },
+        "waiters": {
+          "says_yes": 205,
+          "of_which_bought": 52,
+          "precision": 0.2537,
+          "recall": 0.8966,
+          "lift": 2.7902
+        },
+        "known_in": {
+          "says_yes": 97,
+          "of_which_bought": 26,
+          "precision": 0.268,
+          "recall": 0.4483,
+          "lift": 2.9485
+        },
+        "graduated": {
+          "says_yes": 125,
+          "of_which_bought": 41,
+          "precision": 0.328,
+          "recall": 0.7069,
+          "lift": 3.608
+        }
+      },
+      "playbook": {
+        "says_yes": 68,
+        "of_which_bought": 42,
+        "precision": 0.6176,
+        "recall": 0.7241,
+        "lift": 6.7941,
+        "f1": 0.6666,
+        "unexplained_buys": 0.2759
+      },
+      "rows": 638,
+      "buys": 58,
+      "one_pick": {
+        "says_yes": 58,
+        "of_which_bought": 45,
+        "precision": 0.7759,
+        "recall": 0.7759,
+        "lift": 8.5345,
+        "f1": 0.7759,
+        "unexplained_buys": 0.2241
+      }
+    },
+    "problems": {}
+  }
+}

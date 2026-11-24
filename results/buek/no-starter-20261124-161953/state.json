@@ -1,0 +1,182 @@
+{
+  "wallet": "buek",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "profile_tweet_tool",
+      "code": "def feature(row):\n    host=row.get('coin_launch_host') or ''\n    tool = host not in ('ipfs.io','pump.mypinata.cloud','storage.googleapis.com','')\n    q = row.get('coin_quote')\n    nonsol = q is not None and q!='SOL'\n    return row.get('info_twitter_kind')=='tweet' and (tool or nonsol) and str(row.get('coin_mayhem'))!='True'",
+      "description": "tweet link + third-party launch tool or non-SOL quote, not mayhem"
+    },
+    {
+      "name": "big_same_block_sol",
+      "code": "def feature(row):\n    return (row.get('lead_same_block_sol') or 0)>=1",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "big_buy_2s",
+      "description": "a buy of 0.5+ SOL in the 2 s before",
+      "code": "def rule(row):\n    v=row.get('lead_big_sol')\n    return v is not None and v>=0.5",
+      "points": 1
+    },
+    {
+      "name": "huge_buy_2s",
+      "description": "a buy of 2+ SOL in the 2 s before",
+      "code": "def rule(row):\n    v=row.get('lead_big_sol')\n    return v is not None and v>=2",
+      "points": 1
+    },
+    {
+      "name": "followed_wallet",
+      "description": "the last or biggest recent buyer is a wallet it has followed 3+ times",
+      "code": "def rule(row):\n    a=row.get('lead_big_wallet_followed') or 0\n    b=row.get('lead_prev_wallet_followed') or 0\n    return max(a,b)>=3",
+      "points": 3
+    },
+    {
+      "name": "same_block",
+      "description": "1+ SOL bought in the same block just ahead of it (bot-only signal)",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=1",
+      "points": 2
+    },
+    {
+      "name": "fresh_buy",
+      "description": "last buy 0-1 blocks before",
+      "code": "def rule(row):\n    v=row.get('lead_prev_slots_before')\n    return v is not None and v<=1",
+      "points": 1
+    },
+    {
+      "name": "big_within_1_block",
+      "description": "the biggest buy of the last 2 s landed 0-1 blocks before",
+      "code": "def rule(row):\n    v=row.get('lead_big_slots_before')\n    s=row.get('lead_big_sol') or 0\n    return v is not None and v<=1 and s>=0.5",
+      "points": 1
+    },
+    {
+      "name": "mcap40",
+      "description": "market cap 40+ SOL",
+      "code": "def rule(row):\n    return (row.get('tape_mcap_sol') or 0)>=40",
+      "points": 1
+    },
+    {
+      "name": "profile",
+      "description": "tweet link + third-party tool or non-SOL quote, not mayhem",
+      "code": "def rule(row):\n    return bool(row.get('profile_tweet_tool'))",
+      "points": 1
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet already bought",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "big_buy_2s",
+      "description": "a buy of 0.5+ SOL in the 2 s before",
+      "code": "def rule(row):\n    v=row.get('lead_big_sol')\n    return v is not None and v>=0.5",
+      "points": 1
+    },
+    {
+      "name": "huge_buy_2s",
+      "description": "a buy of 2+ SOL in the 2 s before",
+      "code": "def rule(row):\n    v=row.get('lead_big_sol')\n    return v is not None and v>=2",
+      "points": 1
+    },
+    {
+      "name": "followed_wallet",
+      "description": "the last or biggest recent buyer is a wallet it has followed 3+ times",
+      "code": "def rule(row):\n    a=row.get('lead_big_wallet_followed') or 0\n    b=row.get('lead_prev_wallet_followed') or 0\n    return max(a,b)>=3",
+      "points": 3
+    },
+    {
+      "name": "same_block",
+      "description": "1+ SOL bought in the same block just ahead of it (bot-only signal)",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=1",
+      "points": 2
+    },
+    {
+      "name": "fresh_buy",
+      "description": "last buy 0-1 blocks before",
+      "code": "def rule(row):\n    v=row.get('lead_prev_slots_before')\n    return v is not None and v<=1",
+      "points": 1
+    },
+    {
+      "name": "big_within_1_block",
+      "description": "the biggest buy of the last 2 s landed 0-1 blocks before",
+      "code": "def rule(row):\n    v=row.get('lead_big_slots_before')\n    s=row.get('lead_big_sol') or 0\n    return v is not None and v<=1 and s>=0.5",
+      "points": 1
+    },
+    {
+      "name": "mcap40",
+      "description": "market cap 40+ SOL",
+      "code": "def rule(row):\n    return (row.get('tape_mcap_sol') or 0)>=40",
+      "points": 1
+    },
+    {
+      "name": "profile",
+      "description": "tweet link + third-party tool or non-SOL quote, not mayhem",
+      "code": "def rule(row):\n    return bool(row.get('profile_tweet_tool'))",
+      "points": 1
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet already bought",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 1.0,
+    "tie": "lead_big_sol"
+  },
+  "final_thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 1.0,
+    "tie": "lead_big_sol"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.9058,
+      "one_pick_f1": 0.9834
+    },
+    {
+      "each_coin_alone_f1": 0.9467,
+      "one_pick_f1": 0.9881
+    },
+    {
+      "each_coin_alone_f1": 0.9524,
+      "one_pick_f1": 0.9893
+    },
+    {
+      "each_coin_alone_f1": 0.9606,
+      "one_pick_f1": 0.9905
+    },
+    {
+      "each_coin_alone_f1": 0.9586,
+      "one_pick_f1": 0.9923
+    },
+    {
+      "each_coin_alone_f1": 0.9608,
+      "one_pick_f1": 0.9923
+    },
+    {
+      "each_coin_alone_f1": 0.9622,
+      "one_pick_f1": 0.9911
+    },
+    {
+      "each_coin_alone_f1": 0.9582,
+      "one_pick_f1": 0.9899
+    },
+    {
+      "each_coin_alone_f1": 0.9596,
+      "one_pick_f1": 0.9911
+    },
+    {
+      "each_coin_alone_f1": 0.9622,
+      "one_pick_f1": 0.9911
+    }
+  ]
+}

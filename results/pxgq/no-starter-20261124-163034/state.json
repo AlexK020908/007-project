@@ -1,0 +1,265 @@
+{
+  "wallet": "pxgq",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "creator_buy_share",
+      "code": "def feature(row):\n    b=row.get('creator_coins_bought_before') or 0\n    p=row.get('creator_prior_coins') or 0\n    if p<=0: return 0.0\n    return min(1.0, b/p)",
+      "description": "share of the creator's earlier coins that this wallet bought"
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "not_mayhem",
+      "description": "not a mayhem-mode coin",
+      "code": "def rule(row):\n    return str(row.get('coin_mayhem'))!='True'",
+      "points": 2
+    },
+    {
+      "name": "off_the_floor",
+      "description": "market cap 33-150 SOL",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 33<=m<=150",
+      "points": 2
+    },
+    {
+      "name": "established",
+      "description": "already had 10+ holders a minute ago",
+      "code": "def rule(row):\n    return (row.get('holders_60s_ago') or 0)>=10",
+      "points": 1
+    },
+    {
+      "name": "active_now",
+      "description": "traded in last 2s",
+      "code": "def rule(row):\n    v=row.get('tape_secs_since_last_trade')\n    return v is not None and v<=2",
+      "points": 1
+    },
+    {
+      "name": "rising_30s",
+      "description": "price up 5%+ over last 30s",
+      "code": "def rule(row):\n    return (row.get('tape_change_30s') or 0)>0.05",
+      "points": 1
+    },
+    {
+      "name": "known_creator",
+      "description": "wallet bought this creator's coins before",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1",
+      "points": 1
+    },
+    {
+      "name": "favoured_creator",
+      "description": "wallet bought 1%+ of this creator's earlier coins",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('creator_buy_share') or 0)>=0.01",
+      "points": 3
+    },
+    {
+      "name": "after_followed",
+      "description": "last buy before it was by a wallet it has followed before",
+      "code": "def rule(row):\n    return (row.get('lead_prev_wallet_followed') or 0)>=1",
+      "points": 2
+    },
+    {
+      "name": "two_minutes_old",
+      "description": "coin at least 2 minutes old",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0)>=120",
+      "points": 1
+    },
+    {
+      "name": "calm_launch",
+      "description": "under 15 SOL bought in the first 5 seconds",
+      "code": "def rule(row):\n    v=row.get('launch_sol_in_5s')\n    return v is not None and v<15",
+      "points": 1
+    },
+    {
+      "name": "dev_light",
+      "description": "creator holds under 4% now",
+      "code": "def rule(row):\n    v=row.get('holders_creator_share')\n    return v is not None and v<0.04",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "not_mayhem",
+      "description": "not a mayhem-mode coin",
+      "code": "def rule(row):\n    return str(row.get('coin_mayhem'))!='True'",
+      "points": 2
+    },
+    {
+      "name": "off_the_floor",
+      "description": "market cap 33-150 SOL",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol') or 0\n    return 33<=m<=150",
+      "points": 2
+    },
+    {
+      "name": "established",
+      "description": "already had 10+ holders a minute ago",
+      "code": "def rule(row):\n    return (row.get('holders_60s_ago') or 0)>=10",
+      "points": 1
+    },
+    {
+      "name": "active_now",
+      "description": "traded in last 2s",
+      "code": "def rule(row):\n    v=row.get('tape_secs_since_last_trade')\n    return v is not None and v<=2",
+      "points": 1
+    },
+    {
+      "name": "rising_30s",
+      "description": "price up 5%+ over last 30s",
+      "code": "def rule(row):\n    return (row.get('tape_change_30s') or 0)>0.05",
+      "points": 1
+    },
+    {
+      "name": "known_creator",
+      "description": "wallet bought this creator's coins before",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1",
+      "points": 1
+    },
+    {
+      "name": "favoured_creator",
+      "description": "wallet bought 1%+ of this creator's earlier coins",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1 and (row.get('creator_buy_share') or 0)>=0.01",
+      "points": 3
+    },
+    {
+      "name": "after_followed",
+      "description": "last buy before it was by a wallet it has followed before",
+      "code": "def rule(row):\n    return (row.get('lead_prev_wallet_followed') or 0)>=1",
+      "points": 2
+    },
+    {
+      "name": "two_minutes_old",
+      "description": "coin at least 2 minutes old",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0)>=120",
+      "points": 1
+    },
+    {
+      "name": "calm_launch",
+      "description": "under 15 SOL bought in the first 5 seconds",
+      "code": "def rule(row):\n    v=row.get('launch_sol_in_5s')\n    return v is not None and v<15",
+      "points": 1
+    },
+    {
+      "name": "dev_light",
+      "description": "creator holds under 4% now",
+      "code": "def rule(row):\n    v=row.get('holders_creator_share')\n    return v is not None and v<0.04",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 9.0,
+    "pick_at": 7.0,
+    "tie": "tape_change_30s"
+  },
+  "final_thresholds": {
+    "buy_at": 9.0,
+    "pick_at": 7.0,
+    "tie": "tape_change_30s"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.3428,
+      "one_pick_f1": 0.2857
+    },
+    {
+      "each_coin_alone_f1": 0.4259,
+      "one_pick_f1": 0.4134
+    },
+    {
+      "each_coin_alone_f1": 0.4323,
+      "one_pick_f1": 0.4555
+    },
+    {
+      "each_coin_alone_f1": 0.433,
+      "one_pick_f1": 0.4571
+    },
+    {
+      "each_coin_alone_f1": 0.4666,
+      "one_pick_f1": 0.4681
+    },
+    {
+      "each_coin_alone_f1": 0.4687,
+      "one_pick_f1": 0.4849
+    },
+    {
+      "each_coin_alone_f1": 0.4893,
+      "one_pick_f1": 0.4886
+    },
+    {
+      "each_coin_alone_f1": 0.4707,
+      "one_pick_f1": 0.507
+    },
+    {
+      "each_coin_alone_f1": 0.4974,
+      "one_pick_f1": 0.4992
+    },
+    {
+      "each_coin_alone_f1": 0.4874,
+      "one_pick_f1": 0.5087
+    },
+    {
+      "each_coin_alone_f1": 0.471,
+      "one_pick_f1": 0.4839
+    },
+    {
+      "each_coin_alone_f1": 0.4923,
+      "one_pick_f1": 0.5045
+    },
+    {
+      "each_coin_alone_f1": 0.507,
+      "one_pick_f1": 0.524
+    },
+    {
+      "each_coin_alone_f1": 0.5473,
+      "one_pick_f1": 0.5528
+    },
+    {
+      "each_coin_alone_f1": 0.5388,
+      "one_pick_f1": 0.5848
+    },
+    {
+      "each_coin_alone_f1": 0.5512,
+      "one_pick_f1": 0.5646
+    },
+    {
+      "each_coin_alone_f1": 0.5459,
+      "one_pick_f1": 0.5806
+    },
+    {
+      "each_coin_alone_f1": 0.5539,
+      "one_pick_f1": 0.5571
+    },
+    {
+      "each_coin_alone_f1": 0.525,
+      "one_pick_f1": 0.5754
+    },
+    {
+      "each_coin_alone_f1": 0.5426,
+      "one_pick_f1": 0.5875
+    },
+    {
+      "each_coin_alone_f1": 0.5611,
+      "one_pick_f1": 0.5968
+    },
+    {
+      "each_coin_alone_f1": 0.5627,
+      "one_pick_f1": 0.5994
+    },
+    {
+      "each_coin_alone_f1": 0.5678,
+      "one_pick_f1": 0.6039
+    },
+    {
+      "each_coin_alone_f1": 0.5681,
+      "one_pick_f1": 0.5912
+    },
+    {
+      "each_coin_alone_f1": 0.5683,
+      "one_pick_f1": 0.6066
+    },
+    {
+      "each_coin_alone_f1": 0.5683,
+      "one_pick_f1": 0.6066
+    }
+  ]
+}

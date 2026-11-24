@@ -1,0 +1,201 @@
+{
+  "wallet": "tried",
+  "hide": [],
+  "seed": 0,
+  "features": [
+    {
+      "name": "score1",
+      "code": "def feature(row):\n    h=row.get('coin_launch_host') or ''\n    s=0\n    s+= 1 if h not in ('', 'ipfs.io', 'storage.googleapis.com') else 0\n    s+= 1 if row.get('info_twitter_kind')=='tweet' else 0\n    s+= 2 if ((row.get('tape_curve_progress') or 0)>=0.4 or row.get('tape_on_amm')) else 0\n    s+= 2 if (row.get('holders') or 0)>=20 else 0\n    s+= 2 if (row.get('tape_sol_in_30s') or 0)>=5 else 0\n    s+= 1 if (row.get('tape_buys_5s') or 0)>=8 else 0\n    s+= 1 if (row.get('waiters_failed_txs') or 0)>=1000 else 0\n    s+= 1 if (row.get('creator_prior_hit_5x') or 0)>=30 else 0\n    return s",
+      "description": ""
+    }
+  ],
+  "last_rules": [
+    {
+      "name": "third_party_tool",
+      "description": "Launched with a third-party tool (not ipfs.io / pump.fun site)",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('', 'ipfs.io', 'storage.googleapis.com')",
+      "points": 1
+    },
+    {
+      "name": "tweet_link",
+      "description": "Twitter link is a specific tweet",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet'",
+      "points": 1
+    },
+    {
+      "name": "far_along_curve",
+      "description": "Curve 40%+ or already on PumpSwap",
+      "code": "def rule(row):\n    return (row.get('tape_curve_progress') or 0)>=0.4 or row.get('tape_on_amm')",
+      "points": 2
+    },
+    {
+      "name": "many_holders",
+      "description": "20+ holders",
+      "code": "def rule(row):\n    return (row.get('holders') or 0)>=20",
+      "points": 2
+    },
+    {
+      "name": "hot_30s",
+      "description": "5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0)>=5",
+      "points": 3
+    },
+    {
+      "name": "burst_5s",
+      "description": "8+ buys in last 5s",
+      "code": "def rule(row):\n    return (row.get('tape_buys_5s') or 0)>=8",
+      "points": 1
+    },
+    {
+      "name": "proven_creator",
+      "description": "Creator had 30+ earlier coins reach 5x",
+      "code": "def rule(row):\n    return (row.get('creator_prior_hit_5x') or 0)>=30",
+      "points": 1
+    },
+    {
+      "name": "big_buy_2s",
+      "description": "A buy of 0.5+ SOL in the 2 seconds before",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0)>=0.5",
+      "points": 1
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "A known wallet already bought",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1",
+      "points": 1
+    },
+    {
+      "name": "creator_bought_before",
+      "description": "Wallet bought this creator's coins before",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1",
+      "points": 1
+    },
+    {
+      "name": "trading_now",
+      "description": "Last trade 1 second ago or less",
+      "code": "def rule(row):\n    v=row.get('tape_secs_since_last_trade')\n    return v is not None and v<=1",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "third_party_tool",
+      "description": "Launched with a third-party tool (not ipfs.io / pump.fun site)",
+      "code": "def rule(row):\n    h=row.get('coin_launch_host') or ''\n    return h not in ('', 'ipfs.io', 'storage.googleapis.com')",
+      "points": 1
+    },
+    {
+      "name": "tweet_link",
+      "description": "Twitter link is a specific tweet",
+      "code": "def rule(row):\n    return row.get('info_twitter_kind')=='tweet'",
+      "points": 1
+    },
+    {
+      "name": "far_along_curve",
+      "description": "Curve 40%+ or already on PumpSwap",
+      "code": "def rule(row):\n    return (row.get('tape_curve_progress') or 0)>=0.4 or row.get('tape_on_amm')",
+      "points": 2
+    },
+    {
+      "name": "many_holders",
+      "description": "20+ holders",
+      "code": "def rule(row):\n    return (row.get('holders') or 0)>=20",
+      "points": 2
+    },
+    {
+      "name": "hot_30s",
+      "description": "5+ SOL bought in last 30s",
+      "code": "def rule(row):\n    return (row.get('tape_sol_in_30s') or 0)>=5",
+      "points": 3
+    },
+    {
+      "name": "burst_5s",
+      "description": "8+ buys in last 5s",
+      "code": "def rule(row):\n    return (row.get('tape_buys_5s') or 0)>=8",
+      "points": 1
+    },
+    {
+      "name": "proven_creator",
+      "description": "Creator had 30+ earlier coins reach 5x",
+      "code": "def rule(row):\n    return (row.get('creator_prior_hit_5x') or 0)>=30",
+      "points": 1
+    },
+    {
+      "name": "big_buy_2s",
+      "description": "A buy of 0.5+ SOL in the 2 seconds before",
+      "code": "def rule(row):\n    return (row.get('lead_big_sol') or 0)>=0.5",
+      "points": 1
+    },
+    {
+      "name": "known_wallet_in",
+      "description": "A known wallet already bought",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1",
+      "points": 1
+    },
+    {
+      "name": "creator_bought_before",
+      "description": "Wallet bought this creator's coins before",
+      "code": "def rule(row):\n    return (row.get('creator_coins_bought_before') or 0)>=1",
+      "points": 1
+    },
+    {
+      "name": "trading_now",
+      "description": "Last trade 1 second ago or less",
+      "code": "def rule(row):\n    v=row.get('tape_secs_since_last_trade')\n    return v is not None and v<=1",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 5.0,
+    "tie": "tape_buys_5s"
+  },
+  "final_thresholds": {
+    "buy_at": 11.0,
+    "pick_at": 5.0,
+    "tie": "tape_buys_5s"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.8947,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.8889,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.9303,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.8571,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.8333,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.9303,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.9524,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.9303,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.9524,
+      "one_pick_f1": 1.0
+    },
+    {
+      "each_coin_alone_f1": 0.9524,
+      "one_pick_f1": 1.0
+    }
+  ]
+}

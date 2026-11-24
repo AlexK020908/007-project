@@ -41,7 +41,7 @@ the coins of its moment 99% of the time for the bot, 100% for the copytraders an
 - **Ablations** (`results/uncertainty.md`): without the copy-trading columns the copy bot buek loses 19
   points of F1 judging each coin alone and 10 for one pick, the sniper bot 9qz7 17 and 6, and 3pwx 10 and
   11. Hiding descriptions and links has no consistent effect.
-- **Cost:** $1.22 and about 6 minutes a run of the agent; the study's 60 Claude runs cost $71.
+- **Cost:** $1.22 and about 6 minutes a run of the agent; the study's 72 Claude runs cost about $84 (12 of them in analysis 13).
 
 ## Follow-up analyses (done)
 
@@ -292,10 +292,32 @@ signs are found. The agent's F1 against each: wallets where it is higher, mean g
 - **The signs do the choosing.** Taking the busiest coin of each moment, with no rules, is right 52% of
   the time for the humans, against 70% for the agent's playbooks.
 - **Limits.** XGBoost still leads on people (83% precision at the same recall, against 70%). pxgq is
-  explained by no system (one-pick F1 32). The agent's parts were not tested one by one. On people the
+  explained by no system (one-pick F1 32). Of the agent's parts only the starting
+  checklist was tested alone (analysis 13). On people the
   agent loses about 6 points of F1 between its training weeks and the held-out weeks and the rule learner
   4 to 6 (`results/compare.json`), so that fall comes from weeks that differ, and the validation weeks did
   not remove it.
+
+### 13. The agent without the rule learner's starting checklist: about the same ($13.60)
+`python -m study.agent --wallet <name> --no-starter` for each wallet, then
+`python -m study.no_starter --later <folder>` → `results/no_starter.md`
+
+Does the agent match the rule learner only because it starts from its checklist? No. One run per wallet
+without the `suggest_checklist` tool, everything else the same. F1, mean over wallets:
+
+| | Single prompt | Rule learner | Agent, no starting checklist | Agent |
+|---|---|---|---|---|
+| Held-out, one pick | 69.8 | 76.4 | 76.1 | 76.7 |
+| Held-out, each coin alone | 61.0 | 68.0 | 69.1 | 69.7 |
+| Later weeks, one pick | 65.9 | 74.7 | 74.7 | 76.2 |
+| Later weeks, each coin alone | 58.7 | 67.8 | 67.2 | 69.2 |
+
+- Against the rule learner: ahead on 6 of 12 for one pick, 9 of 12 each coin alone (p = 0.15).
+- Against the full agent: ahead on 5 of 12 both ways; 5yrg drops most (one pick 62 → 56, later 48 → 34).
+- Against the single prompt: 9 of 12 for one pick (p = 0.15), 10 of 12 each coin alone (p = 0.04), 10 of
+  11 on the later weeks for one pick (p = 0.01).
+- 3pwx: it found a list of eight wallets to follow without help (one-pick F1 73, the learner 64).
+- One run per wallet, so a small gain from the starting checklist cannot be ruled out.
 
 ### Earlier, on decu only (before the main study; notes in the original working folder)
 - Social features (tweet text, author activity) added nothing to the model; the tweet's age and whether
@@ -323,7 +345,7 @@ about Nov 23, 2026, so anything that needs new data has to be collected before t
 
 | # | Idea | Why (evidence) | Cost | What it would show |
 |---|---|---|---|---|
-| 1 | **Each part of the agent alone: validation weeks, the starting checklist, XGBoost's view after each test** | The rule learner is about as accurate as the agent (analysis 12), so we know the checklist form matters, not which of the agent's other parts do | ~$15 per part (12 runs) | Which part carries the gain over the single prompt, and whether the agent can beat the rule learner without its head start |
+| 1 | **The agent's other parts alone: validation weeks, XGBoost's view after each test** (the starting checklist: done, analysis 13) | The starting checklist does not carry the accuracy, so one of the others, or the form itself, does | ~$15 per part (12 runs) | Which part carries the gain over the single prompt |
 | 2 | **Would following a playbook make money?** | The `after_` columns (price 5 min and 1 h later) are already collected; never computed for the final playbooks | free | Practical impact: whether the rules pick coins that go up, against all skipped coins and against the wallet's own picks |
 | 3 | **How copy traders filter** | The copy bot buek buys right behind cented on only 231 of 7,405 big buys (3.1%), and its playbook lists "why some leader buys are skipped" as an open question (the two playbooks under `results/buek/agent-20261117-*`). Our moments compare a buy with other coins, not with the leader buys the wallet let pass | Dune: the pre-buy columns for a sample of the followed wallets' buys | The filter: which buys of the wallets it follows a copy trader copies, and which it skips |
 | 4 | **Cheaper models (Sonnet 5.5, Haiku 5.5)** | Cost per run is $1.22 on Opus 5.5; the course grades resource efficiency | under $15 per model (12 runs) | The quality/cost trade-off: can a smaller model write signs as good? |

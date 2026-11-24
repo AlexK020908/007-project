@@ -1,0 +1,155 @@
+{
+  "wallet": "sneakky",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "runner_mcap",
+      "description": "market cap 100 to 5000 SOL",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol')\n    return m is not None and 100<=m<=5000",
+      "points": 3
+    },
+    {
+      "name": "hot_30s",
+      "description": "3+ SOL bought in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_in_30s')\n    return v is not None and v>=3",
+      "points": 2
+    },
+    {
+      "name": "rising_30s",
+      "description": "price up 5%+ over last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>=0.05",
+      "points": 1
+    },
+    {
+      "name": "waiters",
+      "description": "10+ wallets with failed txs on it",
+      "code": "def rule(row):\n    v=row.get('waiters_failed_wallets')\n    return v is not None and v>=10",
+      "points": 2
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet bought",
+      "code": "def rule(row):\n    v=row.get('who_known_buyers')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "graduated",
+      "description": "already graduated to PumpSwap",
+      "code": "def rule(row):\n    return str(row.get('tape_on_amm'))=='True'",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "runner_mcap",
+      "description": "market cap 100 to 5000 SOL",
+      "code": "def rule(row):\n    m=row.get('tape_mcap_sol')\n    return m is not None and 100<=m<=5000",
+      "points": 3
+    },
+    {
+      "name": "hot_30s",
+      "description": "3+ SOL bought in last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_sol_in_30s')\n    return v is not None and v>=3",
+      "points": 2
+    },
+    {
+      "name": "rising_30s",
+      "description": "price up 5%+ over last 30s",
+      "code": "def rule(row):\n    v=row.get('tape_change_30s')\n    return v is not None and v>=0.05",
+      "points": 1
+    },
+    {
+      "name": "waiters",
+      "description": "10+ wallets with failed txs on it",
+      "code": "def rule(row):\n    v=row.get('waiters_failed_wallets')\n    return v is not None and v>=10",
+      "points": 2
+    },
+    {
+      "name": "known_in",
+      "description": "a known wallet bought",
+      "code": "def rule(row):\n    v=row.get('who_known_buyers')\n    return v is not None and v>=1",
+      "points": 1
+    },
+    {
+      "name": "graduated",
+      "description": "already graduated to PumpSwap",
+      "code": "def rule(row):\n    return str(row.get('tape_on_amm'))=='True'",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 1.0,
+    "tie": "tape_trades"
+  },
+  "final_thresholds": {
+    "buy_at": 7.0,
+    "pick_at": 1.0,
+    "tie": "tape_trades"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.6667,
+      "one_pick_f1": 0.6857
+    },
+    {
+      "each_coin_alone_f1": 0.7273,
+      "one_pick_f1": 0.7143
+    },
+    {
+      "each_coin_alone_f1": 0.7887,
+      "one_pick_f1": 0.8571
+    },
+    {
+      "each_coin_alone_f1": 0.7467,
+      "one_pick_f1": 0.8286
+    },
+    {
+      "each_coin_alone_f1": 0.7761,
+      "one_pick_f1": 0.7714
+    },
+    {
+      "each_coin_alone_f1": 0.7838,
+      "one_pick_f1": 0.8571
+    },
+    {
+      "each_coin_alone_f1": 0.7353,
+      "one_pick_f1": 0.8286
+    },
+    {
+      "each_coin_alone_f1": 0.8,
+      "one_pick_f1": 0.8
+    },
+    {
+      "each_coin_alone_f1": 0.7429,
+      "one_pick_f1": 0.8857
+    },
+    {
+      "each_coin_alone_f1": 0.7887,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.7576,
+      "one_pick_f1": 0.9143
+    },
+    {
+      "each_coin_alone_f1": 0.7671,
+      "one_pick_f1": 0.8286
+    },
+    {
+      "each_coin_alone_f1": 0.8056,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.8,
+      "one_pick_f1": 0.9429
+    },
+    {
+      "each_coin_alone_f1": 0.8056,
+      "one_pick_f1": 0.9429
+    }
+  ]
+}

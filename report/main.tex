@@ -101,8 +101,8 @@ only through eight tools served over the Model Context Protocol (MCP), its code 
 tests every change on weeks its other tools cannot see, and a fixed judge scores the playbook on
 held-out weeks (Sec.~\ref{sec:method}).
 \item \textbf{An evaluation on twelve wallets} against XGBoost (an accurate model that nobody can read),
-a single prompt, a rule learner that uses no language model, and two ablations (the agent with one group
-of columns hidden), with uncertainty ranges, two runs per wallet, a second test on weeks collected after
+a single prompt, a rule learner that uses no language model, two ablations (the agent with one group
+of columns hidden) and the agent without its starting checklist, with uncertainty ranges, two runs per wallet, a second test on weeks collected after
 the study (Sec.~\ref{sec:results}), and case studies, failures included (Sec.~\ref{sec:cases}).
 \item \textbf{Follow-up analyses} of why the human playbooks stop where they do
 (Sec.~\ref{sec:followup}).
@@ -388,6 +388,9 @@ the training weeks.
 the off-chain group and once without the copy-trading group. XGBoost is rerun without the same groups,
 to tell a loss caused by the data from one caused by the agent.
 
+\textbf{No starting checklist.} The agent runs again without \texttt{suggest\_checklist}, so it never sees
+the rule learner's checklist. Nothing else changes.
+
 The full agent runs twice per wallet and every other condition once.
 
 \subsection{Metrics and uncertainty}
@@ -492,6 +495,17 @@ on, and names its own weak points.
 
 \input{tables/compare_wallets}
 
+\textbf{The accuracy does not come from the starting checklist.} The agent could match the rule learner
+simply because it starts from the learner's checklist. So we ran it on all twelve wallets without that
+tool (\texttt{results/no\_starter.md}). For one pick per moment its mean F1 is 76.1, against 76.4 for the rule learner and
+76.7 for the full agent. It is ahead of the rule learner on 6 of 12 wallets for one pick and on 9 of 12
+when each coin is judged alone ($p=0.15$), and ahead of the full agent on 5 of 12 in both ways. On the weeks after the study
+it equals the rule learner for one pick (both 74.7) and is 1.5 points below the full agent (2.1 when each coin is judged alone), mostly
+because of 5yrg. It still beats the single prompt, though less surely: on 9 of 12 held-out wallets for one pick ($p=0.15$), 10 of 12
+when each coin is judged alone ($p=0.04$), and 10 of 11 on the later weeks for one pick ($p=0.01$). For 3pwx it found a list of eight wallets to follow
+without help (one-pick F1 73, the learner 64). With one run per wallet, small gains from the starting
+checklist cannot be ruled out.
+
 \textbf{The signs do the choosing.} Taking the busiest coin of each moment, with no rules at all, is
 right \MeanHeldPickHumanBusiestP\% of the time for the humans, against \MeanHeldPickHumanAgentP\% for
 the agent's playbooks.
@@ -579,7 +593,8 @@ Table~\ref{tab:cost} gives the cost per run. A run of the agent costs about \$\C
 minutes. The single prompt costs about \$\CostSingle{}, because its example rows make a long prompt, and
 it finishes in about two minutes.
 
-In total the study's 60 Claude runs cost \$71, and all Claude use, development included, about \$153.
+The 12 runs without the starting checklist cost \$1.13 each.
+In total the study's 72 Claude runs cost about $84, and all Claude use, development included, about \$171.
 The data cost more effort: about 10{,}600 Dune credits for the study window, \LaterCredits{} for the
 weeks after it and 1{,}684 for the wider comparison set (Sec.~\ref{sec:followup}), on a plan of
 25{,}000 a month, and hours per wallet to fetch the launch files. Collection, not the agent, limits
@@ -739,9 +754,8 @@ does not say when a wallet buys at all.
 sniper), one split, one model, two runs of the agent
 and one of every other condition. Two wallets have only 41 and 58 held-out buys. The ranges cover which
 days were held out, not the spread between runs. The single prompt saw one random sample of 40 moments
-per wallet. We did not test the agent's parts one by one (the validation weeks, the rule learner's
-starting point, XGBoost's view after each test), so which of them matters is known only as far as the
-rule learner shows. We looked at held-out scores during development, hence the test on later weeks.
+per wallet. Of the agent's parts we tested only the starting checklist alone (one run per wallet); which
+of the others matters (the validation weeks, XGBoost's view after each test) is not known. We looked at held-out scores during development, hence the test on later weeks.
 \item \textbf{No user study.} We did not test whether the playbooks are useful to traders (an extension in
 the proposal). We claim readability only in the sense that signs are short conditions on named columns
 with round thresholds.
@@ -765,7 +779,8 @@ The loop helps, but it is not what makes the playbooks accurate. The agent beats
 single prompt on \TestHeldPickAgentVsSingleWins{} of \TestHeldPickAgentVsSingleN{} wallets on the
 held-out weeks and on all \TestLaterPickAgentVsSingleN{} that can be tested on the later weeks, most
 clearly on the bots, where a tool shows whom the wallet copies. Yet a rule learner without a language model is
-about as accurate as the agent. The accuracy comes from the form of the playbook (points that add up,
+about as accurate as the agent, and the agent is about as accurate when it does not start from that learner's
+checklist. The accuracy comes from the form of the playbook (points that add up,
 cut-offs set by code, one coin per moment) and from testing on data. The LLM's part is the signs that no
 single column holds, the description in words and the caveats.
 
@@ -775,7 +790,7 @@ evidence points to the data more than to the agent: sixteen more sources of publ
 picks their bought coin only \PicksHuman\% of the time, and the most likely missing piece, what was
 trending on social media at the moment, could not be collected.
 
-Next steps, in order: test each part of the agent alone (the validation weeks, the starting checklist,
+Next steps, in order: test the agent's other parts alone (the validation weeks,
 XGBoost's view after each test); for slow traders, draw skipped coins that match the bought coins' age
 and activity, and add launch lists from more sources; study how copy traders filter, that is, which buys
 of the wallets they follow they copy and which they skip; try cheaper models; run each condition more often,

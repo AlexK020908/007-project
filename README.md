@@ -52,7 +52,7 @@ Humans, one pick per moment, P / R, against the baselines:
 - **Runs agree:** two runs of the agent differ by about 2 points of F1 or less for 9 of 12 wallets (3pwx:
   5 to 8), and every agent number is the mean of two runs.
 
-**Cost:** about $1.22 and 6 minutes per run of the agent; the study's 60 Claude runs cost $71.
+**Cost:** about $1.22 and 6 minutes per run of the agent; the study's 72 Claude runs cost about $84.
 
 ![Agent vs. single prompt](results/figures/agent_vs_single.png)
 
@@ -133,6 +133,7 @@ covers the rest: the launch index, collecting new wallets, every experiment comm
 | Every condition for every wallet | `python experiments/run_study.py` | Anthropic key, collected data, launch index | ~6 min and ~$1.22 per agent run; 60 runs, about $71 |
 | The data | `python -m collect.run`, then `python -m collect.audit --chain` | Dune, Codex, OpenRouter keys | hours; ~10,600 Dune credits |
 | Every system side by side, on held-out and later weeks | `python -m study.compare --later <folder>` | the collected data, and the later weeks (`experiments/config_after_window.toml`, ~3,600 Dune credits) | ~40 min, free |
+| The agent without the rule learner's starting checklist | `python -m study.agent --wallet <name> --no-starter` for each wallet, then `python -m study.no_starter --later <folder>` | Anthropic key, collected data, launch index | 12 runs, about $14 |
 | The rule learner; how the agent worked; whether XGBoost is a fair ceiling | `python -m study.checklist`, `study.run_audit`, `study.model_check` | the collected data (`run_audit`: nothing) | minutes, free |
 | Follow-up analyses and candidate features | the commands in `docs/experiments.md` | the collected data; some sets need Dune or slow public APIs | free to ~460 Dune credits; hours of fetching |
 
@@ -145,6 +146,6 @@ The held-out split is fixed (seed 0) and the same for every condition.
 Dune does not decode a newer Solana transaction format, which removes up to 7.5% of a wallet's buys
 (measured per wallet by the audit). Slow traders buy coins older than the comparison design can match, so
 a third of their buys are set aside. Two held-out weeks per wallet, one split, two runs of the agent and
-one of each other condition. The agent's parts (the validation weeks, the starting checklist, XGBoost's
-view after each test) were not tested one by one. No user study. Details in the report and
+one of each other condition. Of the agent's parts only the starting checklist was tested alone
+(`results/no_starter.md`); the validation weeks and XGBoost's view after each test were not. No user study. Details in the report and
 `docs/study_design.md`.

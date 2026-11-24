@@ -1,0 +1,28 @@
+3pwx: no-starter -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\3pwx\no-starter-20261124-170358
+  turn 1: compare, leaders  ($0.05)
+  turn 2: compare, train_xgb  ($0.11)
+  turn 3: add_feature, add_feature, add_feature  ($0.16)
+  turn 4: evaluate  ($0.18)
+  turn 5: evaluate  ($0.21)
+  turn 6: compare  ($0.24)
+  turn 7: compare  ($0.28)
+  turn 8: evaluate  ($0.32)
+  turn 9: sample_examples  ($0.35)
+  turn 10: evaluate  ($0.39)
+  turn 11: evaluate  ($0.42)
+  turn 12: evaluate  ($0.46)
+  turn 13: evaluate  ($0.50)
+  turn 14: add_feature  ($0.53)
+  turn 15: compare  ($0.54)
+  turn 16: sample_examples  ($0.57)
+  turn 17: evaluate  ($0.61)
+  turn 18: evaluate  ($0.64)
+  turn 19: evaluate  ($0.69)
+  turn 20: evaluate  ($0.73)
+  turn 21: evaluate  ($0.77)
+  turn 22: evaluate  ($0.81)
+  turn 23: end_turn  ($0.89)
+  scoring the playbook on held-out time
+  held-out: precision 0.8727, recall 0.491, unexplained 0.509  (23 turns, $0.89)
+  held-out, one pick per moment: precision 0.7216, recall 0.7313
+  -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\3pwx\no-starter-20261124-170358\playbook.md

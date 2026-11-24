@@ -1,0 +1,280 @@
+{
+  "version": 2,
+  "thresholds": {
+    "buy_at": 8.0,
+    "pick_at": 3.0,
+    "tie": "lead_big_sol"
+  },
+  "features": [
+    {
+      "name": "lead_is_creator",
+      "code": "def feature(row):\n    w = row.get('lead_big_wallet') or row.get('lead_prev_wallet')\n    return bool(w) and w == row.get('coin_creator')",
+      "description": ""
+    },
+    {
+      "name": "recent_buy_2slots",
+      "code": "def feature(row):\n    s = row.get('lead_prev_slots_before')\n    return s is not None and s <= 2",
+      "description": ""
+    },
+    {
+      "name": "big_lead_1sol",
+      "code": "def feature(row):\n    s = row.get('lead_big_sol')\n    return s is not None and s >= 1",
+      "description": ""
+    }
+  ],
+  "rules": [
+    {
+      "name": "buy_last_2_blocks",
+      "description": "someone bought the coin within the last 2 blocks",
+      "code": "def rule(row):\n    s=row.get('lead_prev_slots_before')\n    return s is not None and s<=2",
+      "points": 2
+    },
+    {
+      "name": "same_block_buy",
+      "description": "a buy landed in the same block just ahead of it",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_buys') or 0)>=1",
+      "points": 2
+    },
+    {
+      "name": "big_buy_half_sol",
+      "description": "a buy of 0.5+ SOL within the last 2 blocks",
+      "code": "def rule(row):\n    s=row.get('lead_big_sol'); b=row.get('lead_big_slots_before')\n    return s is not None and s>=0.5 and b is not None and b<=2",
+      "points": 2
+    },
+    {
+      "name": "same_block_2sol",
+      "description": "2+ SOL bought in the same block just ahead of it",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_sol') or 0)>=2",
+      "points": 1
+    },
+    {
+      "name": "followed_wallet",
+      "description": "the biggest or last buyer is a wallet it followed before",
+      "code": "def rule(row):\n    return (row.get('lead_big_wallet_followed') or 0)>=1 or (row.get('lead_prev_wallet_followed') or 0)>=3",
+      "points": 3
+    },
+    {
+      "name": "very_young",
+      "description": "coin is at most 10 blocks old",
+      "code": "def rule(row):\n    a=row.get('coin_age_slots')\n    return a is not None and a<=10",
+      "points": 1
+    },
+    {
+      "name": "launch_block",
+      "description": "bought in the coin's launch block",
+      "code": "def rule(row):\n    return row.get('coin_age_slots')==0",
+      "points": 1
+    },
+    {
+      "name": "dev_is_leader",
+      "description": "the big buy just before is the creator's own launch buy",
+      "code": "def rule(row):\n    return bool(row.get('lead_is_creator'))",
+      "points": 1
+    },
+    {
+      "name": "not_mayhem",
+      "description": "not mayhem mode",
+      "code": "def rule(row):\n    return not row.get('coin_mayhem')",
+      "points": 1
+    }
+  ],
+  "scores": {
+    "holdout_unit": "hour",
+    "holdout_groups": [
+      "2026-10-15 01:00",
+      "2026-10-15 03:00",
+      "2026-10-15 06:00",
+      "2026-10-15 15:00",
+      "2026-10-15 21:00",
+      "2026-10-16 01:00",
+      "2026-10-16 16:00",
+      "2026-10-16 21:00",
+      "2026-10-17 02:00",
+      "2026-10-17 03:00",
+      "2026-10-17 05:00",
+      "2026-10-17 07:00",
+      "2026-10-17 09:00",
+      "2026-10-17 11:00",
+      "2026-10-17 18:00",
+      "2026-10-17 19:00",
+      "2026-10-17 22:00",
+      "2026-10-18 09:00",
+      "2026-10-18 17:00"
+    ],
+    "train": {
+      "rules": {
+        "buy_last_2_blocks": {
+          "says_yes": 7236,
+          "of_which_bought": 3083,
+          "precision": 0.4261,
+          "recall": 0.999,
+          "lift": 4.5061
+        },
+        "same_block_buy": {
+          "says_yes": 3549,
+          "of_which_bought": 2510,
+          "precision": 0.7072,
+          "recall": 0.8134,
+          "lift": 7.4799
+        },
+        "big_buy_half_sol": {
+          "says_yes": 3398,
+          "of_which_bought": 2814,
+          "precision": 0.8281,
+          "recall": 0.9119,
+          "lift": 8.7585
+        },
+        "same_block_2sol": {
+          "says_yes": 1947,
+          "of_which_bought": 1902,
+          "precision": 0.9769,
+          "recall": 0.6163,
+          "lift": 10.3317
+        },
+        "followed_wallet": {
+          "says_yes": 2817,
+          "of_which_bought": 2406,
+          "precision": 0.8541,
+          "recall": 0.7797,
+          "lift": 9.0331
+        },
+        "very_young": {
+          "says_yes": 3489,
+          "of_which_bought": 2110,
+          "precision": 0.6048,
+          "recall": 0.6837,
+          "lift": 6.396
+        },
+        "launch_block": {
+          "says_yes": 1567,
+          "of_which_bought": 1567,
+          "precision": 1.0,
+          "recall": 0.5078,
+          "lift": 10.5762
+        },
+        "dev_is_leader": {
+          "says_yes": 8434,
+          "of_which_bought": 1629,
+          "precision": 0.1931,
+          "recall": 0.5279,
+          "lift": 2.0427
+        },
+        "not_mayhem": {
+          "says_yes": 22657,
+          "of_which_bought": 3081,
+          "precision": 0.136,
+          "recall": 0.9984,
+          "lift": 1.4382
+        }
+      },
+      "playbook": {
+        "says_yes": 3029,
+        "of_which_bought": 2912,
+        "precision": 0.9614,
+        "recall": 0.9436,
+        "lift": 10.1676,
+        "f1": 0.9524,
+        "unexplained_buys": 0.0564
+      },
+      "rows": 32638,
+      "buys": 3086,
+      "one_pick": {
+        "says_yes": 3084,
+        "of_which_bought": 3041,
+        "precision": 0.9861,
+        "recall": 0.9854,
+        "lift": 10.4287,
+        "f1": 0.9857,
+        "unexplained_buys": 0.0146
+      }
+    },
+    "holdout": {
+      "rules": {
+        "buy_last_2_blocks": {
+          "says_yes": 1751,
+          "of_which_bought": 743,
+          "precision": 0.4243,
+          "recall": 0.9987,
+          "lift": 4.4937
+        },
+        "same_block_buy": {
+          "says_yes": 861,
+          "of_which_bought": 599,
+          "precision": 0.6957,
+          "recall": 0.8051,
+          "lift": 7.3675
+        },
+        "big_buy_half_sol": {
+          "says_yes": 858,
+          "of_which_bought": 691,
+          "precision": 0.8054,
+          "recall": 0.9288,
+          "lift": 8.5288
+        },
+        "same_block_2sol": {
+          "says_yes": 493,
+          "of_which_bought": 471,
+          "precision": 0.9554,
+          "recall": 0.6331,
+          "lift": 10.1175
+        },
+        "followed_wallet": {
+          "says_yes": 685,
+          "of_which_bought": 578,
+          "precision": 0.8438,
+          "recall": 0.7769,
+          "lift": 8.9358
+        },
+        "very_young": {
+          "says_yes": 808,
+          "of_which_bought": 480,
+          "precision": 0.5941,
+          "recall": 0.6452,
+          "lift": 6.2911
+        },
+        "launch_block": {
+          "says_yes": 358,
+          "of_which_bought": 358,
+          "precision": 1.0,
+          "recall": 0.4812,
+          "lift": 10.5901
+        },
+        "dev_is_leader": {
+          "says_yes": 1963,
+          "of_which_bought": 364,
+          "precision": 0.1854,
+          "recall": 0.4892,
+          "lift": 1.9637
+        },
+        "not_mayhem": {
+          "says_yes": 5587,
+          "of_which_bought": 744,
+          "precision": 0.1332,
+          "recall": 1.0,
+          "lift": 1.4102
+        }
+      },
+      "playbook": {
+        "says_yes": 734,
+        "of_which_bought": 692,
+        "precision": 0.9428,
+        "recall": 0.9301,
+        "lift": 9.9841,
+        "f1": 0.9364,
+        "unexplained_buys": 0.0699
+      },
+      "rows": 7879,
+      "buys": 744,
+      "one_pick": {
+        "says_yes": 744,
+        "of_which_bought": 729,
+        "precision": 0.9798,
+        "recall": 0.9798,
+        "lift": 10.3765,
+        "f1": 0.9798,
+        "unexplained_buys": 0.0202
+      }
+    },
+    "problems": {}
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "wallet": "fhbh",
+  "hide": [],
+  "seed": 0,
+  "features": [],
+  "last_rules": [
+    {
+      "name": "non_sol_quote",
+      "description": "Priced in a token other than SOL",
+      "code": "def rule(row):\n    return row.get('coin_quote') not in (None,'SOL')",
+      "points": 3
+    },
+    {
+      "name": "prev_buy_close",
+      "description": "Last buy before was 0-2 blocks before",
+      "code": "def rule(row):\n    v=row.get('lead_prev_slots_before')\n    return v is not None and v<=2",
+      "points": 2
+    },
+    {
+      "name": "same_block_buy",
+      "description": "A buy of 0.3+ SOL landed in the same block just ahead (bot-only signal)",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_buys') or 0)>=1 and (row.get('lead_same_block_sol') or 0)>=0.3",
+      "points": 3
+    },
+    {
+      "name": "next_block_big",
+      "description": "A buy of 0.5+ SOL landed exactly one block before (copy one block late)",
+      "code": "def rule(row):\n    return row.get('lead_big_slots_before')==1 and (row.get('lead_big_sol') or 0)>=0.5",
+      "points": 2
+    },
+    {
+      "name": "followed_wallet",
+      "description": "Biggest recent buyer is a wallet it followed before",
+      "code": "def rule(row):\n    return (row.get('lead_big_wallet_followed') or 0)>=1",
+      "points": 1
+    },
+    {
+      "name": "very_young",
+      "description": "Coin is 3 s old or younger",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0)<=3",
+      "points": 1
+    },
+    {
+      "name": "known_buyer",
+      "description": "A known wallet already bought",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1",
+      "points": 1
+    }
+  ],
+  "final_rules": [
+    {
+      "name": "non_sol_quote",
+      "description": "Priced in a token other than SOL",
+      "code": "def rule(row):\n    return row.get('coin_quote') not in (None,'SOL')",
+      "points": 3
+    },
+    {
+      "name": "prev_buy_close",
+      "description": "Last buy before was 0-2 blocks before",
+      "code": "def rule(row):\n    v=row.get('lead_prev_slots_before')\n    return v is not None and v<=2",
+      "points": 2
+    },
+    {
+      "name": "same_block_buy",
+      "description": "A buy of 0.3+ SOL landed in the same block just ahead (bot-only signal)",
+      "code": "def rule(row):\n    return (row.get('lead_same_block_buys') or 0)>=1 and (row.get('lead_same_block_sol') or 0)>=0.3",
+      "points": 3
+    },
+    {
+      "name": "next_block_big",
+      "description": "A buy of 0.5+ SOL landed exactly one block before (copy one block late)",
+      "code": "def rule(row):\n    return row.get('lead_big_slots_before')==1 and (row.get('lead_big_sol') or 0)>=0.5",
+      "points": 2
+    },
+    {
+      "name": "followed_wallet",
+      "description": "Biggest recent buyer is a wallet it followed before",
+      "code": "def rule(row):\n    return (row.get('lead_big_wallet_followed') or 0)>=1",
+      "points": 1
+    },
+    {
+      "name": "very_young",
+      "description": "Coin is 3 s old or younger",
+      "code": "def rule(row):\n    return (row.get('coin_age_s') or 0)<=3",
+      "points": 1
+    },
+    {
+      "name": "known_buyer",
+      "description": "A known wallet already bought",
+      "code": "def rule(row):\n    return (row.get('who_known_buyers') or 0)>=1",
+      "points": 1
+    }
+  ],
+  "version": 2,
+  "thresholds": {
+    "buy_at": 6.0,
+    "pick_at": 1.0,
+    "tie": "tape_buyers_30s"
+  },
+  "final_thresholds": {
+    "buy_at": 6.0,
+    "pick_at": 1.0,
+    "tie": "tape_buyers_30s"
+  },
+  "evaluations": [
+    {
+      "each_coin_alone_f1": 0.8553,
+      "one_pick_f1": 0.9372
+    },
+    {
+      "each_coin_alone_f1": 0.9065,
+      "one_pick_f1": 0.9699
+    },
+    {
+      "each_coin_alone_f1": 0.9131,
+      "one_pick_f1": 0.9808
+    },
+    {
+      "each_coin_alone_f1": 0.9093,
+      "one_pick_f1": 0.9757
+    },
+    {
+      "each_coin_alone_f1": 0.9132,
+      "one_pick_f1": 0.9833
+    },
+    {
+      "each_coin_alone_f1": 0.9203,
+      "one_pick_f1": 0.9816
+    },
+    {
+      "each_coin_alone_f1": 0.924,
+      "one_pick_f1": 0.9807
+    },
+    {
+      "each_coin_alone_f1": 0.924,
+      "one_pick_f1": 0.982
+    },
+    {
+      "each_coin_alone_f1": 0.9307,
+      "one_pick_f1": 0.9858
+    },
+    {
+      "each_coin_alone_f1": 0.9194,
+      "one_pick_f1": 0.9738
+    },
+    {
+      "each_coin_alone_f1": 0.9164,
+      "one_pick_f1": 0.9816
+    },
+    {
+      "each_coin_alone_f1": 0.9295,
+      "one_pick_f1": 0.9828
+    },
+    {
+      "each_coin_alone_f1": 0.9247,
+      "one_pick_f1": 0.9782
+    },
+    {
+      "each_coin_alone_f1": 0.9168,
+      "one_pick_f1": 0.9803
+    },
+    {
+      "each_coin_alone_f1": 0.9307,
+      "one_pick_f1": 0.9858
+    }
+  ]
+}

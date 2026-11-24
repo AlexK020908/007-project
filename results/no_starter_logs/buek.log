@@ -1,0 +1,21 @@
+buek: no-starter -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\buek\no-starter-20261124-161953
+  turn 1: compare, leaders  ($0.05)
+  turn 2: compare, train_xgb  ($0.11)
+  turn 3: evaluate  ($0.16)
+  turn 4: evaluate  ($0.19)
+  turn 5: evaluate  ($0.23)
+  turn 6: sample_examples, compare  ($0.26)
+  turn 7: add_feature, add_feature  ($0.32)
+  turn 8: evaluate  ($0.34)
+  turn 9: evaluate  ($0.38)
+  turn 10: evaluate  ($0.42)
+  turn 11: sample_examples  ($0.45)
+  turn 12: evaluate  ($0.51)
+  turn 13: evaluate, evaluate  ($0.57)
+  turn 14: similar_launches, compare  ($0.61)
+  turn 15: evaluate  ($0.67)
+  turn 16: end_turn  ($0.75)
+  scoring the playbook on held-out time
+  held-out: precision 0.9713, recall 0.935, unexplained 0.065  (16 turns, $0.75)
+  held-out, one pick per moment: precision 0.9943, recall 0.9943
+  -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\buek\no-starter-20261124-161953\playbook.md

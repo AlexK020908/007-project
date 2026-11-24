@@ -1,0 +1,28 @@
+sneakky: no-starter -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\sneakky\no-starter-20261124-170358
+  turn 1: compare, leaders  ($0.05)
+  turn 2: compare, train_xgb  ($0.11)
+  turn 3: evaluate  ($0.15)
+  turn 4: compare  ($0.18)
+  turn 5: evaluate  ($0.22)
+  turn 6: evaluate  ($0.25)
+  turn 7: sample_examples  ($0.28)
+  turn 8: evaluate  ($0.31)
+  turn 9: evaluate  ($0.35)
+  turn 10: compare  ($0.38)
+  turn 11: evaluate  ($0.41)
+  turn 12: compare, similar_launches  ($0.44)
+  turn 13: evaluate  ($0.50)
+  turn 14: evaluate  ($0.54)
+  turn 15: evaluate  ($0.58)
+  turn 16: compare  ($0.61)
+  turn 17: evaluate  ($0.64)
+  turn 18: evaluate  ($0.68)
+  turn 19: evaluate  ($0.72)
+  turn 20: evaluate  ($0.75)
+  turn 21: evaluate  ($0.79)
+  turn 22: evaluate  ($0.83)
+  turn 23: end_turn  ($0.91)
+  scoring the playbook on held-out time
+  held-out: precision 0.6176, recall 0.7241, unexplained 0.2759  (23 turns, $0.91)
+  held-out, one pick per moment: precision 0.7759, recall 0.7759
+  -> C:\code\school\LLM FOR GENERATIVE MODEL\project\trader-strategy-agent\results\sneakky\no-starter-20261124-170358\playbook.md
