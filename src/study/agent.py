@@ -121,6 +121,23 @@ def blocks_for_log(content):
     return out
 
 
+def service_error(e):
+    """One plain sentence for a Claude API failure, or None for anything else. The MCP client wraps errors in
+    (nested) exception groups, so those are searched too."""
+    import anthropic
+    if isinstance(e, BaseExceptionGroup):
+        return next((m for m in map(service_error, e.exceptions) if m), None)
+    if isinstance(e, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)):
+        return "The Claude API refused the key: check ANTHROPIC_API_KEY in .env (platform.claude.com -> API keys)."
+    if isinstance(e, anthropic.RateLimitError):
+        return "The Claude API's rate limit was reached: wait a minute and run it again."
+    if isinstance(e, anthropic.APIConnectionError):
+        return "The Claude API could not be reached: check the network and run it again."
+    if isinstance(e, anthropic.APIStatusError):
+        return f"The Claude API returned an error (HTTP {e.status_code}): {e.message}"
+    return None
+
+
 async def run_agent(args, folder, hide):
     state_path, log_path = os.path.join(folder, "state.json"), os.path.join(folder, "tool_calls.jsonl")
     server = StdioServerParameters(
@@ -353,7 +370,13 @@ def main():
     print(f"{args.wallet}: {label}" + (f", hiding {', '.join(hide)}" if hide else "") + f" -> {folder}")
     started = time.time()
     runner = run_single_prompt if args.mode == "single-prompt" else run_agent
-    state, run = asyncio.run(runner(args, folder, hide))
+    try:
+        state, run = asyncio.run(runner(args, folder, hide))
+    except BaseException as e:
+        message = service_error(e)
+        if message is None:
+            raise
+        raise SystemExit("  " + message)
 
     rules = state["final_rules"] or state["last_rules"] or []
     print("  scoring the playbook on held-out time")

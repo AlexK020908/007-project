@@ -66,6 +66,8 @@ def wallets_table(cfg, ev):
         "\\begin{tabular}{llrrrrl}", "\\toprule",
         "Wallet & Kind & Days & Moments & Set aside & Held out & Dune misses \\\\", "\\midrule",
     ]
+    with open(os.path.join(evaluate.RESULTS, "dune_misses.json"), encoding="utf-8") as f:
+        saved_misses = json.load(f)
     by = {r["wallet"]: r for r in ev}
     ws = ordered([{"wallet": w["name"], "kind": w["kind"], "cfg": w} for w in cfg["wallets"] if not w.get("exclude")])
     for w in ws:
@@ -75,7 +77,7 @@ def wallets_table(cfg, ev):
         days = (date.fromisoformat(end) - date.fromisoformat(start)).days
         base = evaluate.baseline_of(w["wallet"]) or {}
         gaps = os.path.join(FINAL, f"{w['wallet']}_chain_gaps.txt")
-        miss = "--"
+        miss = saved_misses.get(w["wallet"], "--").replace(r"%", "\%")  # without the collected data: the audit's saved figure
         if os.path.exists(gaps):
             m = re.search(r"([\d.]+)% missing", open(gaps, encoding="utf-8").read())
             miss = f"{float(m.group(1)):.1f}\\%" if m else "not checkable"

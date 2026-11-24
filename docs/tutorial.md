@@ -23,7 +23,7 @@ cd trader-strategy-agent
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .          # makes src/ importable: python -m study..., python -m collect...
-.venv\Scripts\python -m pytest                    # 45 tests, about 40 s; all should pass
+.venv\Scripts\python -m pytest                    # 46 tests, about 40 s; all should pass
 ```
 
 The tests use made-up data and the shipped sample wallet only: no keys, no network. One of them
@@ -189,6 +189,7 @@ claude mcp add trader-study -- <full path to .venv\Scripts\python.exe> -m study.
 | `UnicodeEncodeError` on the Windows console | the console's code page | set `PYTHONIOENCODING=utf-8` |
 | `ANTHROPIC_API_KEY is not set` | no key in `.env` | add it, or use `--fake` |
 | `credit balance is too low` | the Anthropic account is empty | add credit; `run_study.py --watch` resumes by itself on the next pass |
+| `The Claude API refused the key` | the key in `.env` is wrong, deleted or disabled | create a new one at platform.claude.com and replace it |
 | `the launch index (Qdrant) is not reachable`, or `agent runs waiting: the launch index ... is not reachable` | Docker is not running (it does not start by itself after a restart) | start Docker Desktop, `docker start trader-qdrant`; agent runs wait rather than run without the tool |
 | Similarity scores above 1, or many identical results | the index was built on a folder mounted from Windows, where Qdrant stored blocks of all-zero vectors | use a Docker volume (`-v trader-qdrant-data:/qdrant/storage`), rebuild, and check with `parity` |
 | Dune `Failed to generate splits` or a shard error | a failure on Dune's side | nothing: the client retries 6 times (up to 10 minutes apart); a rerun resumes, skipping finished files |

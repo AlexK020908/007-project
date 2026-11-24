@@ -341,3 +341,14 @@ def test_the_run_audit_counts_what_an_agent_did_between_its_tests():
     assert (f["evaluate"], f["tests_in_a_row"], f["test_pairs"]) == (3, 1, 2)
     assert (f["first_model_call"], f["model_after_a_feature"], f["model_after_a_test"]) == (3, 1, 1)
     assert (f["samples_of_skipped"], f["rules"], f["features"], f["minutes"]) == (1, 2, 1, 2.0)
+
+
+def test_a_claude_api_failure_is_one_plain_sentence_even_inside_exception_groups():
+    import anthropic, httpx
+    from study import agent
+    request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+    refused = anthropic.AuthenticationError("invalid x-api-key", response=httpx.Response(401, request=request), body=None)
+    wrapped = ExceptionGroup("outer", [ExceptionGroup("inner", [refused])])
+    assert "ANTHROPIC_API_KEY" in agent.service_error(wrapped)
+    assert "network" in agent.service_error(anthropic.APIConnectionError(request=request))
+    assert agent.service_error(ValueError("a bug of our own")) is None
