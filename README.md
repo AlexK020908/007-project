@@ -102,7 +102,7 @@ docs/
 report/                 the final report (IEEE LaTeX; compile main.tex on Overleaf)
   report.pdf            the compiled report (15 pages)
 slides/
-  presentation.pdf      the presentation slides (22 slides)
+  presentation.pdf      the presentation slides (21 slides)
 tests/                  45 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
