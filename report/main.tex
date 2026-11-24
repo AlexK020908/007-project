@@ -85,6 +85,11 @@ outside the chain; (H2) the agent to beat the single prompt mainly because it ca
 submitting them; and (H3) copy-trading columns to matter most for copy bots and off-chain columns for
 people who trade coins launched from tweets.
 
+The study rests on three assumptions, which we tested only in part: that the skipped coins were real
+alternatives at that moment; that the public data before a buy covers much of what the trader saw; and
+that a wallet's habits hold within the eight weeks. The set-aside rule (Sec.~\ref{sec:setaside}) removes
+some cases where the first fails, and scoring on random held-out weeks and on later weeks probes the third.
+
 No service provides the data these questions need, so most of the work went into building it and into a
 harness that keeps the test fair. Our contributions are:
 \begin{itemize}
@@ -430,7 +435,7 @@ bought coin \PicksHuman\% of the time.
 3pwx) reach 72--84\% precision and 73--83\% recall for one pick. Two slow traders who buy older coins
 reach far less: 66\% precision and 59\% recall for 5yrg, 34\% and 30\% for pxgq. XGBoost is weakest on the
 same two (its picks are right 63\% and 54\% of the time), which
-suggests that the shortfall is in the data, not in the agent: for these traders the reasons are not in
+suggests that the shortfall is more in the data than in the agent: for these traders the reasons may not be in
 the columns, and a third of their buys are set aside.
 
 So H1 holds.
@@ -700,9 +705,9 @@ For these traders a fairer set would draw skipped coins that match the bought co
 instead of widening the pool.
 
 \section{Limitations}
-The agent reasons only through its tools, so the data behind them sets its ceiling: even XGBoost, with
-every column, picks the humans' bought coin only \PicksHuman\% of the time. The largest gap in that data is
-social.
+The agent reasons only through its tools, so it is limited by the data behind them. XGBoost, on the
+same data, picks the humans' bought coin only \PicksHuman\% of the time, which suggests that the data is the main
+limit, although a better model might find more in it. The largest gap we see in that data is social.
 \begin{itemize}
 \item \textbf{No trend signal.} We cannot tell whether a coin was being talked about when a wallet bought
 it. A trader watching X sees, for example, a well-known account follow a coin's account; the agent sees only
@@ -766,7 +771,7 @@ single column holds, the description in words and the caveats.
 
 On which information matters: who bought just before decides the copy bot and the sniper bot, which lose
 19 and 17 points of F1 without it, and the coins' descriptions and links add little. For the humans the
-limit is the data, not the agent: sixteen more sources of public information add nothing, XGBoost itself
+evidence points to the data more than to the agent: sixteen more sources of public information add nothing, XGBoost itself
 picks their bought coin only \PicksHuman\% of the time, and the most likely missing piece, what was
 trending on social media at the moment, could not be collected.
 
