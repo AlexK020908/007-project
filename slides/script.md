@@ -73,13 +73,13 @@ saw, and that habits hold for eight weeks.
 
 ## 8 · A wallet address in, a table of its decisions out (125 words)
 
-Give it a wallet address and it builds a table of that wallet's decisions. We collect every pump.fun
-trade and launch, from Dune, and each coin's launch file, for its description and links. Each coin has
-about 100 columns, computed only from what was known before the buy. We store a table per wallet, 506
-thousand rows for our 12 wallets: 9 people, 2 copy bots and 1 sniper bot. We also store whom each wallet
-copies, and a vector index, in Qdrant, of the names of 2.6 million launches. Before any run we check the
-data for leaks, and XGBoost trained on shuffled answers stays at chance for every wallet. All of it is
-public, and we don’t try to link wallets to people.
+Here's the data pipeline: a wallet address goes in, a table of its decisions comes out. One, collect:
+every pump.fun trade and launch, from Dune, plus each coin's description and links. Two, build: one
+moment per first buy, with about 100 columns per coin, each as it was just before the buy. Three, store:
+a table per wallet, 506 thousand rows for our 12 wallets. We also store whom each wallet copies, and 2.6
+million launch names in a vector index, Qdrant, to spot themes and copycat coins. Before any run we check
+the data: for example, XGBoost trained on shuffled answers stays at chance, so nothing gives the answer
+away. All of it is public, and we don't try to link wallets to people.
 
 *(Start the demo, then hand over to Jason.)*
 
