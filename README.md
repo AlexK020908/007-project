@@ -150,5 +150,5 @@ Dune does not decode a newer Solana transaction format, which removes up to 7.5%
 (measured per wallet by the audit). Slow traders buy coins older than the comparison design can match, so
 a third of their buys are set aside. Two held-out weeks per wallet, one split, two runs of the agent and
 one of each other condition. Of the agent's parts only the starting checklist was tested alone
-(`results/no_starter.md`); the validation weeks and XGBoost's view after each test were not. No user study. Details in the report and
+(`results/no_starter.md`); the validation weeks and XGBoost's view after each test were not. No formal user study: four traders gave informal feedback on a playbook. Details in the report and
 `docs/study_design.md`.

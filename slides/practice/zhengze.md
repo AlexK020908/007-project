@@ -14,7 +14,7 @@ Terms Jason and Zhengze will say, in one line each:
 - **X**: Twitter. **Solscan**: a website that shows any transaction on the chain.
 
 Practise out loud with the slides open (present mode, notes visible). Say the numbers exactly as written: they match the slides and the report. Pointing at the slide while you say a number helps the audience more than speed does.
-About 709 words: 4.7 minutes at a normal pace (150 words a minute). Time yourself; aim for that, not faster.
+About 717 words: 4.8 minutes at a normal pace (150 words a minute). Time yourself; aim for that, not faster.
 
 
 > **Your cue** (Jason ends with): *"Our proposal also promised precision and recall, so we score the same playbooks a second way, coin by coin: for people, 61 percent of the yes answers are right, and the playbook finds 64 percent of their buys."*
@@ -69,7 +69,7 @@ traders. A third of their buys have no comparable skipped coin in our data, so n
 skipped coins by age and activity. It fits the weeks it sees a bit too well: for people, its playbooks
 find 74 percent of buys in the training weeks but 64 percent in unseen ones. And two runs can disagree.
 
-## 20 · Cheap to run, with clear limits (172 words)
+## 20 · Cheap to run, with clear limits (180 words)
 
 A run of the agent costs about a dollar twenty and takes six minutes. Scaling is limited by data
 collection, not by the agent. Even XGBoost picks people’s coin only 78 percent of the time. That suggests
@@ -78,8 +78,9 @@ trading, not from this study: a well-known account follows a coin’s account on
 coin is up ten times. Our agent sees the buying, but not the reason. But X’s archive search costs about
 five thousand dollars a month. The second big limit is how copy traders filter. We know whom a copy bot
 follows, but not how it chooses. We ran the agent twice, on one split with one model. And we studied
-buys, not sells, with no user study. Next, in order: test the agent's other parts alone; study how copy
-traders filter the buys of the wallets they follow; and run a small study with traders.
+buys, not sells, with no formal user study, only informal feedback from four trader friends. Next, in
+order: test the agent's other parts alone; study how copy traders filter the buys of the wallets they
+follow; and run a small study with traders.
 
 *(Hand back to Zixuan for the demo.)*
 

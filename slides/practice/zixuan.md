@@ -1,7 +1,7 @@
 # Zixuan: your part
 
 You open (slides 1–8: the market, decu, the task, the data), start the demo at the end of slide 8, and come back after slide 20 for the demo and the close. The demo steps are in demo_guide.md. Practise out loud with the slides open (present mode, notes visible). Say the numbers exactly as written: they match the slides and the report. Pointing at the slide while you say a number helps the audience more than speed does.
-About 879 words: 5.9 minutes at a normal pace (150 words a minute). Time yourself; aim for that, not faster.
+About 880 words: 5.9 minutes at a normal pace (150 words a minute). Time yourself; aim for that, not faster.
 
 
 ## Part: Zixuan · slides 1–8
@@ -46,11 +46,11 @@ plain words; code does every calculation, and a separate judge scores the result
 where generative AI earns its place. It's for traders choosing whom to follow, copy-bot builders, and
 researchers.
 
-## 7 · Three questions, three expectations (43 words)
+## 7 · Three questions, three expectations (44 words)
 
-Scope: twelve wallets, eight weeks, pump.fun, first buys only, and no user study. We assume that the
-skipped coins were real alternatives, that the public data before a buy covers much of what the trader
-saw, and that habits hold for eight weeks.
+Scope: twelve wallets, eight weeks, pump.fun, first buys only, and no formal user study. We assume that
+the skipped coins were real alternatives, that the public data before a buy covers much of what the
+trader saw, and that habits hold for eight weeks.
 
 ## 8 · A wallet address in, a table of its decisions out (125 words)
 

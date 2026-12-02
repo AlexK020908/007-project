@@ -357,7 +357,7 @@ about Nov 23, 2026, so anything that needs new data has to be collected before t
 | 10 | **Exit rules** | A strategy is also when it sells; for decu, the edge was in exits | larger: sell-moment features | The other half of the playbook |
 | 11 | **Sniper launch-block artifact** | The agent flagged it: only 29 of ~29,500 skipped coins were in their launch block | Dune, small | Fair comparison for snipers (the bot is already explained, so low priority) |
 | 12 | **Fill Dune's gaps from the chain** | Dune misses a newer transaction format: 5% and 7.5% of buys for tried and sneakky | RPC reads, moderate | The two roster wallets complete |
-| 13 | **User study (proposal extension)** | Is a playbook more useful to a trader than a SHAP explanation of XGBoost? | participants' time | Evidence about usefulness, not only accuracy |
+| 13 | **User study (proposal extension)**; so far only informal feedback: four manual traders read decu's playbook and said it helped them adjust their filters | Is a playbook more useful to a trader than a SHAP explanation of XGBoost? | participants' time | Evidence about usefulness, not only accuracy |
 
 ### Not worth it (tested, or ruled out)
 - More market-relative columns (analysis 4).

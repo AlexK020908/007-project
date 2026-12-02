@@ -7,10 +7,10 @@ slides 8, 13 and 20.
 
 | Speaker | Slides | Words | At 150 a minute |
 |---|---|---|---|
-| Zixuan | 1–8 (problem and data collection), then the demo and 21 | 879 | 5.9 min |
+| Zixuan | 1–8 (problem and data collection), then the demo and 21 | 880 | 5.9 min |
 | Jason | 9–13 (the agent, two playbooks, question 1) | 573 | 3.8 min |
-| Zhengze | 14–20 (questions 2 and 3, cases, limits) | 709 | 4.7 min |
-| Total | | 2161 | 14.4 min |
+| Zhengze | 14–20 (questions 2 and 3, cases, limits) | 717 | 4.8 min |
+| Total | | 2170 | 14.5 min |
 
 Terms Jason and Zhengze will say, in one line each:
 - **SOL**: Solana's currency; amounts are in SOL. **Block**: a batch of transactions the chain adds about every
@@ -65,11 +65,11 @@ plain words; code does every calculation, and a separate judge scores the result
 where generative AI earns its place. It's for traders choosing whom to follow, copy-bot builders, and
 researchers.
 
-## 7 · Three questions, three expectations (43 words)
+## 7 · Three questions, three expectations (44 words)
 
-Scope: twelve wallets, eight weeks, pump.fun, first buys only, and no user study. We assume that the
-skipped coins were real alternatives, that the public data before a buy covers much of what the trader
-saw, and that habits hold for eight weeks.
+Scope: twelve wallets, eight weeks, pump.fun, first buys only, and no formal user study. We assume that
+the skipped coins were real alternatives, that the public data before a buy covers much of what the
+trader saw, and that habits hold for eight weeks.
 
 ## 8 · A wallet address in, a table of its decisions out (125 words)
 
@@ -185,7 +185,7 @@ traders. A third of their buys have no comparable skipped coin in our data, so n
 skipped coins by age and activity. It fits the weeks it sees a bit too well: for people, its playbooks
 find 74 percent of buys in the training weeks but 64 percent in unseen ones. And two runs can disagree.
 
-## 20 · Cheap to run, with clear limits (172 words)
+## 20 · Cheap to run, with clear limits (180 words)
 
 A run of the agent costs about a dollar twenty and takes six minutes. Scaling is limited by data
 collection, not by the agent. Even XGBoost picks people’s coin only 78 percent of the time. That suggests
@@ -194,8 +194,9 @@ trading, not from this study: a well-known account follows a coin’s account on
 coin is up ten times. Our agent sees the buying, but not the reason. But X’s archive search costs about
 five thousand dollars a month. The second big limit is how copy traders filter. We know whom a copy bot
 follows, but not how it chooses. We ran the agent twice, on one split with one model. And we studied
-buys, not sells, with no user study. Next, in order: test the agent's other parts alone; study how copy
-traders filter the buys of the wallets they follow; and run a small study with traders.
+buys, not sells, with no formal user study, only informal feedback from four trader friends. Next, in
+order: test the agent's other parts alone; study how copy traders filter the buys of the wallets they
+follow; and run a small study with traders.
 
 *(Hand back to Zixuan for the demo.)*
 
