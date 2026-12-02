@@ -1,6 +1,6 @@
 # Reverse-Engineering a Crypto Trader's Strategy with an LLM Agent
 
-COMS E6998-007 (Fall 2026) final project. Team: Zixuan Kang (zk2325), Jason Lin (jl7677).
+COMS E6998-007 (Fall 2026) final project. Team: Zixuan Kang (zk2325), Jason Lin (jl7677), Zhengze Jiang (zj2490).
 
 Every memecoin trade on Solana is public and tied to a wallet, so traders copy profitable wallets
 without knowing *why* those wallets buy. This project turns a wallet's trade history into a **playbook**:
