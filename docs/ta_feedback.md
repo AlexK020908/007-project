@@ -4,7 +4,8 @@
 
 We received no TA feedback. The proposal (Oct 26) said: "Due to midterms we missed the Oct 16–23 TA
 meeting; we have emailed the TAs to reschedule and will apply their feedback." No meeting took
-place. Every change below was made on our own, in response to a problem found in the data or in the
+place. When we followed up by email, the TAs replied that they would send feedback on the proposal only
+if there was an issue with it; none came. Every change below was made on our own, in response to a problem found in the data or in the
 first runs.
 
 ## Changes made since the proposal, and why
