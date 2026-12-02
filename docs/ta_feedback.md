@@ -1,11 +1,11 @@
 # TA feedback
 
-## Status (November 17, 2026)
+## Status (December 1, 2026)
 
-We have not received TA feedback. The proposal (Oct 26) said: "Due to midterms we missed the Oct 16–23 TA
-meeting; we have emailed the TAs to reschedule and will apply their feedback." No meeting has taken place
-since. Every change below was made on our own, in response to a problem found in the data or in the
-first runs. If feedback arrives, it will be recorded here with what changed because of it.
+We received no TA feedback. The proposal (Oct 26) said: "Due to midterms we missed the Oct 16–23 TA
+meeting; we have emailed the TAs to reschedule and will apply their feedback." No meeting took
+place. Every change below was made on our own, in response to a problem found in the data or in the
+first runs.
 
 ## Changes made since the proposal, and why
 
