@@ -7,10 +7,10 @@ slides 8, 13 and 20.
 
 | Speaker | Slides | Words | At 150 a minute |
 |---|---|---|---|
-| Zixuan | 1–8 (problem and data collection), then the demo and 21 | 870 | 5.8 min |
+| Zixuan | 1–8 (problem and data collection), then the demo and 21 | 879 | 5.9 min |
 | Jason | 9–13 (the agent, two playbooks, question 1) | 573 | 3.8 min |
 | Zhengze | 14–20 (questions 2 and 3, cases, limits) | 709 | 4.7 min |
-| Total | | 2152 | 14.3 min |
+| Total | | 2161 | 14.4 min |
 
 Terms Jason and Zhengze will say, in one line each:
 - **SOL**: Solana's currency; amounts are in SOL. **Block**: a batch of transactions the chain adds about every
@@ -49,12 +49,12 @@ with private validator deals land right next to him. So I land after them, at a 
 sell into me. Copying the *reasons* is different: if we know why he buys, we act on his signal, not his
 transaction. Those timings are from my own setup, not from this study.
 
-## 5 · One decision at a time: which coin, and why? (66 words)
+## 5 · One decision at a time: which coin, and why? (75 words)
 
 Here's the task. Each square is a coin. At this moment he bought the orange one and skipped the other
-ten. We call that a *moment*. The agent writes a checklist of up to twelve simple rules that explains his
-pick. Each rule is worth points, and code adds them up. We hide a fifth of his weeks from the agent, and
-test the checklist there.
+ten: coins launched around the same time and still trading. We call that a *moment*. The agent writes a
+checklist of up to twelve simple rules that explains his pick. Each rule is worth points, and code adds
+them up. We hide a fifth of his weeks from the agent, and test the checklist there.
 
 ## 6 · No tool explains a trader today (90 words)
 
