@@ -12,7 +12,9 @@ two scores (each coin judged alone; one pick per moment), and the share of the w
 unexplained. Last, the buys behind the signs: real held-out buys showing each sign, with the wallet it
 followed or the known traders already in when the sign looks at that, and buys the playbook says no to,
 each with a Solscan link (src/study/examples.py; also written to examples.md in the run's
-folder). It uses the same code as the experiments (src/study/demo.py).
+folder). It uses the same code as the experiments (src/study/demo.py). At the end it writes demo.md in
+the run's folder: the whole run on one page (the leakage test, every turn with what the agent said, the
+playbook, and the buys behind each sign).
 """
 import argparse, json, os, shutil, sys, time
 
@@ -90,6 +92,92 @@ def show_examples(name, folder, playbook):
         print(f"\n(the buys behind the signs could not be listed: {type(e).__name__}: {e})")
 
 
+TOOLS = {
+    "compare": "compares bought and skipped coins on some columns",
+    "leaders": "checks whether the wallet buys right behind particular wallets",
+    "sample_examples": "looks at example rows",
+    "similar_launches": "searches the name index for look-alike launches",
+    "add_feature": "writes a new column in Python",
+    "train_xgb": "asks which columns XGBoost relies on",
+    "suggest_checklist": "gets the rule learner's first checklist",
+    "evaluate": "tests a checklist on the validation weeks",
+}
+
+
+def first_sentence(text):
+    text = " ".join(text.split())
+    for end in (". ", "? ", "! "):
+        if end in text:
+            text = text.split(end, 1)[0] + end.strip()
+            break
+    return text[:160].replace("|", "/")
+
+
+def write_report(name, folder, playbook, seconds):
+    """demo.md in the run's folder: the whole demo in one page, in the order it ran."""
+    pct = lambda x: f"{x * 100:.0f}%" if x is not None else "--"
+    run = json.load(open(os.path.join(folder, "run.json"), encoding="utf-8")) if os.path.exists(os.path.join(folder, "run.json")) else {}
+    base_path = os.path.join(os.path.dirname(folder), "baseline.json")
+    base = json.load(open(base_path, encoding="utf-8")) if os.path.exists(base_path) else {}
+    held, th = playbook["scores"]["holdout"], playbook.get("thresholds") or {}
+    out = [f"# Demo: wallet {name}", "",
+           f"{run.get('turns', '?')} turns, ${run.get('cost_usd', 0):.2f}, {seconds:.0f} s in all.", ""]
+
+    shuffled, real = base.get("shuffled_label_test") or {}, base.get("holdout_scores") or {}
+    if shuffled:
+        out += ["## 1. The leakage test", "",
+                f"XGBoost trained on the real answers picks the bought coin {pct(real.get('picks_bought_coin'))} of the time. "
+                f"Trained on **scrambled** answers it picks it {pct(shuffled.get('picks_bought_coin'))} of the time, about "
+                "chance (9%), so the columns don't give the answer away.", ""]
+
+    out += ["## 2. What the agent did, turn by turn", "",
+            "| Turn | Tools | What it said | Cost so far |", "|---|---|---|---|"]
+    try:
+        with open(os.path.join(folder, "transcript.jsonl"), encoding="utf-8") as f:
+            for line in f:
+                t = json.loads(line)
+                if t.get("role") != "assistant":
+                    continue
+                blocks = t.get("content") or []
+                tools = [b["name"] for b in blocks if b.get("type") == "tool_use"]
+                said = " ".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+                note = ("submits its playbook and writes the summary below" if "## In one sentence" in said
+                        else first_sentence(said) if said.strip() else "")
+                out.append(f"| {t['turn']} | {', '.join(tools) or 'done'} | {note} | "
+                           f"${t.get('cost_so_far', 0):.2f} |")
+    except OSError:
+        out.append("| | (no transcript) | | |")
+    out += ["", "The tools: " + "; ".join(f"`{k}` {v}" for k, v in TOOLS.items()) + ".", ""]
+
+    summary = run.get("summary", "")
+    if "## In one sentence" in summary:
+        out += ["## 3. The strategy, in the agent's words", "",
+                "> " + summary.split("## In one sentence", 1)[1].strip().split("\n")[0], ""]
+
+    p, one = held["playbook"], held.get("one_pick")
+    out += [f"## 4. The playbook, scored on {held['buys']} buys in weeks the agent never saw", "",
+            "| Sign | Points | Precision | Recall | What it says |", "|---|---|---|---|---|"]
+    for r in playbook["rules"]:
+        sc = held["rules"].get(r["name"], {})
+        out.append(f"| {r['name']} | {r.get('points', 1)} | {pct(sc.get('precision'))} | {pct(sc.get('recall'))} | "
+                   f"{r.get('description', '').replace('|', '/')} |")
+    whole = f"a score of {th['buy_at']:g} or more" if th else "any rule"
+    out.append(f"| **{whole}** | | **{pct(p['precision'])}** | **{pct(p['recall'])}** | each coin judged alone |")
+    if one:
+        out.append(f"| **one pick per moment** | | **{pct(one['precision'])}** | **{pct(one['recall'])}** | "
+                   "the top-scoring coin of each moment: **the headline number** (a guess gets 9%) |")
+    out += ["", "Precision: when the sign shows, how often the wallet bought. Recall: how many of its buys show the sign.", ""]
+
+    ex = os.path.join(folder, "examples.md")
+    if os.path.exists(ex):
+        body = open(ex, encoding="utf-8").read().split("\n", 1)[1]
+        out += ["## 5. Real buys behind each sign", "", body.replace("\n## ", "\n### ").strip(), ""]
+    path = os.path.join(folder, "demo.md")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    return path
+
+
 def main():
     try:
         sys.stdout.reconfigure(errors="replace")  # a coin name the console can't show prints as ?, never a crash
@@ -153,7 +241,12 @@ def main():
         raise SystemExit("the agent left no playbook")
     show(folder, playbook)
     show_examples(name, folder, playbook)
-    print(f"\nTotal: {time.time() - start:.0f} s")
+    total = time.time() - start
+    try:
+        print(f"\nThe whole run as one page: {write_report(name, folder, playbook, total)}")
+    except Exception as e:  # noqa: BLE001
+        print(f"\n(the one-page report could not be written: {type(e).__name__}: {e})")
+    print(f"\nTotal: {total:.0f} s")
 
 
 if __name__ == "__main__":

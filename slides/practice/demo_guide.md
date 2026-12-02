@@ -40,7 +40,12 @@ show what it printed (about 2 minutes).
 
 ## What to show
 
-Scroll to the **top**, then down:
+At the end it prints **`The whole run as one page: ...\demo.md`**. **Ctrl+click** that path to open it in VS
+Code, then press **Ctrl+Shift+V** for the formatted view. It has everything below in order, plus a
+**"What it said"** column: the agent's own one-line reason for each turn. Use it to practise, or show it
+instead of the terminal on the day.
+
+In the terminal, scroll to the **top**, then down:
 
 1. **Leakage test** line: "With scrambled answers, XGBoost is at chance, so the data doesn't give the answer away."
 2. **Turn lines** (`turn 5: evaluate ($0.19)`): "One round of the agent: the tools it used and the cost so far."
