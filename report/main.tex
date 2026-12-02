@@ -205,7 +205,7 @@ trader fhbh, about 500 new coins a day (two weeks), and the sniper, about 1{,}00
 
 \input{tables/wallets}
 
-\subsection{Decision moments}
+\subsection{Decision moments}\label{sec:moments}
 A \emph{moment} is the wallet's first buy of a coin (label 1) together with up to ten coins it could have
 bought at that moment but did not (label 0). Skipped coins are drawn at random from coins that were still
 trading (a trade in the last 60~s) and about as new as the bought coin (launched within twice its age
@@ -234,10 +234,14 @@ later price) is in the file but never offered as a feature.
 
 \subsection{Moments set aside}\label{sec:setaside}
 A first study run produced the rule ``coin older than a day'' with 100\% precision. This was a flaw in
-the comparison, not a finding. Skipped coins come only from the launch list and must have traded in the
-last minute. So a bought coin that is older than every skipped coin, has no launch on record, had no
-trade before the buy, or had been quiet for longer than any skipped coin can be told apart without
-knowing anything about the trader. We drop such moments from training and scoring and report how many
+our comparison, not a finding about the trader. The skipped coins at each moment come from the list of
+recent launches, must have traded in the last minute, and are no older than a limit set per wallet:
+about a day for the slow traders, ten minutes or less for the fastest (Sec.~\ref{sec:moments}). Whenever
+a wallet bought a coin older than that limit, that coin was the only old one at its moment, and its age
+alone gave the answer away. The same holds when the bought coin has no launch on record, had no trade before
+the buy, or had been quiet for longer than any skipped coin can be. In each case the bought coin can be
+picked out without knowing anything about the trader, so a rule that does so says nothing about his
+strategy. We therefore drop such moments from training and scoring, and report how many
 (Table~\ref{tab:wallets}): 5--8\% for most wallets (12\% for 3vun), but 29--37\% for the four slower traders (5yrg, pxgq,
 tried, sneakky), who buy older coins than this design compares. A wider pool of skipped coins brings back
 only part of them (Sec.~\ref{sec:followup}).
