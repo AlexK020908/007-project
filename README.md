@@ -105,7 +105,7 @@ slides/
   presentation.pdf      the presentation slides (21 slides)
   presentation.pptx     the same slides in PowerPoint, with speaker notes
   script.md             the talk, split between the three speakers
-  practice/             each speaker's part, and how to run the live demo
+  practice/             each speaker's part, how to run the live demo, and a study guide for questions
 tests/                  47 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
