@@ -40,10 +40,10 @@ show what it printed (about 2 minutes).
 
 ## What to show
 
-At the end it prints **`The whole run as one page: ...\demo.md`**. **Ctrl+click** that path to open it in VS
-Code, then press **Ctrl+Shift+V** for the formatted view. It has everything below in order, plus a
-**"What it said"** column: the agent's own one-line reason for each turn. Use it to practise, or show it
-instead of the terminal on the day.
+At the end it prints **"The whole run as one page. Ctrl+click to open:"** with two links. **Ctrl+click
+"in your browser"**: the report opens as a formatted page, with everything below in order plus a
+**"What it said"** column (the agent's own one-line reason for each turn). Show that page to the class:
+it's easier to follow than the terminal.
 
 In the terminal, scroll to the **top**, then down:
 

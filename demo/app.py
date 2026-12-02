@@ -12,8 +12,8 @@ two scores (each coin judged alone; one pick per moment), and the share of the w
 unexplained. Last, the buys behind the signs: real held-out buys showing each sign, with the wallet it
 followed or the known traders already in when the sign looks at that, and buys the playbook says no to,
 each with a Solscan link (src/study/examples.py; also written to examples.md in the run's
-folder). It uses the same code as the experiments (src/study/demo.py). At the end it writes demo.md in
-the run's folder: the whole run on one page (the leakage test, every turn with what the agent said, the
+folder). It uses the same code as the experiments (src/study/demo.py). At the end it writes demo.md and demo.html
+in the run's folder, and prints a link to each: the whole run on one page (the leakage test, every turn with what the agent said, the
 playbook, and the buys behind each sign).
 """
 import argparse, json, os, shutil, sys, time
@@ -178,6 +178,42 @@ def write_report(name, folder, playbook, seconds):
     return path
 
 
+
+PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Demo: {name}</title>
+<style>
+body{{font:17px/1.5 -apple-system,"Segoe UI",Arial,sans-serif;max-width:1100px;margin:32px auto;padding:0 20px;color:#14213d;background:#f6f4ee}}
+h1{{font-size:32px}} h2{{margin-top:36px;border-bottom:2px solid #d9692a;padding-bottom:4px}} h3{{margin-top:24px}}
+table{{border-collapse:collapse;width:100%;margin:12px 0;background:#fff}}
+th,td{{border:1px solid #ddd8cc;padding:6px 10px;text-align:left;vertical-align:top}} th{{background:#e9e4d8}}
+blockquote{{margin:12px 0;padding:12px 18px;background:#14213d;color:#f6f4ee;border-radius:8px}}
+code{{background:#e9e4d8;padding:1px 5px;border-radius:4px}} a{{color:#2c6aa8}}
+</style></head><body>
+{body}
+</body></html>"""
+
+
+def write_page(md_path, name):
+    """demo.html beside demo.md: the same report as a formatted page, or None when no converter is installed
+    (mistune comes with jupyter, in requirements.txt)."""
+    try:
+        import mistune
+    except ImportError:
+        return None
+    body = mistune.html(open(md_path, encoding="utf-8").read()).replace("<a href=", '<a target="_blank" href=')
+    path = os.path.splitext(md_path)[0] + ".html"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(PAGE.format(name=name, body=body))
+    return path
+
+
+def link(path):
+    """A link the terminal can open with Ctrl+click: a file:// address (spaces encoded), wrapped in the
+    escape code that Windows Terminal and VS Code's terminal show as a link."""
+    import pathlib
+    uri = pathlib.Path(path).resolve().as_uri()
+    return f"\033]8;;{uri}\033\\{uri}\033]8;;\033\\"
+
+
 def main():
     try:
         sys.stdout.reconfigure(errors="replace")  # a coin name the console can't show prints as ?, never a crash
@@ -243,7 +279,12 @@ def main():
     show_examples(name, folder, playbook)
     total = time.time() - start
     try:
-        print(f"\nThe whole run as one page: {write_report(name, folder, playbook, total)}")
+        md = write_report(name, folder, playbook, total)
+        page = write_page(md, name)
+        print("\nThe whole run as one page. Ctrl+click to open:")
+        if page:
+            print(f"  in your browser: {link(page)}")
+        print(f"  as Markdown:     {link(md)}")
     except Exception as e:  # noqa: BLE001
         print(f"\n(the one-page report could not be written: {type(e).__name__}: {e})")
     print(f"\nTotal: {total:.0f} s")
