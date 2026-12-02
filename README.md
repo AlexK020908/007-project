@@ -103,6 +103,8 @@ report/                 the final report (IEEE LaTeX; compile main.tex on Overle
   report.pdf            the compiled report (16 pages)
 slides/
   presentation.pdf      the presentation slides (21 slides)
+  script.md             the talk, split between the three speakers
+  practice/             each speaker's part, and how to run the live demo
 tests/                  47 tests: collector, audit, study harness, and a demo smoke test
 data/
   README.md             data access and preprocessing
