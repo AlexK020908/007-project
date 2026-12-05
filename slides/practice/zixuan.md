@@ -1,7 +1,7 @@
 # Zixuan: your part
 
 You open (slides 1–8: the market, decu, the task, the data), start the demo at the end of slide 8, and come back after slide 20 for the demo and the close. The demo steps are in demo_guide.md. Practise out loud with the slides open (present mode, notes visible). Say the numbers exactly as written: they match the slides and the report. Pointing at the slide while you say a number helps the audience more than speed does.
-About 880 words: 5.9 minutes at a normal pace (150 words a minute). Time yourself; aim for that, not faster.
+About 827 words: 5.5 minutes at a normal pace (150 words a minute). Time yourself; aim for that, not faster.
 
 
 ## Part: Zixuan · slides 1–8
@@ -37,14 +37,10 @@ ten: coins launched around the same time and still trading. We call that a *mome
 checklist of up to twelve simple rules that explains his pick. Each rule is worth points, and code adds
 them up. We hide a fifth of his weeks from the agent, and test the checklist there.
 
-## 6 · No tool explains a trader today (90 words)
+## 6 · No tool explains a trader today (37 words)
 
 The services traders use, trackers and copy bots like Axiom and GMGN, show trades and profit and let you
-copy; wallet labels like Nansen's say "smart money" or "sniper". None of them says *why* a wallet buys.
-So we split the work: the LLM does the creative half, inventing features and rules and explaining them in
-plain words; code does every calculation, and a separate judge scores the result on unseen weeks. That's
-where generative AI earns its place. It's for traders choosing whom to follow, copy-bot builders, and
-researchers.
+copy; wallet labels mark wallets as "smart money" or "insider" but still won't tell you *why* someone buys.
 
 ## 7 · Three questions, three expectations (44 words)
 
