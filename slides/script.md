@@ -9,8 +9,8 @@ slides 8, 13 and 20.
 |---|---|---|---|
 | Zixuan | 1–8 (problem and data collection), then the demo and 21 | 880 | 5.9 min |
 | Jason | 9–13 (the agent, two playbooks, question 1) | 573 | 3.8 min |
-| Zhengze | 14–20 (questions 2 and 3, cases, limits) | 717 | 4.8 min |
-| Total | | 2170 | 14.5 min |
+| Zhengze | 14–20 (questions 2 and 3, cases, limits) | 701 | 4.7 min |
+| Total | | 2154 | 14.4 min |
 
 Terms Jason and Zhengze will say, in one line each:
 - **SOL**: Solana's currency; amounts are in SOL. **Block**: a batch of transactions the chain adds about every
@@ -170,18 +170,17 @@ copy bot buek 19 points, and the sniper bot 17. Their own two runs differ by les
 are real. For most people it is three points or less, about what two normal runs differ by anyway. So for
 the bots we were right. For people we were not: hiding either kind alone changes little.
 
-## 19 · What the agent got right, and where it fails (160 words)
+## 19 · What the agent got right, and where it fails (139 words)
 
-First, it found what we had missed. We had labelled 3pwx a person. The agent found eight wallets it buys
-right behind, usually in the same block. On held-out weeks that sign is right every time and covers 39
-percent of the buys. Second, it flagged a flaw in our own test. The sniper bot buys coins in the block
-they launch, and the skipped coins we compare with are older. So a sign like brand new scores well partly
-by design, and the agent said so itself. Now where it fails. It cannot separate the buys of the two slow
-traders. A third of their buys have no comparable skipped coin in our data, so next time we’d match
-skipped coins by age and activity. It fits the weeks it sees a bit too well: for people, its playbooks
-find 74 percent of buys in the training weeks but 64 percent in unseen ones. And two runs can disagree.
+First, two things it got right. We had labelled 3pwx a person. The agent found eight wallets it buys
+right behind, and on unseen weeks that sign is right every time. So part of its buying is copying, and
+no column holds that list, so the rule learner cannot find it. Second, it flagged a flaw in our own test:
+the sniper bot's skipped coins are older, so a sign like brand new scores well partly by design. The
+agent said so itself, so it also tells us when not to trust a score. Now where it fails. It cannot
+separate the buys of the two slow traders. It fits the weeks it sees a bit too well: for people, it finds
+74 percent of buys in training weeks but 64 in unseen ones. And two runs can disagree.
 
-## 20 · Cheap to run, with clear limits (180 words)
+## 20 · Cheap to run, with clear limits (185 words)
 
 A run of the agent costs about a dollar twenty and takes six minutes. Scaling is limited by data
 collection, not by the agent. Even XGBoost picks people’s coin only 78 percent of the time. That suggests
@@ -189,10 +188,10 @@ the limit for people is the data, and the biggest gap in it is social data. An e
 trading, not from this study: a well-known account follows a coin’s account on X, and within a minute the
 coin is up ten times. Our agent sees the buying, but not the reason. But X’s archive search costs about
 five thousand dollars a month. The second big limit is how copy traders filter. We know whom a copy bot
-follows, but not how it chooses. We ran the agent twice, on one split with one model. And we studied
-buys, not sells, with no formal user study, only informal feedback from four trader friends. Next, in
-order: test the agent's other parts alone; study how copy traders filter the buys of the wallets they
-follow; and run a small study with traders.
+follows, but not how it chooses. Three smaller limits: we ran the agent only twice, on one split with one
+model; we studied buys, not sells; and we ran no formal user study, only informal feedback from four
+trader friends. Next, in order: test the agent's other parts alone; study how copy traders filter the
+buys of the wallets they follow; and run a small study with traders.
 
 *(Hand back to Zixuan for the demo.)*
 
