@@ -26,7 +26,7 @@ import requests
 
 from .verify import PUBLIC_RPC, TooBusy, rpc_signatures, volume_accumulators
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, ROOT
+from project_paths import CONFIG, DATA_DIR, ENV_FILE
 DATA = DATA_DIR
 WSOL = "So11111111111111111111111111111111111111112"
 BUY = re.compile(r"Instruction: (Buy|BuyExact\w*)\b")

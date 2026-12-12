@@ -20,12 +20,12 @@ Payload: mint, name, symbol, creator, created_s, and x5_s / completed_s when the
 finished its curve (left out when it never did). Searches can be limited to a launch-time window and
 to coins that had taken off by a given moment, which is all the meta and vamp questions need.
 """
-import argparse, csv, glob, math, os, sys, tomllib, uuid
+import argparse, csv, glob, math, os, tomllib, uuid
 from datetime import datetime, timezone
 
 import numpy as np
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, ROOT
+from project_paths import CONFIG, DATA_DIR
 DATA = DATA_DIR
 HOUR, DAY = 3600.0, 86_400.0
 

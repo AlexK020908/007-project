@@ -7,7 +7,7 @@ they buy, their usual first buy. For picking wallets to study.
 import argparse, csv, os
 from collect.dune import Dune
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, ROOT
+from project_paths import DATA_DIR, ENV_FILE
 WSOL = "So11111111111111111111111111111111111111112"
 
 

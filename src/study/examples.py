@@ -12,7 +12,7 @@ own_ columns) is what happened after it, shown for interest only: nothing here c
 
 Writes examples.md into the run's folder and prints the same buys. The demo calls it after the playbook.
 """
-import argparse, json, os
+import argparse, json, os, re
 
 import numpy as np
 import pandas as pd
@@ -167,7 +167,25 @@ def short(wallet):
     return f"{wallet[:4]}..{wallet[-4:]}" if len(wallet) > 10 else wallet
 
 
+# Coin names are chosen by anyone who launches a coin, and some are crude. The demo is shown to an audience,
+# so a name matching this list is replaced by the coin's short address; the Solscan link still opens it.
+# Substrings for words that are crude anywhere; whole words (or a word start) for short ones that occur
+# inside ordinary words ("class", "document", "scunthorpe" aside).
+CRUDE = re.compile(
+    r"fuck|shit|cunt|pussy|porn|nigg|faggot|penis|vagina|labia|dildo|blowjob|handjob|boob|titty|titties|"
+    r"cumshot|horny|hentai|onlyfans|retard|hitler|nazi|whore|slut|bitch|jizz|semen|"
+    r"\b(?:cum|cums|cumming|ass|asses|arse|anal|anus|tits?|sex|sexy|cock|cocks|dick|dicks|rape|nude|nudes|"
+    r"piss|poop|fap|milf|kkk|gay|negro|coon|spic|chink|kike|nsfw|xxx)\b",
+    re.IGNORECASE)
+
+
+def crude(e):
+    return bool(CRUDE.search(f"{e['ticker'] or ''} {e['name'] or ''}"))
+
+
 def coin_label(e, width=28):
+    if crude(e):
+        return f"{short(e['coin'])} (name hidden)"
     label = f"${e['ticker']}" if e["ticker"] else short(e["coin"])
     if e["name"] and e["name"] != e["ticker"]:
         label += f" ({e['name']})"

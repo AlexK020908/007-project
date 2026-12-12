@@ -13,7 +13,7 @@ of the moment, when it reaches the second).
 """
 import argparse, csv, glob, json, os, re, tomllib
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, RESULTS_DIR, ROOT
+from project_paths import CONFIG, RESULTS_DIR
 RESULTS = RESULTS_DIR
 FEW_HELD_OUT = 30  # held-out buys under this: one buy moves a score by over 3 points
 RUN_DIR = re.compile(r"^(?P<mode>agent|single-prompt|fake)(?:-(?P<hide>[a-z-]+?))?-(?P<stamp>\d{8}-\d{6})$")

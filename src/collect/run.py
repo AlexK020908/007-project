@@ -35,7 +35,7 @@ from . import build
 from .codex import Codex, read_cache
 from .dune import Dune
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, ROOT
+from project_paths import CONFIG, DATA_DIR, ENV_FILE
 SQL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sql")
 DATA = DATA_DIR
 DEFAULT_STEPS = ["launches", "prices", "embed", "trades", "rows", "leaders", "details", "codex", "build"]

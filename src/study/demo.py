@@ -11,7 +11,7 @@ straight to the study with --skip-collect.
 """
 import argparse, glob, json, os, re, subprocess, sys, tomllib
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, RESULTS_DIR, ROOT
+from project_paths import CONFIG, DATA_DIR, RESULTS_DIR, ROOT
 from project_paths import child_env
 ADDRESS = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 

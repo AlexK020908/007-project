@@ -14,9 +14,9 @@ templated sites). website_age: the first two only; website_kind: site_kind only.
     python -m collect.candidates.media domains [--wallet ...]
     python -m collect.candidates.media build [--wallet ...] [--sets website,website_age,website_kind]
 """
-import argparse, csv, io, json, os, threading, time
+import argparse, csv, json, os, threading, time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime
 from itertools import groupby
 from urllib.parse import urlparse
 

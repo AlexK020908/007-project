@@ -11,7 +11,7 @@ The two never touch the same files at the same moment, and the details cache mer
 import argparse, os, subprocess, sys, time, tomllib
 from datetime import datetime, timezone
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, ROOT, child_env
+from project_paths import CONFIG, DATA_DIR, ROOT, child_env
 DATA = DATA_DIR
 
 

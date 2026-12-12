@@ -16,13 +16,13 @@ with a final file it writes data/final/<name>_audit.md, every check marked PASS,
     python -m collect.audit [--wallet name ...]
 """
 import argparse, os, re, sys, tomllib
-from datetime import datetime, timedelta
+from datetime import datetime
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, ROOT
+from project_paths import CONFIG, DATA_DIR, ROOT
 sys.path.insert(0, ROOT)
 from study import data as study_data  # noqa: E402
 from project_paths import child_env

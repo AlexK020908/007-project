@@ -11,7 +11,7 @@ each). `--sample` limits it to SAMPLE_DAYS, two days a week.
     python -m collect.candidates.launch_wallets build
 """
 import argparse, glob, os
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd

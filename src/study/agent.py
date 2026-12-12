@@ -228,6 +228,21 @@ def example_moments(study, n=EXAMPLE_MOMENTS, seed=0):
     return study.df[study.df["decision_id"].isin(chosen)]
 
 
+def rules_from_text(text):
+    """The rules in the single prompt's answer: the first JSON list of objects in it that parses. Returns
+    (rules, problem): an answer with no readable list gives no rules and says why, rather than stopping the
+    run with a traceback. An answer that is one list, with or without words around it, reads as that list."""
+    decoder = json.JSONDecoder()
+    for m in re.finditer(r"\[", text):
+        try:
+            value, _ = decoder.raw_decode(text, m.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, list) and value and all(isinstance(r, dict) for r in value):
+            return value, None
+    return [], "the answer held no JSON list of rules that could be read"
+
+
 def usable_signs(study, rules):
     """The single prompt's signs as the scoring code needs them: at most MAX_RULES, each with a name, code
     that runs, and whole points from 1 to MAX_POINTS. Returns (signs kept, {name: why one was dropped})."""
@@ -267,9 +282,12 @@ async def run_single_prompt(args, folder, hide):
     text = "".join(b.text for b in response.content if b.type == "text")
     with open(os.path.join(folder, "transcript.jsonl"), "w", encoding="utf-8") as f:
         f.write(json.dumps({"role": "assistant", "content": blocks_for_log(response.content)}, ensure_ascii=False) + "\n")
-    match = re.search(r"\[.*\]", text, re.S)
-    rules = json.loads(match.group(0)) if match else []
+    rules, problem = rules_from_text(text)
+    if problem:
+        print(f"  {problem}; the playbook is empty")
     state = {"wallet": args.wallet, "hide": list(hide), "seed": args.seed, "features": [], "last_rules": rules, "final_rules": rules}
+    if problem:
+        state["answer_problem"] = problem
     if args.version != 1:
         scorer = tools2.Study2(args.wallet, hide, args.seed)
         rules, dropped = usable_signs(scorer, rules)

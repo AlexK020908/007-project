@@ -8,12 +8,11 @@ numbers the text quotes).
 
     python -m study.report_tables
 """
-import csv, glob, json, os, re, statistics, tomllib
+import csv, json, os, re, statistics, tomllib
 
 from . import evaluate, run_audit
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, ROOT
+from project_paths import CONFIG, DATA_DIR
 
-ROOT = evaluate.ROOT
 RESULTS = evaluate.RESULTS
 FINAL = os.path.join(DATA_DIR, "final")
 OUT = os.path.join(RESULTS, "report_tables")

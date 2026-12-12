@@ -12,7 +12,7 @@ import argparse, datetime as dt, glob, os, re, subprocess, sys, time, tomllib
 
 from collect import qdrant_index
 
-from project_paths import CONFIG, DATA_DIR, ENV_FILE, RESULTS_DIR, ROOT
+from project_paths import CONFIG, DATA_DIR, RESULTS_DIR, ROOT
 from project_paths import child_env
 FINAL = os.path.join(DATA_DIR, "final")
 RESULTS = RESULTS_DIR

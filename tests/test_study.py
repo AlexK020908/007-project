@@ -367,3 +367,29 @@ def test_the_agent_can_run_without_the_rule_learners_first_checklist():
         return {t.name for t in asyncio.run(mcp_server.build(Study(), starter).list_tools())}
 
     assert names(True) - names(False) == {"suggest_checklist"} and len(names(True)) == 8
+
+
+def test_the_single_prompts_rules_are_read_from_its_answer_and_an_unreadable_answer_is_no_rules():
+    from study import agent
+    sign = '{"name": "hot", "code": "def rule(row): return True", "points": 2}'
+    assert agent.rules_from_text(f"[{sign}]") == ([{"name": "hot", "code": "def rule(row): return True", "points": 2}], None)
+    # Words with brackets before the list, and the list in a code block, still read as the list.
+    assert agent.rules_from_text(f"My signs [see below]:\n```json\n[{sign}]\n```")[0][0]["points"] == 2
+    for broken in ('[{"name": "hot",}]', "no list at all", "[1, 2]"):
+        rules, problem = agent.rules_from_text(broken)
+        assert rules == [] and "no JSON list" in problem
+
+
+def test_crude_coin_names_are_hidden_in_the_demo_but_ordinary_words_are_not():
+    from study import examples
+    coin = "So11111111111111111111111111111111111111112"
+
+    def label(ticker, name):
+        return examples.coin_label({"coin": coin, "ticker": ticker, "name": name})
+
+    assert label("ASS", "Big Ass Coin") == "So11..1112 (name hidden)"
+    assert label("SHITCOIN", None) == "So11..1112 (name hidden)"
+    # Short words are matched whole, so they are not found inside ordinary words.
+    assert label("CLASS", "Bass Pro") == "$CLASS (Bass Pro)"
+    assert label("DOC", "Document") == "$DOC (Document)"
+    assert label(None, None) == "So11..1112"

@@ -8,7 +8,6 @@ reads the wallet's volume accumulators instead: accounts that only the wallet's 
 import hashlib
 import os
 import time
-from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 import requests
