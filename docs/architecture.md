@@ -51,6 +51,22 @@ tools, and the held-out rows are dropped before its tools start.
 | Two runs of the full agent per wallet; block bootstrap over held-out days | two runs on one wallet can differ by up to 8 points of F1, so an ablation (one run) is read against that wallet's own spread | one run |
 | A second test on weeks collected after the study | we looked at held-out scores while developing the agent, so the held-out weeks are not a fully clean test of it | the held-out weeks only |
 
+## Performance and cost
+
+What keeps a run cheap and the pipeline fast enough for a laptop:
+
+| Where | What | Effect |
+|---|---|---|
+| Claude calls (`agent.py`) | prompt caching: the instructions and the history, re-sent every turn, are cached | 93% of the agent's input tokens were read from the cache over the study's 48 agent runs, so a run costs about $1.22 instead of about $6.26 |
+| The agent's budget (`agent.py`) | at most 40 turns and $5 per run; at the cap the agent gets two more turns, one to submit and one to summarize | no run can overspend, and a capped run is still scored (its last tested playbook if it never submitted) |
+| Agent-written code (`sandbox.py`, `tools.py`) | one process per tool call runs the code over every row at once, not one process per row; on tables over 20,000 rows the code must name the columns it reads, and only those columns are sent to the process; the time limit is 30 s plus 1 s per 5,000 rows | a rule runs over 150,000 rows in under a second (measured), and a runaway loop is stopped |
+| The comparison design (`experiments/config.toml`) | about 10 skipped coins per buy (`skipped_per_buy`), matched by age, instead of every coin trading at that moment | 506k rows for 12 wallets instead of millions of easy negatives |
+| Name similarity (`collect/launch_index.py`, `collect/qdrant_index.py`) | launch times are sorted, so each moment's 6-hour window is found by binary search and scored as one matrix product; the agent's `similar_launches` searches the 2.6M name embeddings through a Qdrant index | the similarity columns are built without comparing every pair of launches, and a search does not scan all 2.6M |
+| Collection (`collect/run.py`, `dune.py`, `launch_info.py`, `codex.py`) | Dune queries are cut into weeks, and a file already downloaded is never asked for again, so a rerun resumes where it stopped; Dune failures on Dune's side are retried and SQL errors are not; credit caps per run and per wallet stop a query before it would go over; IPFS gateways are paced per host; Codex answers are cached | an interrupted collection costs nothing to restart, and a bug cannot spend the month's credits |
+| XGBoost (`baseline.py`) | the `hist` tree method (binned columns) on 4 threads | the baseline and its shuffled-label test run on a laptop CPU, no GPU |
+| Free paths for checking (`--mode fake`, `--fake`) | a scripted stand-in for Claude drives the same tools, judge and reports | the whole demo runs in about 30 s at no cost; the tests and CI use it |
+| Rebuilding results (`experiments/evaluate.py`, `run_all.py`) | tables and figures are rebuilt from the saved runs; `run_all` runs only what is missing or older than the data | `--skip-uncertainty` rebuilds every table in seconds; the slow step, the 95% ranges (about 45 minutes, since every playbook is scored again on each resample), can be skipped |
+
 ## Module map
 
 **src/collect** (data; `python -m collect.run`)

@@ -1,5 +1,7 @@
 # Reverse-Engineering a Crypto Trader's Strategy with an LLM Agent
 
+[![tests](https://github.com/AlexK020908/007-project/actions/workflows/tests.yml/badge.svg)](https://github.com/AlexK020908/007-project/actions/workflows/tests.yml)
+
 COMS E6998-007 (Fall 2026) final project. Team: Zixuan Kang (zk2325), Jason Lin (jl7677), Zhengze Jiang (zj2490).
 
 Every memecoin trade on Solana is public and tied to a wallet, so traders copy profitable wallets
@@ -66,6 +68,7 @@ the record; no result reads them.
 
 ```
 README.md               this file: setup, demo and experiment commands
+.github/workflows/      CI: the tests and the free demo on every push (Linux, Python 3.12)
 requirements.txt        pinned dependencies (Python 3.12); pyproject.toml makes src/ importable
 .env.example            the keys, as placeholders (copy to .env; never commit .env)
 src/
@@ -93,7 +96,7 @@ notebooks/
   results_analysis.ipynb  the results walked through: baselines, later weeks, ablations, run spread, errors, cost
 docs/
   tutorial.md           step by step: install, environment, usage examples, troubleshooting
-  architecture.md       the system, why each design choice, module map
+  architecture.md       the system, why each design choice, performance and cost, module map
   study_design.md       the study's pieces and settings
   data_pipeline.md      each collection step and its cost
   data_columns.md       every column of a wallet's table
@@ -106,7 +109,9 @@ slides/
   presentation.pptx     the same slides in PowerPoint, with speaker notes
   script.md             the talk, split between the three speakers
   practice/             each speaker's part, how to run the live demo, and a study guide for questions
-tests/                  47 tests: collector, audit, study harness, and a demo smoke test
+tests/                  49 tests: unit tests (collector, audit, split, scoring, sandbox, reading the single
+                        prompt's answer) and integration tests (the whole demo on the sample wallet, through
+                        the MCP tool server, with the scripted stand-in for Claude)
 data/
   README.md             data access and preprocessing
   sample/               one complete wallet (tried), so the demo and tests run without data keys
@@ -114,11 +119,13 @@ data/
 
 ## Quick start
 
+Python 3.12. On macOS or Linux, write `.venv/bin/python` where these say `.venv\Scripts\python`.
+
 ```bash
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .
-.venv\Scripts\python -m pytest                      # 47 tests, ~40 s
+.venv\Scripts\python -m pytest                      # 49 tests, ~45 s
 .venv\Scripts\python demo/app.py --sample --fake    # the demo, no key and no cost (~25 s)
 ```
 

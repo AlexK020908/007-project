@@ -23,11 +23,15 @@ cd trader-strategy-agent
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pip install -e .          # makes src/ importable: python -m study..., python -m collect...
-.venv\Scripts\python -m pytest                    # 46 tests, about 40 s; all should pass
+.venv\Scripts\python -m pytest                    # 49 tests, about 45 s; all should pass
 ```
 
-The tests use made-up data and the shipped sample wallet only: no keys, no network. One of them
-runs the demo end to end (`tests/test_demo.py`).
+The tests use made-up data and the shipped sample wallet only: no keys, no network. Most are unit
+tests of one part each (the split, the scorer, the sandbox, the collector's retries). The two in
+`tests/test_demo.py` are integration tests: one runs the whole demo on the sample wallet (baseline,
+the agent loop through its MCP tool server with the scripted stand-in for Claude, the judge, the
+report), the other checks that a bad address is refused with a clear message. GitHub runs the tests
+and the free demo on every push (`.github/workflows/tests.yml`; the badge at the top of the README).
 
 ## 3. Environment setup
 
@@ -187,7 +191,7 @@ claude mcp add trader-study -- <full path to .venv\Scripts\python.exe> -m study.
 |---|---|---|
 | `ModuleNotFoundError: No module named 'study'` | the project is not installed in the environment | `.venv\Scripts\python -m pip install -e .` |
 | `UnicodeEncodeError` on the Windows console | the console's code page | set `PYTHONIOENCODING=utf-8` |
-| `ANTHROPIC_API_KEY is not set` | no key in `.env` | add it, or use `--fake` |
+| `ANTHROPIC_API_KEY is not set` (the demo) or `ANTHROPIC_API_KEY is empty in .env` (`study.agent`) | no key in `.env` | add it, or use `--fake` (`--mode fake` for `study.agent`) |
 | `credit balance is too low` | the Anthropic account is empty | add credit; `run_study.py --watch` resumes by itself on the next pass |
 | `The Claude API refused the key` | the key in `.env` is wrong, deleted or disabled | create a new one at platform.claude.com and replace it |
 | `the launch index (Qdrant) is not reachable`, or `agent runs waiting: the launch index ... is not reachable` | Docker is not running (it does not start by itself after a restart) | start Docker Desktop, `docker start trader-qdrant`; agent runs wait rather than run without the tool |

@@ -1,0 +1,26 @@
+# On every push: the unit and integration tests, then the demo on the shipped sample wallet with the
+# scripted stand-in for Claude. Neither needs a key or the collected data.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+      - name: Unit and integration tests
+        run: python -m pytest -q
+      - name: The demo on the sample wallet, no key and no cost
+        run: python demo/app.py --sample --fake

@@ -1,4 +1,4 @@
-"""Demo smoke test: the real demo, end to end, on the sample wallet shipped in data/sample, with the
+"""Integration test: the real demo, end to end, on the sample wallet shipped in data/sample, with the
 scripted stand-in for Claude (no key, no cost), writing into a temporary data and results folder."""
 import glob, json, os, subprocess, sys
 

@@ -30,7 +30,7 @@ def env_value(name):
 
 CONFIG = os.path.join(ROOT, env_value("TRADER_CONFIG") or os.path.join("experiments", "config.toml"))
 DATA_DIR = env_value("TRADER_DATA_DIR") or os.path.join(ROOT, "data")
-# Results go to results/ unless TRADER_RESULTS_DIR says otherwise (the demo smoke test uses a temporary one).
+# Results go to results/ unless TRADER_RESULTS_DIR says otherwise (the demo's integration test uses a temporary one).
 RESULTS_DIR = env_value("TRADER_RESULTS_DIR") or os.path.join(ROOT, "results")
 
 
