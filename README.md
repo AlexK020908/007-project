@@ -4,6 +4,8 @@
 
 COMS E6998-007 (Fall 2026) final project. Team: Zixuan Kang (zk2325), Jason Lin (jl7677), Zhengze Jiang (zj2490).
 
+Demo video: <https://drive.google.com/file/d/12ej7cM7_O4n0z154S_xnkcV-RKIUQ55s/view>
+
 Every memecoin trade on Solana is public and tied to a wallet, so traders copy profitable wallets
 without knowing *why* those wallets buy. This project turns a wallet's trade history into a **playbook**:
 a short checklist of readable rules for which coins it buys, each with its precision and recall on
